@@ -63,6 +63,9 @@ def calistir(tanim, mesaj, bozma=None, kosu_no=0, izle=None):
         cevap, mod = _http(t, mesaj, vekil), "http"
     elif llm.durum()["canli"]:
         cevap, mod = _llm(t, mesaj, vekil), "llm"
+        if cevap is None and db is not None:
+            # Gerçek model isteyen projede sessizce sahte agent'a düşmek sonucu bozar: adımı açık bir hatayla durdur.
+            raise RuntimeError(f"Model cevap vermedi: {llm.SON_HATA or 'bilinmeyen hata'}")
         if cevap is None:
             vekil.cagrilar.clear()
             cevap, mod = _simule(t, mesaj, vekil, kosu_no), "simule"

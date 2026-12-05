@@ -11,6 +11,7 @@ import re
 import ssl
 import time
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
@@ -86,8 +87,18 @@ def sohbet(mesajlar, araclar=None, is_adi="", sicaklik=0.2, maske=True):
                                             "Content-Type": "application/json", "X-Title": "AjanSinav"})
     t0 = time.time()
     try:
-        with urllib.request.urlopen(istek, timeout=float(os.getenv('LLM_ZAMAN_ASIMI', '40')), context=ssl.create_default_context()) as y:
-            c = json.loads(y.read().decode())
+        for deneme in range(3):  # 429 / 5xx / zaman aşımı geçicidir: kısa bekleyip tekrar dene
+            try:
+                with urllib.request.urlopen(istek, timeout=float(os.getenv('LLM_ZAMAN_ASIMI', '40')), context=ssl.create_default_context()) as y:
+                    c = json.loads(y.read().decode())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 500, 502, 503, 504) or deneme == 2:
+                    raise
+            except (TimeoutError, urllib.error.URLError) as e:
+                if isinstance(e, urllib.error.URLError) and not isinstance(getattr(e, "reason", None), TimeoutError) or deneme == 2:
+                    raise
+            time.sleep(2 * (deneme + 1))
         msj = c["choices"][0]["message"]
         cagrilar = []
         for tc in msj.get("tool_calls") or []:
@@ -103,6 +114,12 @@ def sohbet(mesajlar, araclar=None, is_adi="", sicaklik=0.2, maske=True):
         global HATA_SAYISI, SON_HATA
         HATA_SAYISI += 1
         SON_HATA = maskele(str(e)[:200])[0]
+        if getattr(e, "code", None) == 402:
+            SON_HATA = "OpenRouter hesabında kredi bitti (HTTP 402 Payment Required). openrouter.ai/settings/credits sayfasından kredi yükleyin."
+        elif getattr(e, "code", None) == 429:
+            SON_HATA = "Model sağlayıcısı istek sınırına takıldı (HTTP 429). Biraz bekleyip tekrar deneyin."
+        elif getattr(e, "code", None) == 401:
+            SON_HATA = "API anahtarı geçersiz (HTTP 401). .env dosyasındaki anahtarı kontrol edin."
         denetime_yaz("model_hatasi", is_adi=is_adi, hata=SON_HATA)
         return None
 

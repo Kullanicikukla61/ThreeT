@@ -156,7 +156,7 @@ def main(tau2):
         "onay_mesaji": "Yes, I confirm. Please go ahead exactly as I described in my first message.",
         "en_fazla_adim": 14,
         "olcek": {"calisma_seti": calisma, "saglik_tekrar": 3, "kural_bozma": "kritik", "arac_bozma": [],
-                  "asama_sure": 300, "paralel": 16},
+                  "asama_sure": 300, "paralel": 6},
     }
     (HEDEF / "ajan.json").write_text(json.dumps(ajan_tanim, ensure_ascii=False, indent=2), encoding="utf-8")
 
