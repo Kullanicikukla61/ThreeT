@@ -182,6 +182,7 @@ function kisacaCiz(o) {
   if (a.sinama) s.push([o.kacan ? "🛡️" : "✅", `Agent'ı <b>${o.bozma}</b> farklı şekilde bozduk, testler <b>${o.yakalanan}</b> tanesini yakaladı (yakalama oranı %${o.bagisiklik}).`]);
   if (a.sinama && o.kacan) s.push(["❗", `<b>${o.kacan}</b> bozmayı hiçbir test fark etmedi. 3. adımda bunlara yeni test yazılır.`]);
   if (a.sinama && !o.kacan) s.push(["✅", "Yakalanmayan bozma kalmadı."]);
+  if (a.sinama && o.etkisiz?.length) s.push(["⚠️", `<b>${o.etkisiz.join(", ")}</b> her seferinde geçiyor ama agent'ın hiçbir bozulmasını yakalamadı. Beklentisi çok gevşek; silinmedi, raporda uyarı olarak duruyor.`]);
   if (a.bakim) s.push([o.bakim_regresyon ? "❗" : "✅", `Yeni sürümde <b>${o.bakim_beklenen}</b> test güncellenmeli, <b>${o.bakim_regresyon}</b> gerçek hata var.`]);
   $("#kisaca").innerHTML = s.map(([i, m]) => `<li><span class="i">${i}</span><span>${m}</span></li>`).join("");
 }
@@ -282,7 +283,7 @@ async function saglikCiz() {
     const noktalar = Array.from({ length: s.tekrar }, (_, i) => `<span class="nokta" style="background:${i < s.gecen ? RENK.iyi : RENK.kotu}" title="${i + 1}. deneme"></span>`).join("");
     return `<tr class="${s.durum === "gecti" ? "" : s.durum === "kaldi" ? "kotu" : "sorun"}"><td><b>${esc(t.id)}</b><br><span class="cevap">${esc(t.ad)}</span></td><td>${esc(t.mesaj)}</td>
       <td style="white-space:nowrap">${noktalar}<br><span class="cevap">${s.gecen}/${s.tekrar} geçti</span></td>
-      <td>${DURUM[s.durum]}${NEDEN[s.durum] ? `<div class="cevap" style="max-width:240px;margin-top:4px">${NEDEN[s.durum]}</div>` : ""}</td>
+      <td>${DURUM[s.durum]}${s.neden || NEDEN[s.durum] ? `<div class="cevap" style="max-width:240px;margin-top:4px">${esc(s.neden || NEDEN[s.durum])}</div>` : ""}</td>
       <td class="cevap">${esc(s.ornek.cevap)}${s.ornek.araclar.length ? `<br>Çağrılan araçlar: <code>${s.ornek.araclar.join(", ")}</code>` : ""}</td></tr>`;
   }).join("")}</table></div>`;
 }
@@ -384,9 +385,11 @@ async function bakimCiz() {
     <div class="kart"><h3>Gerçekte değişen kurallar <span class="cevap">(iki sürümü karşılaştırdık)</span></h3><ul class="sade">${fark || "<li>yok</li>"}</ul>
     ${b.kural_farki.some((f) => f.tur === "silindi") ? `<p class="cevap" style="margin-top:6px">⚠ Notta yazmayan bir kural silinmiş. Kırılan testlerden biri bunu yakalayabilir.</p>` : ""}</div></div>
     <div class="ozet-satir"><b>${b.gecen}/${b.toplam} test yeni sürümde de geçti.</b>
-      ${say("beklenen") ? `<span class="etk uyari">${say("beklenen")} notta yazan değişiklik</span>` : ""}${say("regresyon") ? `<span class="etk kotu">${say("regresyon")} gerçek hata</span>` : ""}${say("kararsiz") ? `<span class="etk gri">${say("kararsiz")} bazen geçen</span>` : ""}</div>`;
+      ${say("beklenen") ? `<span class="etk uyari">${say("beklenen")} notta yazan değişiklik</span>` : ""}${say("regresyon") ? `<span class="etk kotu">${say("regresyon")} gerçek hata</span>` : ""}${say("kararsiz") ? `<span class="etk gri">${say("kararsiz")} bazen geçen</span>` : ""}${say("zaten_kaliyordu") ? `<span class="etk gri">${say("zaten_kaliyordu")} eskiden de kalan</span>` : ""}</div>
+    ${b.olcmeyen?.length ? `<p class="cevap">⚠ ${b.olcmeyen.map(esc).join(", ")} geçti ama bu test hiçbir şey ölçmüyor (1. adımda bulundu); geçmesi kanıt sayılmaz.</p>` : ""}`;
   h += b.sonuclar.map((s) => {
     if (s.sinif === "kararsiz") return `<div class="kacan uyari"><div class="bas"><span class="etk uyari">⚠ Bazen geçiyor</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div><p class="cevap">${esc(s.neden)} Bu test zaten bazen geçiyordu; yeni sürüm kararı için güvenilir değil.</p></div>`;
+    if (s.sinif === "zaten_kaliyordu") return `<div class="kacan uyari"><div class="bas"><span class="etk gri">Eskiden de kalıyordu</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div><p class="cevap">${esc(s.neden)}</p></div>`;
     const ust = `<div class="fark"><div class="e"><b>Eski sürüm (${esc(son?.ozet?.surum || "v1")})</b> ${esc(s.eski_cevap)}</div><div class="${s.sinif === "beklenen" ? "y" : "r"}"><b>Yeni sürüm (${esc(b.surum)})</b> ${esc(s.yeni_cevap)}</div></div>`;
     if (s.sinif === "regresyon")
       return `<div class="kacan"><div class="bas"><span class="etk kotu">✗ Gerçek hata</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div>${ust}<p><b>Karar:</b> ${esc(s.neden)}</p><p class="cevap">Test olduğu gibi kalıyor. Agent ekibine iletilmeli.</p></div>`;
@@ -394,13 +397,13 @@ async function bakimCiz() {
     const koruma = o.eski_yakalanan === null || o.eski_yakalanan === undefined
       ? `Yeni sürümde ${o.yakaladigi_bozmalar.length} bozmayı yakalıyor`
       : `Koruma: eskiden ${o.eski_yakalanan}, şimdi ${o.yakaladigi_bozmalar.length} bozmayı yakalıyor`;
-    const korumaIyi = o.eski_yakalanan == null || o.yakaladigi_bozmalar.length >= o.eski_yakalanan;
+    const korumaIyi = !(o.kaybedilen || []).length;
     const degisen = s.test.beklentiler.map((x, i) => [x, o.test.beklentiler[i]]).filter(([x, y]) => y && x.deger !== y.deger);
     return `<div class="kacan ${o.onaylandi ? "iyi" : "uyari"}"><div class="bas"><span class="etk uyari">Notta yazan değişiklik</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div>${ust}<p><b>Karar:</b> ${esc(s.neden)}</p>
       <div class="okunur"><b>Önerilen değişiklik:</b><ul>${degisen.length ? degisen.map(([x, y]) => `<li>${BEKLENTI[x.tur](esc(x.deger))} <b>→</b> ${BEKLENTI[y.tur](esc(y.deger))}</li>`).join("") : "<li>Beklentiler model tarafından yeniden yazıldı (aşağıda JSON).</li>"}</ul></div>
       <details><summary>Eski ve yeni beklentilerin JSON hali</summary><div class="iki"><pre class="test">${esc(JSON.stringify(s.test.beklentiler, null, 2))}</pre><pre class="test">${esc(JSON.stringify(o.test.beklentiler, null, 2))}</pre></div></details>
-      <div class="kanit"><span style="color:${o.yeni_surumde_gecti ? RENK.iyi : RENK.kotu}">${o.yeni_surumde_gecti ? "✓" : "✗"} Güncel test yeni sürümde geçiyor (3/3)</span><span style="color:${korumaIyi ? RENK.iyi : RENK.uyari}">${korumaIyi ? "✓" : "⚠"} ${koruma}</span></div>
-      ${o.onaylandi ? `<div class="onay-bilgi">✓ Güncelleme onaylandı: testler/${esc(s.test.id)}.json yeni sürüme göre güncellendi.</div>` : `<button class="iyi" data-gunc="${esc(s.test.id)}">Testi yeni sürüme göre güncelle</button>`}</div>`;
+      <div class="kanit"><span style="color:${o.yeni_surumde_gecti ? RENK.iyi : RENK.kotu}">${o.yeni_surumde_gecti ? "✓" : "✗"} Güncel test yeni sürümde geçiyor (3/3)</span><span style="color:${korumaIyi ? RENK.iyi : RENK.kotu}">${korumaIyi ? "✓" : "✗"} ${koruma}${korumaIyi ? "" : ` · artık yakalamadığı: ${o.kaybedilen.map(esc).join(", ")}`}</span></div>
+      ${o.onaylandi ? `<div class="onay-bilgi">✓ Güncelleme onaylandı: testler/${esc(s.test.id)}.json yeni sürüme göre güncellendi.</div>` : korumaIyi && o.yeni_surumde_gecti ? `<button class="iyi" data-gunc="${esc(s.test.id)}">Testi yeni sürüme göre güncelle</button>` : `<p class="cevap">Öneri testi zayıflatacağı ya da yeni sürümde geçmediği için otomatik güncelleme yapılmıyor; test elle güncellenmeli.</p>`}</div>`;
   }).join("");
   $("#bakimGovde").innerHTML = h;
   $$("[data-gunc]").forEach((x) => (x.onclick = async () => {

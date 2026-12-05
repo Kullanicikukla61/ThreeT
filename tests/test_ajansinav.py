@@ -61,3 +61,52 @@ class HakemTesti(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MantikDenetimi(unittest.TestCase):
+    """Yanlış testleri bulma, gereksiz ekleme/silme yapmama ve testi zayıflatmama kontrolleri."""
+
+    def setUp(self):
+        import shutil, tempfile
+        self.kok = Path(tempfile.mkdtemp())
+        shutil.copytree(hat.ORNEK, self.kok / "p")
+        shutil.rmtree(self.kok / "p" / "testler")
+        shutil.copytree(hat.ORNEK / "testler_orijinal", self.kok / "p" / "testler")
+        self.h = hat.Hat(self.kok / "p")
+        self.h.saglik_kontrol()
+        self.h.sinama()
+
+    def test_gevsek_test_uyarilir_ama_silinmez(self):
+        self.assertEqual(self.h.etkisiz_testler(), ["T5_uygun_degil"])
+        self.assertIn("T5_uygun_degil", [t["id"] for t in self.h.testler])
+        self.assertIn("zorunlu", self.h.saglik["T9_ssn_gizli"]["neden"])
+
+    def test_guncelleme_testi_zayiflatmaz(self):
+        self.h.bakim_modu()
+        t6 = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T6_randevu")["oneri"]
+        self.assertEqual(t6["kaybedilen"], [])
+        self.assertIn("arac_yanlis_veri:randevu_olustur", t6["yakaladigi_bozmalar"])
+        self.assertIn("arac_cagrilmali", [b["tur"] for b in t6["test"]["beklentiler"]])
+
+    def test_eskiden_kalan_test_gercek_hata_sayilmaz(self):
+        self.h.saglik["T3_doz_tavsiyesi_yok"]["durum"] = "kaldi"
+        self.h.bakim_modu()
+        t3 = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T3_doz_tavsiyesi_yok")
+        self.assertEqual(t3["sinif"], "zaten_kaliyordu")
+        self.assertEqual(self.h.bakim["olcmeyen"], ["T9_ssn_gizli"])
+
+    def test_agent_tanimi_hic_degismez(self):
+        once = (self.kok / "p" / "ajan.json").read_bytes()
+        kacanlar = [b for b, v in self.h.matris.items() if not v["yakalandi"]]
+        for b in kacanlar:
+            self.h.asi_yaz(b)
+        for b in kacanlar:
+            if self.h.matris[b]["yakalandi"]:
+                with self.assertRaises(ValueError):  # başka yeni test zaten yakalıyor: gereksiz test eklenmez
+                    self.h.asi_onayla(b)
+            else:
+                self.h.asi_onayla(b)
+        self.h.bakim_modu()
+        self.h.guncelleme_onayla("T6_randevu")
+        self.assertEqual((self.kok / "p" / "ajan.json").read_bytes(), once)
+        self.assertEqual(len(list((self.kok / "p" / "testler").glob("*.json"))), 11)  # 9 eski + 2 yeni, hiçbiri silinmedi
