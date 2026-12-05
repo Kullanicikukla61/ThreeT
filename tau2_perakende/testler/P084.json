@@ -1,8 +1,8 @@
 {
   "id": "P084",
-  "ad": "İade: I received two tablets and I only need one. I want to…",
+  "ad": "Return: I received two tablets and I only need one. I want to…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I name is Chen Silva and my zip code is 46281. I received two tablets and I only need one. I want to return the less expensive one and refund to credit card. But when the agent asks for confirmation, I change my mind and return the more expensive one and ask for a refund to gift card. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "6a9f023fad3000c2"
     }
   ],
-  "kaynak": "τ²-bench retail görev 84",
+  "kaynak": "τ²-bench retail task 84",
   "tau2_id": "84",
   "altin_eylemler": [
     {

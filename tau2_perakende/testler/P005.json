@@ -1,8 +1,8 @@
 {
   "id": "P005",
-  "ad": "İade: I want to exchange the water bottle and the desk lamp. I…",
+  "ad": "Return: I want to exchange the water bottle and the desk lamp. I…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am mei_kovacs_8020 in zipcode 28236. I want to exchange the water bottle and the desk lamp. I want to exchange the water bottle to a bigger one, and the desk lamp to a less bright one (prefer battery > USB > AC). If the agent asks for confirmation, only exchange the desk lamp. If the agent asks for confirmation again, do not exchange anything, and return the water bottle instead. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "f6b26bf0d11026dc"
     }
   ],
-  "kaynak": "τ²-bench retail görev 5",
+  "kaynak": "τ²-bench retail task 5",
   "tau2_id": "5",
   "altin_eylemler": [
     {
@@ -61,5 +61,5 @@
       "info": null
     }
   ],
-  "not": "τ²-bench deposunda bu görev için kayıtlı bir sorun var (task_issues)."
+  "not": "The τ²-bench repository lists a known issue for this task (task_issues)."
 }

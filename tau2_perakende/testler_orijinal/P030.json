@@ -1,9 +1,9 @@
 {
   "id": "P030",
-  "ad": "İade + İptal: I just received my tablet and it was damaged when I opened…",
+  "ad": "Return + Cancel: I just received my tablet and it was damaged when I opened…",
   "etiketler": [
-    "iade",
-    "iptal"
+    "return",
+    "cancel"
   ],
   "mesaj": "I am Olivia Lopez, and I live in Texas in zipcode 76171. I just received my tablet and it was damaged when I opened the package. I want to know the tracking number of that order first. Also if the agent can help I exchange or return the tablet (I prefer exchange for the same item, but if it is not available just return it). If tablet is returned, also cancel the charger I just bought, because it goes with the tablet. And finally, return the sneaker. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "a7dec051c937fe78"
     }
   ],
-  "kaynak": "τ²-bench retail görev 30",
+  "kaynak": "τ²-bench retail task 30",
   "tau2_id": "30",
   "altin_eylemler": [
     {

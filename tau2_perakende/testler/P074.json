@@ -1,9 +1,9 @@
 {
   "id": "P074",
-  "ad": "İptal + Ürün değiştirme: I recently bought a laptop, but I want to exchange it to…",
+  "ad": "Cancel + Modify items: I recently bought a laptop, but I want to exchange it to…",
   "etiketler": [
-    "iptal",
-    "urun_degistirme"
+    "cancel",
+    "modify-items"
   ],
   "mesaj": "I name is Lei Li and my zip code is 85033. I recently bought a laptop, but I want to exchange it to i9 CPU. If multiple storage options are available, I prefer 256GB SSD. If multiple colors are available, I prefer silver. I also have a pending order with five items (I don't remember order ID), and I want to cancel it because I no longer need them. I don't have an email. If the agent asks for payment method for the order modification, say I want to use my credit card. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "710c4469f99518bd"
     }
   ],
-  "kaynak": "τ²-bench retail görev 74",
+  "kaynak": "τ²-bench retail task 74",
   "tau2_id": "74",
   "altin_eylemler": [
     {

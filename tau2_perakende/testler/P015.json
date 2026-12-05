@@ -1,8 +1,8 @@
 {
   "id": "P015",
-  "ad": "Ürün değiştirme: I want to modify the pending boots to a size 8, and…",
+  "ad": "Modify items: I want to modify the pending boots to a size 8, and…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I am Fatima Johnson in zipcode 78712. I want to modify the pending boots to a size 8, and want the material, but do not care about waterproof or not. I prefer PayPal for any payment or refund. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "beaa36c97bc08276"
     }
   ],
-  "kaynak": "τ²-bench retail görev 15",
+  "kaynak": "τ²-bench retail task 15",
   "tau2_id": "15",
   "altin_eylemler": [
     {

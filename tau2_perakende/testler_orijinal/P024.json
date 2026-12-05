@@ -1,8 +1,8 @@
 {
   "id": "P024",
-  "ad": "Bilgi: I want to cancel the grill, but if the agent asks I…",
+  "ad": "Info: I want to cancel the grill, but if the agent asks I…",
   "etiketler": [
-    "bilgi"
+    "info"
   ],
   "mesaj": "I am Sofia Hernandez, and I live in Seattle, WA, 98193. I want to cancel the grill, but if the agent asks I to confirm, I regret and want to keep it. I then want to ask which two t-shirts I have ordered in another order, and what materials are they. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "8c359340612f66ae"
     }
   ],
-  "kaynak": "τ²-bench retail görev 24",
+  "kaynak": "τ²-bench retail task 24",
   "tau2_id": "24",
   "altin_eylemler": []
 }

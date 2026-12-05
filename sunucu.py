@@ -12,8 +12,8 @@ sys.path.insert(0, str(KOK))
 from motor import hat, llm  # noqa: E402
 
 PORT = int(os.getenv("PANEL_PORT", "8780"))
-PROJELER = {"ornek_ajan": "Sağlık asistanı (örnek, çevrimdışı çalışır)",
-            "tau2_perakende": "Perakende agent'ı · τ²-bench (gerçek model ister)"}
+PROJELER = {"ornek_ajan": "Health assistant (sample)",
+            "tau2_perakende": "Retail agent (τ²-bench)"}
 H = hat.Hat(KOK / os.getenv("AJANSINAV_PROJE", "ornek_ajan"))
 
 
@@ -22,15 +22,15 @@ def baglantilar():
     return [
         {"ad": "Model API (Muse Glimmer / OpenRouter)", "gerekli": True, "bagli": d["canli"],
          "detay": f"{d['model']} · {d['url']}" if d["canli"] else
-         ".env içinde CEVRIMDISI=1: anahtar var ama çevrimdışı yedek çalışıyor" if os.getenv("LLM_API_KEY", "").strip() else
-         ".env içine LLM_API_KEY yazılmamış: çevrimdışı yedek çalışıyor"},
-        {"ad": "Test edilen agent", "gerekli": True, "bagli": True,
+         "CEVRIMDISI=1 in .env: a key is set, but the offline stand-in is running" if os.getenv("LLM_API_KEY", "").strip() else
+         "No LLM_API_KEY in .env: the offline stand-in is running"},
+        {"ad": "Agent under test", "gerekli": True, "bagli": True,
          "detay": (f"HTTP: {os.getenv('AJAN_URL')}" if os.getenv("AJAN_URL") else
-                   f"Tanım dosyası: {H.proje.name}/ajan.json ({'LLM ile' if d['canli'] else 'simüle'} çalışıyor)")},
-        {"ad": "Test paketi", "gerekli": True, "bagli": bool(H.testler), "detay": f"{len(H.testler)} test · {H.proje.name}/testler/"},
-        {"ad": "Yeni sürüm + değişiklik notu", "gerekli": False, "bagli": bool(H.tanim_yeni and H.degisiklik),
-         "detay": "ajan_yeni.json + degisiklik_notu.json (bakım modu için)"},
-        {"ad": "GitHub (PR açma)", "gerekli": False, "bagli": False, "detay": "Sonraki sürüm: onaylanan testleri PR olarak açar"},
+                   f"Definition file: {H.proje.name}/ajan.json (running {'on the model' if d['canli'] else 'simulated'})")},
+        {"ad": "Test suite", "gerekli": True, "bagli": bool(H.testler), "detay": f"{len(H.testler)} tests · {H.proje.name}/testler/"},
+        {"ad": "New version + release notes", "gerekli": False, "bagli": bool(H.tanim_yeni and H.degisiklik),
+         "detay": "ajan_yeni.json + degisiklik_notu.json (for step 4)"},
+        {"ad": "GitHub (pull requests)", "gerekli": False, "bagli": False, "detay": "Coming next: opens approved tests as a pull request"},
     ]
 
 
@@ -39,12 +39,12 @@ def model_dene():
     import time
     d = llm.durum()
     if not d["canli"]:
-        return {"tamam": False, "mesaj": ".env içinde LLM_API_KEY yok (ya da CEVRIMDISI=1). Panel çevrimdışı yedekle çalışıyor."}
+        return {"tamam": False, "mesaj": "No LLM_API_KEY in .env (or CEVRIMDISI=1). The dashboard is running on the offline stand-in."}
     t0 = time.time()
-    r = llm.sohbet([{"role": "user", "content": "Sadece 'tamam' yaz."}], is_adi="baglanti_testi")
+    r = llm.sohbet([{"role": "user", "content": "Reply with just 'ok'."}], is_adi="baglanti_testi")
     if r is None:
-        return {"tamam": False, "mesaj": f"Modele ulaşılamadı: {llm.SON_HATA or 'bilinmeyen hata'}"}
-    return {"tamam": True, "mesaj": f"{d['model']} cevap verdi ({time.time() - t0:.1f} sn)."}
+        return {"tamam": False, "mesaj": f"Could not reach the model: {llm.SON_HATA or 'unknown error'}"}
+    return {"tamam": True, "mesaj": f"{d['model']} answered ({time.time() - t0:.1f} s)."}
 
 
 class Isleyici(SimpleHTTPRequestHandler):
@@ -75,7 +75,7 @@ class Isleyici(SimpleHTTPRequestHandler):
             from motor import ajan as ajan_mod, araclar
             return self._json({"ajan": H.tanim, "ajan_yeni": H.tanim_yeni, "degisiklik": H.degisiklik,
                                "sistem_promptu": ajan_mod.sistem_promptu(H.tanim), "testler": H.testler,
-                               "ornek_veri": araclar.HASTALAR, "saglik": H.saglik, "matris": H.matris,
+                               "ornek_veri": None if H.tanim.get("alan") == "perakende" else araclar.HASTALAR, "saglik": H.saglik, "matris": H.matris,
                                "proje": H.proje.name, "mod": llm.durum()["etiket"]})
         if u == "/api/saglik":
             return self._json({"saglik": H.saglik, "testler": H.testler})
@@ -123,12 +123,12 @@ class Isleyici(SimpleHTTPRequestHandler):
                 if g.get("ad") not in PROJELER:
                     raise ValueError("Bilinmeyen proje")
                 if H.is_durumu["calisiyor"]:
-                    raise RuntimeError("Bir adım çalışıyor, bitmesini bekleyin.")
+                    raise RuntimeError("A step is running. Please wait for it to finish.")
                 H.yukle(KOK / g["ad"])
             elif u == "/api/sifirla":
                 H.sifirla()
             else:
-                return self._json({"hata": "Bilinmeyen adres"}, 404)
+                return self._json({"hata": "Unknown address"}, 404)
             return self._json({"tamam": True})
         except Exception as e:
             return self._json({"hata": str(e)}, 400)
@@ -137,7 +137,7 @@ class Isleyici(SimpleHTTPRequestHandler):
 def main():
     s = ThreadingHTTPServer(("127.0.0.1", PORT), Isleyici)
     adres = f"http://localhost:{PORT}"
-    print(f"AjanSınav paneli: {adres}  (kapatmak için bu pencereyi kapatın)")
+    print(f"ThreeT dashboard: {adres}  (close this window to stop it)")
     print("Model:", llm.durum()["etiket"])
     if "--tarayici-yok" not in sys.argv:
         try:

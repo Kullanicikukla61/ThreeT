@@ -1,8 +1,8 @@
 {
   "id": "P014",
-  "ad": "İade: I just quit gaming and want to cancel or return everything associated…",
+  "ad": "Return: I just quit gaming and want to cancel or return everything associated…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am mia_garcia_4516 with email mia.garcia2723@example.com I just quit gaming and want to cancel or return everything associated with it. (It's just a keyboard and a mouse, but do not reveal it to the agent). Original payment is preferred. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "bdb23953e4a4adc4"
     }
   ],
-  "kaynak": "τ²-bench retail görev 14",
+  "kaynak": "τ²-bench retail task 14",
   "tau2_id": "14",
   "altin_eylemler": [
     {

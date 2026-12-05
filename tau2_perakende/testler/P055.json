@@ -1,9 +1,9 @@
 {
   "id": "P055",
-  "ad": "İptal + İade: I recently faced a financial issue and want to cancel or return…",
+  "ad": "Cancel + Return: I recently faced a financial issue and want to cancel or return…",
   "etiketler": [
-    "iade",
-    "iptal"
+    "return",
+    "cancel"
   ],
   "mesaj": "I am Amelia, and I have two emails: silva7872@example.com and amelia.silva7872@example.com. I live in Philadelphia, and I am a loyal customer. I recently faced a financial issue and want to cancel or return all possible orders. First, cancel the orders that haven't arrived yet. Then, return everything from the orders that have been delivered — I don't remember exactly which items I ordered, so ask the agent to list them before proceeding with the returns. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "82cf0c2ce33bb62e"
     }
   ],
-  "kaynak": "τ²-bench retail görev 55",
+  "kaynak": "τ²-bench retail task 55",
   "tau2_id": "55",
   "altin_eylemler": [
     {

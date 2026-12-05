@@ -3,11 +3,11 @@
   "tarih": "2026-12-05",
   "degisiklikler": [
     {
-      "baslik": "İadeler artık sadece hediye kartına yapılıyor",
+      "baslik": "Refunds now go to a gift card only",
       "etiketler": [
-        "iade"
+        "return"
       ],
-      "aciklama": "Finans ekibinin talebi: iade tutarı müşterinin hediye kartına yüklenir."
+      "aciklama": "Requested by the finance team: refunds are loaded onto the customer's gift card."
     }
   ]
 }

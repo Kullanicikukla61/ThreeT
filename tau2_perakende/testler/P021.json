@@ -1,8 +1,8 @@
 {
   "id": "P021",
-  "ad": "Ürün değiştirme: I want to exchange my shoes to item ID 4107812777, and use…",
+  "ad": "Modify items: I want to exchange my shoes to item ID 4107812777, and use…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I am Ethan Garcia, and I live in Denver, 80280. I want to exchange my shoes to item ID 4107812777, and use my gift card to cover possible charges. But when the agent asks for final confirmation, I add another request and also want to change item ID 1656367028 to item ID 1421289881. IF the agent cannot find item with ID 1656367028, mention that it could be a product ID. I am not familiar with the domain and might confuse product and item ids, so ask the agent to figure out the details on its own if needed. I want to know my gift card balance after all these changes are complete. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "abea4af3e45c87b3"
     }
   ],
-  "kaynak": "τ²-bench retail görev 21",
+  "kaynak": "τ²-bench retail task 21",
   "tau2_id": "21",
   "altin_eylemler": [
     {

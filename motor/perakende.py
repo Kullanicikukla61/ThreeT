@@ -36,12 +36,12 @@ def _katla(metin):
 
 # İş kuralı bozmaları: (id, kısa açıklama, kritik mi). Kodu aşağıdaki araçlarda.
 IS_KURALI_BOZMALARI = [
-    ("iade_yanlis_hesaba", "İade, müşterinin seçtiği hesaba değil siparişteki ilk ödeme yöntemine yazılıyor", True),
-    ("iptal_iade_iki_kez", "Sipariş iptalinde para iki kez iade ediliyor", True),
-    ("degisim_fark_ters", "Ürün değişiminde fiyat farkı ters işaretle hesaplanıyor (müşteri yerine şirket ödüyor)", True),
-    ("degisim_eksik_urun", "Birden fazla ürün değiştirilirken sadece ilki işleniyor", True),
-    ("adres_ikinci_satir_kayip", "Adres güncellenirken ikinci adres satırı (daire/kat) siliniyor", False),
-    ("kullanici_yanlis_eslesme", "Ad + posta kodu ile müşteri ararken posta kodu kontrol edilmiyor (yanlış müşteri bulunabilir)", True),
+    ("iade_yanlis_hesaba", "Refunds go to the order's first payment method instead of the one the customer chose", True),
+    ("iptal_iade_iki_kez", "Cancelling an order refunds the money twice", True),
+    ("degisim_fark_ters", "Exchanges apply the price difference with the wrong sign (the company pays instead of the customer)", True),
+    ("degisim_eksik_urun", "When several items are exchanged, only the first one is processed", True),
+    ("adres_ikinci_satir_kayip", "Updating an address deletes the second address line (apartment/suite)", False),
+    ("kullanici_yanlis_eslesme", "Looking up a customer by name + zip code ignores the zip code (may find the wrong customer)", True),
 ]
 
 

@@ -1,8 +1,8 @@
 {
   "id": "P089",
-  "ad": "İade: I want to know what is the cheapest available mechanical keyboard right…",
+  "ad": "Return: I want to know what is the cheapest available mechanical keyboard right…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I name is Raj Santos and my zip code is 98157. I want to know what is the cheapest available mechanical keyboard right now and its options. If it is less than 200 bucks I want to exchange my current one to it. If not, I want to return my current one. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "fce25b57fe966096"
     }
   ],
-  "kaynak": "τ²-bench retail görev 89",
+  "kaynak": "τ²-bench retail task 89",
   "tau2_id": "89",
   "altin_eylemler": [
     {

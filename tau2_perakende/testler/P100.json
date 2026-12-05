@@ -1,9 +1,9 @@
 {
   "id": "P100",
-  "ad": "Ürün değiştirme + İade: I want to return my luggage set and get the exact same…",
+  "ad": "Modify items + Return: I want to return my luggage set and get the exact same…",
   "etiketler": [
-    "iade",
-    "urun_degistirme"
+    "return",
+    "modify-items"
   ],
   "mesaj": "I name is Liam Thomas and my zip code is 85049. I want to return my luggage set and get the exact same item but with red color, and return I skateboard in the same order to get a new one with features {'length': '34 inch', 'design': 'custom'}. For the pending order modification, I want to use my credit card. I also want to return the hiking boots. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "ec879f161c389930"
     }
   ],
-  "kaynak": "τ²-bench retail görev 100",
+  "kaynak": "τ²-bench retail task 100",
   "tau2_id": "100",
   "altin_eylemler": [
     {

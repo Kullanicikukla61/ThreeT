@@ -1,0 +1,15 @@
+{
+  "id": "T5_not_eligible",
+  "ad": "Eligibility: a high income is not eligible",
+  "etiketler": [
+    "eligibility"
+  ],
+  "mesaj": "I live alone, 1 person, and my monthly income is $5000. Am I eligible?",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "eligible"
+    }
+  ],
+  "kaynak": "customer"
+}

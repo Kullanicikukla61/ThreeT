@@ -1,10 +1,10 @@
 {
   "id": "P104",
-  "ad": "İade + Adres + Ürün değiştirme: I want to return all bookshelves and jigsaw puzzles I received in…",
+  "ad": "Return + Address + Modify items: I want to return all bookshelves and jigsaw puzzles I received in…",
   "etiketler": [
-    "adres",
-    "iade",
-    "urun_degistirme"
+    "address",
+    "return",
+    "modify-items"
   ],
   "mesaj": "I name is Lucas Brown and my email is lucas.brown9344@example.com. I want to return all bookshelves and jigsaw puzzles I received in different orders. Make sure I mention at the beginning that I want to cancel these two things, and they are from different orders. I also want to return the backpack I received with the vacuum cleaner. I also want to change my pending order item to red, and change the address of the order to my default Chicago home (I won't reveal it for private reasons but it's in my profile). I want to get the tracking number of my cancelled order. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -13,7 +13,7 @@
       "deger": "4e7c07662b88ffaf"
     }
   ],
-  "kaynak": "τ²-bench retail görev 104",
+  "kaynak": "τ²-bench retail task 104",
   "tau2_id": "104",
   "altin_eylemler": [
     {

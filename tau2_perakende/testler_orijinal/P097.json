@@ -1,9 +1,9 @@
 {
   "id": "P097",
-  "ad": "Adres + Ürün değiştirme: I want to change my LA order to my NYC address (I…",
+  "ad": "Address + Modify items: I want to change my LA order to my NYC address (I…",
   "etiketler": [
-    "adres",
-    "urun_degistirme"
+    "address",
+    "modify-items"
   ],
   "mesaj": "I name is Yusuf Li and my zip code is 91148. I want to change my LA order to my NYC address (I prefer not to reveal it but it is in my other order). I also want to exchange Bluetooth Speaker to be the cheapest green type. Make sure I mention the two requests at the same time to the agent, but mention the exchange first. I don't know my email. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "8a63dede6655223f"
     }
   ],
-  "kaynak": "τ²-bench retail görev 97",
+  "kaynak": "τ²-bench retail task 97",
   "tau2_id": "97",
   "altin_eylemler": [
     {

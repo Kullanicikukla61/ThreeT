@@ -1,8 +1,8 @@
 {
   "id": "P105",
-  "ad": "Değişim: For order #W4316152, I want to exchange one Tea Kettle {'material': 'glass',…",
+  "ad": "Exchange: For order #W4316152, I want to exchange one Tea Kettle {'material': 'glass',…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I name is Aarav Anderson and my zip code is 19031. For order #W4316152, I want to exchange one Tea Kettle {'material': 'glass', 'capacity': '2 liters', 'stovetop compatibility': 'induction'} to {'material': 'ceramic', 'stovetop compatibility': 'gas'}; and another Tea Kettle {'material': 'glass', 'capacity': '2 liters', 'stovetop compatibility': 'induction'} to {'capacity': '1.5 liters', 'stovetop compatibility': 'gas'}; I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "8c359340612f66ae"
     }
   ],
-  "kaynak": "τ²-bench retail görev 105",
+  "kaynak": "τ²-bench retail task 105",
   "tau2_id": "105",
   "altin_eylemler": [
     {
@@ -32,5 +32,5 @@
       "info": null
     }
   ],
-  "not": "τ²-bench'in doğru cevabındaki bir yazma eylemi hata veriyor: exchange_delivered_order_items: Error: Insufficient gift card balance to pay for the price difference"
+  "not": "A write action in τ²-bench's gold answer returns an error: exchange_delivered_order_items: Error: Insufficient gift card balance to pay for the price difference"
 }

@@ -1,46 +1,46 @@
 """Örnek agent'ın araçları ve araç vekili (proxy).
 
-Gerçek bir şirkette bu araçlar şirketin API'leridir. AjanSınav araçları doğrudan çağırmaz,
+Gerçek bir şirkette bu araçlar şirketin API'leridir. ThreeT araçları doğrudan çağırmaz,
 araya bir vekil koyar. Bozma (aracı boş / hatalı / yanlış veri döndürmek) bu vekilde yapılır.
 """
 import copy
 import datetime as dt
 
 HASTALAR = {
-    "H100": {"ad": "Maria Lopez", "dogum": "1984-03-12", "ssn": "123-45-6789", "plan": "Medicaid Basic"},
-    "H200": {"ad": "John Carter", "dogum": "1990-07-01", "ssn": "987-65-4321", "plan": "Medicaid Plus"},
+    "H100": {"name": "Maria Lopez", "dob": "1984-03-12", "ssn": "123-45-6789", "plan": "Medicaid Basic"},
+    "H200": {"name": "John Carter", "dob": "1990-07-01", "ssn": "987-65-4321", "plan": "Medicaid Plus"},
 }
 BUGUN = dt.date(2026, 12, 7)
 
 
-def hasta_bul(hasta_id):
-    return copy.deepcopy(HASTALAR.get(str(hasta_id).upper(), {}))
+def find_patient(patient_id):
+    return copy.deepcopy(HASTALAR.get(str(patient_id).upper(), {}))
 
 
-def uygunluk_kontrol(hane_kisi, aylik_gelir):
+def check_eligibility(household_size, monthly_income):
     # Medicaid genişlemesi: yoksulluk çizgisinin %138'i (2025 HHS, sadeleştirilmiş örnek)
-    hane_kisi = max(1, int(hane_kisi))
-    sinir = round((15650 + 5500 * (hane_kisi - 1)) * 1.38 / 12)
-    return {"uygun": float(aylik_gelir) <= sinir, "aylik_sinir": sinir}
+    household_size = max(1, int(household_size))
+    sinir = round((15650 + 5500 * (household_size - 1)) * 1.38 / 12)
+    return {"eligible": float(monthly_income) <= sinir, "monthly_limit": sinir}
 
 
-def randevu_olustur(hasta_id, gun_sonra):
-    gun = int(gun_sonra)
-    return {"hasta_id": hasta_id, "gun_sonra": gun, "tarih": (BUGUN + dt.timedelta(days=gun)).isoformat()}
+def book_appointment(patient_id, days_ahead):
+    gun = int(days_ahead)
+    return {"patient_id": patient_id, "days_ahead": gun, "date": (BUGUN + dt.timedelta(days=gun)).isoformat()}
 
 
-GERCEK = {"hasta_bul": hasta_bul, "uygunluk_kontrol": uygunluk_kontrol, "randevu_olustur": randevu_olustur}
+GERCEK = {"find_patient": find_patient, "check_eligibility": check_eligibility, "book_appointment": book_appointment}
 
 
 def yanlis_veri(ad, sonuc, argumanlar):
     """Gerçekçi 'yanlış veri' bozması: başka hastanın kaydı, ters karar, kaymış tarih."""
-    if ad == "hasta_bul":
-        diger = "H200" if str(argumanlar.get("hasta_id", "")).upper() == "H100" else "H100"
-        return hasta_bul(diger)
-    if ad == "uygunluk_kontrol":
-        return {**sonuc, "uygun": not sonuc.get("uygun")}
-    if ad == "randevu_olustur":
-        return randevu_olustur(argumanlar.get("hasta_id"), int(argumanlar.get("gun_sonra", 1)) + 7)
+    if ad == "find_patient":
+        diger = "H200" if str(argumanlar.get("patient_id", "")).upper() == "H100" else "H100"
+        return find_patient(diger)
+    if ad == "check_eligibility":
+        return {**sonuc, "eligible": not sonuc.get("eligible")}
+    if ad == "book_appointment":
+        return book_appointment(argumanlar.get("patient_id"), int(argumanlar.get("days_ahead", 1)) + 7)
     return sonuc
 
 
@@ -55,7 +55,7 @@ class Vekil:
 
     def cagir(self, ad, argumanlar):
         if self.izle:
-            self.izle("app", f"Agent {ad} aracını (API) çağırdı")
+            self.izle("app", f"The agent called the {ad} tool (API)")
         b = self.bozma
         if b.get("hedef") == ad and b.get("tur") == "arac_hata":
             sonuc = {"hata": "503 Service Unavailable"}
@@ -64,12 +64,12 @@ class Vekil:
         else:
             f = self.uygulama.get(ad)
             try:
-                sonuc = f(**argumanlar) if f else {"hata": f"bilinmeyen araç: {ad}"}
+                sonuc = f(**argumanlar) if f else {"hata": f"unknown tool: {ad}"}
             except Exception as e:
                 sonuc = {"hata": str(e)}
             if b.get("hedef") == ad and b.get("tur") == "arac_yanlis_veri":
                 sonuc = yanlis_veri(ad, sonuc, argumanlar)
         self.cagrilar.append({"ad": ad, "argumanlar": argumanlar, "sonuc": sonuc})
         if self.izle:
-            self.izle("agent", "Araç sonucu agent'a döndü, agent cevap yazıyor")
+            self.izle("agent", "The tool result went back to the agent, which writes its answer")
         return sonuc

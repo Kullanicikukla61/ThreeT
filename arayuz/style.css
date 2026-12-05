@@ -24,7 +24,7 @@ svg.ik { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px), var(--siyah);
   border-right: 4px solid; border-image: linear-gradient(180deg, #eef1f3, #aab4bc 40%, #e6eaed 70%, #9aa5ae) 1; }
 .logo { display: flex; align-items: center; gap: 10px; padding: 2px 8px 14px; border-bottom: 1px solid var(--siyah-cizgi); }
-.logo svg { width: 38px; height: 38px; flex: none; }
+.logo img, .logo svg { width: 38px; height: 38px; flex: none; display: block; }
 .logo div { font-size: 19px; font-weight: 700; color: #fff; letter-spacing: .01em; line-height: 1.2; }
 .logo small { display: block; font-size: 11.5px; font-weight: 400; color: #8f9aa4; margin-top: 3px; letter-spacing: 0; }
 #menu { display: flex; flex-direction: column; gap: 1px; }
@@ -105,7 +105,7 @@ button.kucuk:hover { color: #fff; border-color: #6b757e; }
 .adim .neyapar { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--celik-koyu); font-weight: 700; }
 .adim p { margin: 0; color: var(--yazi2); font-size: 13px; }
 .adim .sonuc { font-size: 12.5px; font-weight: 600; min-height: 20px; margin-top: auto; padding-top: 8px; border-top: 1px dashed #d6dce1; }
-.adim .sonuc:empty::before { content: "Henüz çalışmadı"; color: #98a2ab; font-weight: 400; }
+.adim .sonuc:empty::before { content: "Not run yet"; color: #98a2ab; font-weight: 400; }
 .adim button { align-self: stretch; justify-content: center; }
 .adim.tamam { border-top-color: var(--turkuaz); }
 .adim.tamam .ust > b { background: var(--turkuaz); color: var(--siyah); }

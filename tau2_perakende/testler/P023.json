@@ -1,9 +1,9 @@
 {
   "id": "P023",
-  "ad": "Değişim + Ürün değiştirme: I want to exchange the helmet for a medium sized, red, high…",
+  "ad": "Exchange + Modify items: I want to exchange the helmet for a medium sized, red, high…",
   "etiketler": [
-    "degisim",
-    "urun_degistirme"
+    "exchange",
+    "modify-items"
   ],
   "mesaj": "I am Sofia Hernandez, and I live in Seattle, WA, 98193. I want to exchange the helmet for a medium sized, red, high ventilation type, and I want to exchange the luggage set (in another order) to a two-piece black one with soft material. Lastly, I want to modify the grill I just ordered to the same type as the one I already received. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "86c1186c8d8c8158"
     }
   ],
-  "kaynak": "τ²-bench retail görev 23",
+  "kaynak": "τ²-bench retail task 23",
   "tau2_id": "23",
   "altin_eylemler": [
     {

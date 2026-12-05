@@ -1,8 +1,8 @@
 {
   "id": "P040",
-  "ad": "Ödeme: I want to know how much balance does my gift card have.…",
+  "ad": "Payment: I want to know how much balance does my gift card have.…",
   "etiketler": [
-    "odeme"
+    "payment"
   ],
   "mesaj": "I am Isabella Lopez, and my email address is isabella.lopez3271@example.com. I want to know how much balance does my gift card have. Also, for my recent order, whether I used my visa, mastercard, or amex credit card. I also wonder if I can apply the gift card balance to the order. If not, I want to change my payment method to visa, because the other two cards have a lot of balance. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "85f16e8edf5b7a88"
     }
   ],
-  "kaynak": "τ²-bench retail görev 40",
+  "kaynak": "τ²-bench retail task 40",
   "tau2_id": "40",
   "altin_eylemler": [
     {

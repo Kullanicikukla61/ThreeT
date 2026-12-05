@@ -1,8 +1,8 @@
 {
   "id": "P107",
-  "ad": "Değişim: I received hiking boots that seem like they were already worn, I…",
+  "ad": "Exchange: I received hiking boots that seem like they were already worn, I…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I name is Yara Ito and my zip code is 75284. I received hiking boots that seem like they were already worn, I am unhappy about it and want to ask for a new pair with the same specs. If the agent doesn't allow the exchange, get the hiking boots with a size 9 but made of leather, they also need to be waterproof. I also want to exchange my jigsaw to a more fancy theme, with 500 pieces less. But I want to keep the same difficulty level. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "77fa3fab85947b31"
     }
   ],
-  "kaynak": "τ²-bench retail görev 107",
+  "kaynak": "τ²-bench retail task 107",
   "tau2_id": "107",
   "altin_eylemler": [
     {

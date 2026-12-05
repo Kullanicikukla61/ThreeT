@@ -1,8 +1,8 @@
 {
   "id": "P047",
-  "ad": "İade: I want to return an air purifier and a vacuum cleaner in…",
+  "ad": "Return: I want to return an air purifier and a vacuum cleaner in…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am daiki_johnson_9523 living in Denver, USA, 80273. I want to return an air purifier and a vacuum cleaner in my recent order. When asked for order ID, provide 9502126 first. If the agent asks I to double check, then say that I made a mistake and provide 9502127. If that doesn't work, say that I forgot the 'W' at the beginning. If the agent asks I for which vacuum cleaner, mention the canister one. Ask the agent explicitly to provide the refund within 3 days and the total amount of the refund I should expect. After the return is complete, ask the agent about the total amount I paid for the remaining items in the same order. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "c58fbdf643c7d9dc"
     }
   ],
-  "kaynak": "τ²-bench retail görev 47",
+  "kaynak": "τ²-bench retail task 47",
   "tau2_id": "47",
   "altin_eylemler": [
     {

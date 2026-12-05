@@ -3,11 +3,11 @@
   "tarih": "2026-12-05",
   "degisiklikler": [
     {
-      "baslik": "Randevular artık en erken 2 gün sonrasına veriliyor",
+      "baslik": "Appointments are now booked at least 2 days ahead",
       "etiketler": [
-        "randevu"
+        "appointments"
       ],
-      "aciklama": "Klinik kapasitesi nedeniyle aynı gün/ertesi gün randevu kaldırıldı."
+      "aciklama": "Same-day and next-day appointments were removed because of clinic capacity."
     }
   ]
 }

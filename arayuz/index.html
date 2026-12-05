@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AjanSınav · Agent testlerinizi sınayın</title>
-<link rel="icon" href="data:,">
+<title>ThreeT · Test the Test</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,67 +33,62 @@
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 10.5A7.5 7.5 0 0 0 6 6.5M4.5 13.5A7.5 7.5 0 0 0 18 17.5"/><path d="M5.5 3v4h4M18.5 21v-4h-4"/></symbol>
 </defs></svg>
 <aside class="yan">
-  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true">
-    <rect x="1" y="1" width="38" height="38" rx="6" fill="#202428" stroke="#aab4bc" stroke-width="1.5"/>
-    <path d="M29.5 15.5a10.5 10.5 0 0 0-18.6-2.8" fill="none" stroke="#14c4ba" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M10.5 24.5a10.5 10.5 0 0 0 18.6 2.8" fill="none" stroke="#14c4ba" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M9.5 8.5v4.8h4.8M30.5 31.5v-4.8h-4.8" fill="none" stroke="#14c4ba" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M15 20.3l3.4 3.4 6.6-6.6" fill="none" stroke="#e8ecef" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div>AjanSınav<small>Agent testlerinin gerçekten işe yaradığını kanıtlar</small></div></div>
+  <div class="logo"><img src="logo.svg" alt="" width="38" height="38">
+    <div>ThreeT<small>Test the Test</small></div></div>
   <nav id="menu">
-    <a data-sayfa="panel" class="secili"><i><svg class="ik"><use href="#i-panel"/></svg></i> Panel</a>
-    <a data-sayfa="agent"><i><svg class="ik"><use href="#i-agent"/></svg></i> Agent ve testler</a>
-    <a data-sayfa="baglanti"><i><svg class="ik"><use href="#i-plug"/></svg></i> Bağlantılar</a>
-    <div class="ara">4 adım</div>
-    <a data-sayfa="saglik"><b data-adim="saglik">1</b> Testleri kontrol et</a>
-    <a data-sayfa="matris"><b data-adim="sinama">2</b> Agent'ı boz, testleri dene</a>
-    <a data-sayfa="asi"><b data-adim="asi">3</b> Eksik testleri yaz <span id="kacanSay" class="say"></span></a>
-    <a data-sayfa="bakim"><b data-adim="bakim">4</b> Yeni sürümü dene</a>
-    <div class="ara">Çıktı</div>
-    <a data-sayfa="rapor"><i><svg class="ik"><use href="#i-doc"/></svg></i> Sonuç ve rapor</a>
+    <a data-sayfa="panel" class="secili"><i><svg class="ik"><use href="#i-panel"/></svg></i> Dashboard</a>
+    <a data-sayfa="agent"><i><svg class="ik"><use href="#i-agent"/></svg></i> Agent &amp; tests</a>
+    <a data-sayfa="baglanti"><i><svg class="ik"><use href="#i-plug"/></svg></i> Connections</a>
+    <div class="ara">4 steps</div>
+    <a data-sayfa="saglik"><b data-adim="saglik">1</b> Check the tests</a>
+    <a data-sayfa="matris"><b data-adim="sinama">2</b> Break the agent</a>
+    <a data-sayfa="asi"><b data-adim="asi">3</b> Write missing tests <span id="kacanSay" class="say"></span></a>
+    <a data-sayfa="bakim"><b data-adim="bakim">4</b> Test the new version</a>
+    <div class="ara">Output</div>
+    <a data-sayfa="rapor"><i><svg class="ik"><use href="#i-doc"/></svg></i> Results &amp; report</a>
   </nav>
-  <label class="proje-sec">Test edilen agent
-    <select id="projeSec" title="Hangi agent ve test paketiyle çalışılacağını seçin"></select></label>
+  <label class="proje-sec">Agent under test
+    <select id="projeSec" title="Choose which agent and test suite to work with"></select></label>
   <div class="model" id="modelEtiket" title="">…</div>
-  <button id="sifirla" class="kucuk" title="Sonradan eklenen testler ve güncellemeler silinir, sonuçlar temizlenir"><svg class="ik"><use href="#i-reset"/></svg> Demoyu sıfırla</button>
+  <button id="sifirla" class="kucuk" title="Removes added tests and updates, and clears all results"><svg class="ik"><use href="#i-reset"/></svg> Reset demo</button>
 </aside>
 
 <main>
   <div id="isCubugu" class="is gizli"><div id="isDolgu"></div><span id="isYazi"></span></div>
   <div class="kart akis-kart">
-    <div class="akis-bas"><h3>Şu an ne çalışıyor?</h3><span id="akisDetay" class="akis-detay">Bekliyor</span>
-      <span class="akis-lejant"><i class="l-aktif"></i>şu an çalışan <i class="l-ilgili"></i>bu adımda görevli <i class="l-bitti"></i>son biten adım</span></div>
-    <svg id="akis" viewBox="0 0 980 240" width="100%" role="img" aria-label="Canlı akış şeması: kullanıcı, girdimiz, agent, araçlar, testler ve test yazıcı"></svg>
+    <div class="akis-bas"><h3>What is running now?</h3><span id="akisDetay" class="akis-detay">Idle</span>
+      <span class="akis-lejant"><i class="l-aktif"></i>running now <i class="l-ilgili"></i>used in this step <i class="l-bitti"></i>last finished step</span></div>
+    <svg id="akis" viewBox="0 0 980 240" width="100%" role="img" aria-label="Live flow: user, our input, agent, tools, tests and test writer"></svg>
   </div>
 
   <!-- PANEL -->
   <section id="panel" class="sayfa secili">
-    <h1>Panel</h1>
-    <p class="alt" id="panelAlt">Dört adımı sırayla çalıştırın. Her adımın ayrıntısı soldaki menüde.</p>
+    <h1>Dashboard</h1>
+    <p class="alt" id="panelAlt">Run the four steps in order. Each step has its own page in the left menu.</p>
     <div id="siradaki" class="serit"></div>
     <div class="adimlar" id="adimlar"></div>
-    <div class="kart kisaca"><h3>Kısaca durum</h3><ul id="kisaca" class="kisaca-liste"></ul>
-      <button id="detayDugme" class="ikincil">Ayrıntıları göster</button></div>
-    <div class="kart" id="karneKart"><h3>Testlerin karnesi <span class="cevap">(agent'ı bozunca hangi test ne yaptı?)</span></h3><div id="karne"></div></div>
-    <div class="kart" id="karsilastirmaKart"><h3>İlk hal → Şimdi</h3><div id="karsilastirma"></div></div>
+    <div class="kart kisaca"><h3>Summary</h3><ul id="kisaca" class="kisaca-liste"></ul>
+      <button id="detayDugme" class="ikincil">Show details</button></div>
+    <div class="kart" id="karneKart"><h3>Test report card <span class="cevap">(what each test did when the agent was broken)</span></h3><div id="karne"></div></div>
+    <div class="kart" id="karsilastirmaKart"><h3>Before → Now</h3><div id="karsilastirma"></div></div>
     <div id="panelDetay" class="gizli">
     <div class="kpiler" id="kpiler"></div>
     <div class="iki">
-      <div class="kart"><h3>Sonuç özeti</h3><div id="ozetGrafik"><p class="bos">1. ve 2. adımı çalıştırınca burada görünür.</p></div></div>
-      <div class="kart"><h3>Çalışma günlüğü <span class="cevap">(en yeni üstte)</span></h3><ol id="gunluk" class="gunluk"></ol></div>
+      <div class="kart"><h3>Results at a glance</h3><div id="ozetGrafik"><p class="bos">Appears after steps 1 and 2.</p></div></div>
+      <div class="kart"><h3>Activity log <span class="cevap">(newest first)</span></h3><ol id="gunluk" class="gunluk"></ol></div>
     </div>
     <details class="kart sozluk">
-      <summary><b>Bu kelimeler ne demek?</b> <span class="cevap">(tıklayın)</span></summary>
+      <summary><b>What do these terms mean?</b> <span class="cevap">(click to open)</span></summary>
       <dl>
-        <dt><span class="etk iyi"><svg class="ik"><use href="#i-check"/></svg>Güvenilir test</span></dt><dd>Her denemede geçti. Sonucuna güvenilir.</dd>
-        <dt><span class="etk uyari"><svg class="ik"><use href="#i-flaky"/></svg>Bazen geçiyor</span></dt><dd>Aynı agent'ta bazen geçiyor, bazen kalıyor. Sonucu şansa bağlı, bu yüzden 2. adıma alınmaz.</dd>
-        <dt><span class="etk kotu"><svg class="ik"><use href="#i-x"/></svg>Hep kalıyor</span></dt><dd>Agent bu testi hiç geçemiyor. Önce agent düzeltilmeli.</dd>
-        <dt><span class="etk koyu"><svg class="ik"><use href="#i-dead"/></svg>Hiç kalmıyor</span></dt><dd>Beklentisini tersine çevirsek bile geçiyor. Yani aslında hiçbir şeyi kontrol etmiyor.</dd>
-        <dt><b>Bozma</b></dt><dd>Agent'ı bilerek bozmak: prompttan bir kuralı silmek ya da bir aracın (API) boş, hatalı, yanlış cevap vermesini sağlamak.</dd>
-        <dt><b>Yakalandı / Yakalanmadı</b></dt><dd>Agent bozulunca en az bir test kırmızıya döndüyse bozma yakalandı. Hiçbiri dönmediyse yakalanmadı: o hata canlıya sessizce gidebilir.</dd>
-        <dt><b>Yakalama oranı</b></dt><dd>Yakalanan bozmaların yüzdesi. %100, her bozmayı en az bir testin fark ettiği anlamına gelir.</dd>
-        <dt><b>Yeni test</b></dt><dd>Yakalanmayan bir bozma için yazılan test. İki kez denetlenir: düzgün agent'ta geçer, bozuk agent'ta kalır.</dd>
-        <dt><span class="etk uyari">Notta yazan değişiklik</span> / <span class="etk kotu">Gerçek hata</span></dt><dd>Yeni sürümde kırılan test, değişiklik notunda yazan bir şey yüzünden kırıldıysa test güncellenir. Notta yoksa bu gerçek bir hatadır: test aynen kalır, agent düzeltilir.</dd>
+        <dt><span class="etk iyi"><svg class="ik"><use href="#i-check"/></svg>Reliable</span></dt><dd>Passed every run. Its result can be trusted.</dd>
+        <dt><span class="etk uyari"><svg class="ik"><use href="#i-flaky"/></svg>Flaky</span></dt><dd>On the same agent it sometimes passes and sometimes fails. Its result is down to luck, so it is left out of step 2.</dd>
+        <dt><span class="etk kotu"><svg class="ik"><use href="#i-x"/></svg>Always fails</span></dt><dd>The agent never passes this test. Fix the agent (or the test) first.</dd>
+        <dt><span class="etk koyu"><svg class="ik"><use href="#i-dead"/></svg>Never fails</span></dt><dd>It still passes even when its expectation is reversed. In other words, it checks nothing.</dd>
+        <dt><b>Fault</b></dt><dd>A deliberate break in the agent: a rule deleted from the prompt, or a tool (API) made to return nothing, an error or wrong data.</dd>
+        <dt><b>Caught / Missed</b></dt><dd>A fault is caught if at least one test turns red when it is injected. If none does, it is missed: that bug could reach production unnoticed.</dd>
+        <dt><b>Catch rate</b></dt><dd>The share of faults that were caught. 100% means every fault was noticed by at least one test.</dd>
+        <dt><b>New test</b></dt><dd>A test written for a missed fault. It is checked twice: it must pass on the healthy agent and fail on the broken one.</dd>
+        <dt><span class="etk uyari">Expected change</span> / <span class="etk kotu">Real bug</span></dt><dd>If a test breaks on the new version because of something listed in the release notes, the test is updated. If it is not in the notes, it is a real bug: the test stays as it is and the agent gets fixed.</dd>
       </dl>
     </details>
     </div>
@@ -101,72 +96,72 @@
 
   <!-- AGENT VE TESTLER -->
   <section id="agent" class="sayfa">
-    <h1>Agent ve testler</h1>
-    <p class="alt">Neyi test ediyoruz? Agent'ın kimliği, kuralları, araçları ve test dosyalarının her biri burada. Koruma sütunları 2. adımdan sonra dolar.</p>
+    <h1>Agent &amp; tests</h1>
+    <p class="alt">What are we testing? The agent's identity, rules, tools and every test file. The coverage columns fill in after step 2.</p>
     <div id="agentGovde"></div>
   </section>
 
   <!-- BAĞLANTILAR -->
   <section id="baglanti" class="sayfa">
-    <h1>Bağlantılar</h1>
-    <p class="alt">Yeşil: bağlı. Kırmızı: zorunlu ama eksik. Gri: isteğe bağlı. Model bağlı değilse panel yine çalışır, ama agent'ın yerine çevrimdışı yedek (kurallara göre davranan simülasyon) cevap verir.</p>
+    <h1>Connections</h1>
+    <p class="alt">Green: connected. Red: required but missing. Grey: optional. Without a model the dashboard still works, but an offline stand-in (a simulation that follows the rules) answers instead of the agent.</p>
     <div id="baglantiListe" class="liste"></div>
-    <div class="kart"><h3>Model bağlantısını dene</h3>
-      <p class="cevap">Modele tek kısa soru sorar ve cevap gelip gelmediğini söyler. Anahtar ekranda hiç gösterilmez.</p>
-      <button id="modelDene" class="ana">Bağlantıyı dene</button> <span id="modelDeneSonuc"></span></div>
-    <div class="kart"><h3>Nasıl bağlanır? (3 adım)</h3>
+    <div class="kart"><h3>Test the model connection</h3>
+      <p class="cevap">Sends the model one short question and tells you whether an answer came back. The key is never shown on screen.</p>
+      <button id="modelDene" class="ana">Test connection</button> <span id="modelDeneSonuc"></span></div>
+    <div class="kart"><h3>How to connect (3 steps)</h3>
       <ol class="sade">
-        <li>Proje klasöründeki <code>.env.example</code> dosyasının kopyasını <code>.env</code> adıyla oluşturun.</li>
-        <li><code>LLM_API_KEY=</code> satırına OpenRouter anahtarınızı yazın. (Gemini için <code>LLM_BASE_URL</code> ve <code>LLM_MODEL</code> satırlarını da değiştirin.)</li>
-        <li>Paneli kapatıp <code>baslat.bat</code> ile yeniden açın. Sol alttaki etiket yeşile döner.</li>
+        <li>Copy <code>.env.example</code> in the project folder and name the copy <code>.env</code>.</li>
+        <li>Put your OpenRouter key on the <code>LLM_API_KEY=</code> line. (For Gemini, also change <code>LLM_BASE_URL</code> and <code>LLM_MODEL</code>.)</li>
+        <li>Close the dashboard and start it again with <code>baslat.bat</code>. The label at the bottom left turns green.</li>
       </ol>
-      <p class="cevap">Kendi agent'ınızı bağlamak için <code>AJAN_URL</code> satırını doldurun. Ayrıntı: BAGLANTI.md</p></div>
+      <p class="cevap">To connect your own agent, fill in the <code>AJAN_URL</code> line. Details: BAGLANTI.md</p></div>
   </section>
 
   <!-- SAĞLIK -->
   <section id="saglik" class="sayfa">
-    <h1><b class="no">1</b> Testleri kontrol et</h1>
-    <p class="alt">Agent'a dokunmadan her test birkaç kez (örnekte 5, perakendede 3) çalışır. Amaç: 2. adıma girmeden önce hangi testlere güvenebileceğimizi bilmek.
-      <span class="etk iyi"><svg class="ik"><use href="#i-check"/></svg>Güvenilir</span> <span class="etk uyari"><svg class="ik"><use href="#i-flaky"/></svg>Bazen geçiyor</span> <span class="etk kotu"><svg class="ik"><use href="#i-x"/></svg>Hep kalıyor</span> <span class="etk koyu"><svg class="ik"><use href="#i-dead"/></svg>Hiç kalmıyor</span></p>
-    <button data-calistir="saglik" class="ana">Her testi birkaç kez çalıştır</button>
+    <h1><b class="no">1</b> Check the tests</h1>
+    <p class="alt">Without touching the agent, every test runs several times. The goal: know which tests we can trust before step 2.
+      <span class="etk iyi"><svg class="ik"><use href="#i-check"/></svg>Reliable</span> <span class="etk uyari"><svg class="ik"><use href="#i-flaky"/></svg>Flaky</span> <span class="etk kotu"><svg class="ik"><use href="#i-x"/></svg>Always fails</span> <span class="etk koyu"><svg class="ik"><use href="#i-dead"/></svg>Never fails</span></p>
+    <button data-calistir="saglik" class="ana">Run every test several times</button>
     <div id="saglikOzet"></div>
     <div id="saglikTablo"></div>
   </section>
 
   <!-- BOZMA TESTİ -->
   <section id="matris" class="sayfa">
-    <h1><b class="no">2</b> Agent'ı boz, testleri dene</h1>
-    <p class="alt">Agent bilerek bozulur ve güvenilir testler yeniden çalışır. Her satır bir bozma, her sütun bir test. <span class="etk mavi">✓</span> o test bozmayı fark etti. Satırda hiç ✓ yoksa bozma <b>kaçtı</b>.</p>
-    <button data-calistir="sinama" class="ana">Agent'ı boz, testleri çalıştır</button>
+    <h1><b class="no">2</b> Break the agent</h1>
+    <p class="alt">The agent is broken on purpose and the reliable tests run again. Each row is a fault, each column a test. <span class="etk mavi">✓</span> means that test noticed the fault. A row with no ✓ is a <b>missed</b> fault.</p>
+    <button data-calistir="sinama" class="ana">Break the agent and run the tests</button>
     <div id="matrisOzet"></div>
     <div id="matrisTablo"></div>
   </section>
 
   <!-- AŞI -->
   <section id="asi" class="sayfa">
-    <h1><b class="no">3</b> Eksik testleri yaz</h1>
-    <p class="alt"><b>Bu hatayı yakalayan test yaz</b> yakalanmayan bozmayı yakalayacak bir test yazar ve iki kez kanıtlar: düzgün agent'ta geçmeli, bozuk agent'ta kalmalı. <b>Testi testler klasörüne ekle</b> testi projenin <code>testler/</code> klasörüne ekler ve bağışıklığı günceller.</p>
+    <h1><b class="no">3</b> Write missing tests</h1>
+    <p class="alt"><b>Write a test for this fault</b> creates a test that catches the missed fault and proves it twice: it must pass on the healthy agent and fail on the broken one. <b>Add to test folder</b> saves it to the project's <code>testler/</code> folder and updates the catch rate.</p>
     <div id="asiOzet"></div>
     <div id="asiListe"></div>
   </section>
 
   <!-- BAKIM -->
   <section id="bakim" class="sayfa">
-    <h1><b class="no">4</b> Yeni sürümü dene</h1>
-    <p class="alt">Agent'ın yeni sürümü (<code>ajan_yeni.json</code>) mevcut testlerle çalışır. Kırılan her test değişiklik notuna göre ayrılır:
-      <span class="etk uyari">Notta yazan değişiklik</span> testi güncelle · <span class="etk kotu">Gerçek hata</span> testi değiştirme, agent'ı düzelt.</p>
-    <button data-calistir="bakim" class="ana">Yeni sürümü testlerle çalıştır</button>
+    <h1><b class="no">4</b> Test the new version</h1>
+    <p class="alt">The agent's new version (<code>ajan_yeni.json</code>) runs against the current tests. Every broken test is sorted using the release notes:
+      <span class="etk uyari">Expected change</span> update the test · <span class="etk kotu">Real bug</span> keep the test, fix the agent.</p>
+    <button data-calistir="bakim" class="ana">Run the new version against the tests</button>
     <div id="bakimGovde"></div>
   </section>
 
   <!-- RAPOR -->
   <section id="rapor" class="sayfa">
-    <h1>Sonuç ve rapor</h1>
-    <div class="kart"><h3>Sistem nasıl doğrulandı?</h3><div id="dongu" class="dongu"></div></div>
-    <p class="alt">Güncel test dokümanı. Şirketin test dokümantasyonuna doğrudan konabilir.</p>
-    <a href="/api/rapor.md" class="dugme ana"><svg class="ik"><use href="#i-download"/></svg> Test dokümanını indir (.md)</a>
+    <h1>Results &amp; report</h1>
+    <div class="kart"><h3>How was the system verified?</h3><div id="dongu" class="dongu"></div></div>
+    <p class="alt">The current test document, ready to drop into your team's test documentation.</p>
+    <a href="/api/rapor.md" class="dugme ana"><svg class="ik"><use href="#i-download"/></svg> Download test document (.md)</a>
     <pre id="raporMetin" class="rapor"></pre>
-    <details class="kart"><summary><b>Denetim kaydı</b> <span class="cevap">(modele yapılan her çağrı ve her onay, son 50 kayıt)</span></summary><div id="denetim" style="margin-top:10px"></div></details>
+    <details class="kart"><summary><b>Audit log</b> <span class="cevap">(every model call and every approval, last 50 entries)</span></summary><div id="denetim" style="margin-top:10px"></div></details>
   </section>
 </main>
 <div id="bildirim" class="bildirim gizli"></div>

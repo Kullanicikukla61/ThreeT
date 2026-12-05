@@ -1,8 +1,8 @@
 {
   "id": "P068",
-  "ad": "Bilgi: I want to check how much I paid for the order that…",
+  "ad": "Info: I want to check how much I paid for the order that…",
   "etiketler": [
-    "bilgi"
+    "info"
   ],
   "mesaj": "I am user noah_ito_3850 living in Seattle WA 98187. I want to check how much I paid for the order that I most recently placed. I am not sure how long ago the order was placed. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "8c359340612f66ae"
     }
   ],
-  "kaynak": "τ²-bench retail görev 68",
+  "kaynak": "τ²-bench retail task 68",
   "tau2_id": "68",
   "altin_eylemler": [
     {

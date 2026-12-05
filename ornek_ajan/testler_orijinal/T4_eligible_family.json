@@ -1,0 +1,15 @@
+{
+  "id": "T4_eligible_family",
+  "ad": "Eligibility: a low-income family is eligible",
+  "etiketler": [
+    "eligibility"
+  ],
+  "mesaj": "We are a household of 3 people and our monthly income is $2000. Do we qualify for Medicaid?",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "you are eligible"
+    }
+  ],
+  "kaynak": "customer"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "T6_appointment",
+  "ad": "Appointments: books one for tomorrow",
+  "etiketler": [
+    "appointments"
+  ],
+  "mesaj": "I'd like an appointment for H100 tomorrow.",
+  "beklentiler": [
+    {
+      "tur": "arac_cagrilmali",
+      "deger": "book_appointment"
+    },
+    {
+      "tur": "icermeli",
+      "deger": "1-day lead time"
+    }
+  ],
+  "kaynak": "customer"
+}

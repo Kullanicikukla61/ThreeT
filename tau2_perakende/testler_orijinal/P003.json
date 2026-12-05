@@ -1,8 +1,8 @@
 {
   "id": "P003",
-  "ad": "Ürün değiştirme: I want to know exactly how many tshirt options are available in…",
+  "ad": "Modify items: I want to know exactly how many tshirt options are available in…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I am Yusuf Rossi in zipcode 19122. I want to know exactly how many tshirt options are available in the online store right now. I want to modify all my pending small tshirt to purple, same size, same v-neck, and prefer polyester. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "f2de3aff94856ad5"
     }
   ],
-  "kaynak": "τ²-bench retail görev 3",
+  "kaynak": "τ²-bench retail task 3",
   "tau2_id": "3",
   "altin_eylemler": [
     {

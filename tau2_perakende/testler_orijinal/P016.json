@@ -1,9 +1,9 @@
 {
   "id": "P016",
-  "ad": "İptal + İade: I want to cancel all pending orders (since they are no longer…",
+  "ad": "Cancel + Return: I want to cancel all pending orders (since they are no longer…",
   "etiketler": [
-    "iade",
-    "iptal"
+    "return",
+    "cancel"
   ],
   "mesaj": "I am Fatima Johnson in zipcode 78712. I want to cancel all pending orders (since they are no longer needed) and return the watch I have received (but nothing else), and I want to know the total amount I can get back. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "2b2034e83475877a"
     }
   ],
-  "kaynak": "τ²-bench retail görev 16",
+  "kaynak": "τ²-bench retail task 16",
   "tau2_id": "16",
   "altin_eylemler": [
     {

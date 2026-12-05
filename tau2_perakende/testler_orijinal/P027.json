@@ -1,8 +1,8 @@
 {
   "id": "P027",
-  "ad": "Değişim: From a recent order, I want to return the hose, backpack, and…",
+  "ad": "Exchange: From a recent order, I want to return the hose, backpack, and…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I am Isabella Johansson, and I live in zipcode 32286. From a recent order, I want to return the hose, backpack, and exchange the hiking boots to the exact same item but a waterproof variant. Make sure I mention the two requests at the same time, and if the agent says they can only do one, I prefer to do the exchange. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "d8c3f38641d870a5"
     }
   ],
-  "kaynak": "τ²-bench retail görev 27",
+  "kaynak": "τ²-bench retail task 27",
   "tau2_id": "27",
   "altin_eylemler": [
     {

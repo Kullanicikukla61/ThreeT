@@ -1,8 +1,8 @@
 {
   "id": "P088",
-  "ad": "İptal: I want to change the book shelf to 4 foot but with…",
+  "ad": "Cancel: I want to change the book shelf to 4 foot but with…",
   "etiketler": [
-    "iptal"
+    "cancel"
   ],
   "mesaj": "I name is Daiki Silva and my email is daiki.silva6295@example.com. I want to change the book shelf to 4 foot but with the same material and color. If it is not available, cancel the whole order and I will buy again. If the agent asks for the cancellation reason, I say I ordered by mistake. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "c9d081508d5276a2"
     }
   ],
-  "kaynak": "τ²-bench retail görev 88",
+  "kaynak": "τ²-bench retail task 88",
   "tau2_id": "88",
   "altin_eylemler": [
     {

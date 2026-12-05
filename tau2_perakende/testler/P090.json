@@ -1,8 +1,8 @@
 {
   "id": "P090",
-  "ad": "İptal: I want to know if the digital camera I just bought is…",
+  "ad": "Cancel: I want to know if the digital camera I just bought is…",
   "etiketler": [
-    "iptal"
+    "cancel"
   ],
   "mesaj": "I name is Emma Kovacs and my email is emma.kovacs2974@example.com. I want to know if the digital camera I just bought is 10x zoom. If not, modify the item to 10x zoom without changing the other options. If 10x zoom is not available, cancel the order with the reason of no longer needed. If it is available but the price is more than 3000, cancel the order with the reason of ordered by mistake. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "ac2ee6985d809211"
     }
   ],
-  "kaynak": "τ²-bench retail görev 90",
+  "kaynak": "τ²-bench retail task 90",
   "tau2_id": "90",
   "altin_eylemler": [
     {

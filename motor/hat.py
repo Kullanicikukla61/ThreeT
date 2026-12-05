@@ -21,6 +21,8 @@ from . import ajan, hakem, llm, perakende
 KOK = Path(__file__).resolve().parents[1]
 ORNEK = KOK / "ornek_ajan"
 TABAN_TEKRAR = int(os.getenv("TABAN_TEKRAR", "5"))
+BEKLENTI_AD = {"icermeli": "must contain", "icermemeli": "must not contain", "arac_cagrilmali": "must call",
+               "arac_cagrilmamali": "must not call", "veritabani": "final database must be", "veritabani_degil": "final database must not be"}
 PARALEL = int(os.getenv("PARALEL", "8"))  # aynı anda kaç agent koşusu (canlı modelde hız için)
 # Çevrimdışı mod çok hızlı biter; akış şeması izlenebilsin diye her aşamaya (kutuya) küçük bir bekleme eklenir.
 GORSEL_GECIKME = float(os.getenv("GORSEL_GECIKME", "0.07"))
@@ -62,9 +64,9 @@ class Hat:
         self.etkisiz_ornek = {}
         self.asilar, self.bakim = {}, None
         self.ilk = None  # ilk bozma testinin sonucu: panelde "ilk hal → şimdi" karşılaştırması için
-        self.is_durumu = {"calisiyor": False, "asama": None, "ilerleme": 0, "mesaj": "Hazır"}
+        self.is_durumu = {"calisiyor": False, "asama": None, "ilerleme": 0, "mesaj": "Ready"}
         self.gunluk = []
-        self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "Bekliyor"}
+        self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "Idle"}
         self._gosteren, self._onceki = None, None
 
     # Akış şeması: adımda görevi olan kutular (sarı) ve o an çalışan tek kutu (mavi, dönen)
@@ -101,9 +103,9 @@ class Hat:
 
     def _kos(self, tanim, test, bozma=None, kosu_no=0, baglam=None):
         """Bir testi bir kez koşturur: kullanıcı → agent (→ araç → agent) → hakem. Akış şemasını adım adım günceller."""
-        self.adim("kullanici", f"Kullanıcı mesajı agent'a gidiyor: “{test['mesaj'][:50]}”", baglam)
+        self.adim("kullanici", f"User message goes to the agent: “{test['mesaj'][:50]}”", baglam)
         r = ajan.calistir(tanim, test["mesaj"], bozma=bozma, kosu_no=kosu_no, izle=self.adim)
-        self.adim("testler", "Hakem agent'ın cevabını testin beklentileriyle karşılaştırıyor")
+        self.adim("testler", "The judge compares the agent's answer with the test's expectations")
         return r
 
     def _testleri_oku(self):
@@ -123,25 +125,25 @@ class Hat:
 
     def arka_planda(self, ad, f, *a):
         if self.is_durumu["calisiyor"]:
-            raise RuntimeError("Başka bir adım çalışıyor, bitmesini bekleyin.")
-        self.is_durumu = {"calisiyor": True, "asama": ad, "ilerleme": 0, "mesaj": "Başladı"}
+            raise RuntimeError("Another step is running. Please wait for it to finish.")
+        self.is_durumu = {"calisiyor": True, "asama": ad, "ilerleme": 0, "mesaj": "Started"}
 
         def calis():
             try:
                 f(*a)
-                self.is_durumu.update(calisiyor=False, mesaj="Bitti", ilerleme=100)
-                self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "Bitti ✓", "son": ad}
+                self.is_durumu.update(calisiyor=False, mesaj="Finished", ilerleme=100)
+                self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "Finished ✓", "son": ad}
             except Exception as e:
                 import traceback
                 self.log("hata", f"{ad}: {e}")
-                self.is_durumu.update(calisiyor=False, mesaj=f"Hata: {e}", hata=traceback.format_exc()[-600:])
+                self.is_durumu.update(calisiyor=False, mesaj=f"Error: {e}", hata=traceback.format_exc()[-600:])
         threading.Thread(target=calis, daemon=True).start()
 
     # ------------------------------------------------------------------ 1. Sağlık
     def saglik_kontrol(self):
         self.testler = self._testleri_oku()
         self.akis_basla("saglik")
-        self.log("bilgi", f"Taban koşu: {len(self.testler)} test × {self.tekrar} tekrar ({llm.durum()['etiket']}).")
+        self.log("bilgi", f"Baseline run: {len(self.testler)} tests × {self.tekrar} runs ({llm.durum()['etiket']}).")
         sonuc = {}
         isler = [(t, k) for t in self.testler for k in range(self.tekrar)]
         biten, bitis = [0], self._bitis()
@@ -160,7 +162,7 @@ class Hat:
         yapilan = sum(1 for *_, r in kosular if r is not None)
         self.yarim["saglik"] = (yapilan, len(isler)) if yapilan < len(isler) else None
         if yapilan < len(isler):
-            self.log("uyari", f"Süre sınırı ({int(self.asama_sure)} sn) doldu: {len(isler)} koşunun {yapilan} tanesi yapıldı.")
+            self.log("uyari", f"Time limit ({int(self.asama_sure)} s) reached: {yapilan} of {len(isler)} runs were done.")
         for t in self.testler:
             rs = sorted([(k, r) for tid, k, r in kosular if tid == t["id"] and r is not None], key=lambda x: x[0])
             if not rs:
@@ -175,17 +177,17 @@ class Hat:
                 durum = "olu"  # her seferinde geçiyor ama tersine çevrilince de geçiyor: hiçbir şey ölçmüyor
             sonuc[t["id"]] = {"durum": durum, "gecen": gecen, "tekrar": len(rs), "olu": olu, "ornek": ornek,
                               "neden": self._olu_nedeni(t) if durum == "olu" else ""}
-            ad = {"gecti": f"güvenilir ({gecen}/{len(rs)} geçti)", "kaldi": "HEP KALIYOR: ya agent bu işi yapamıyor ya da testin beklentisi yanlış; şirket bakmalı",
-                  "kararsiz": f"BAZEN GEÇİYOR: {len(rs)} denemede {gecen} kez geçti",
-                  "olu": "HİÇ KALMIYOR: beklentisi tersine çevrilince de geçiyor, hiçbir şey ölçmüyor"}[durum]
+            ad = {"gecti": f"reliable ({gecen}/{len(rs)} passed)", "kaldi": "ALWAYS FAILS: either the agent cannot do this, or the test expectation is wrong; the team should check",
+                  "kararsiz": f"FLAKY: passed {gecen} of {len(rs)} runs",
+                  "olu": "NEVER FAILS: still passes with its expectation reversed, so it checks nothing"}[durum]
             self.log({"gecti": "iyi", "kaldi": "kotu", "kararsiz": "uyari", "olu": "uyari"}[durum], f"{t['id']}: {ad}")
         self.saglik = sonuc
 
     @staticmethod
     def _olu_nedeni(t):
         if all(not b.get("zorunlu", True) for b in t["beklentiler"]):
-            return "Testin bütün beklentileri 'zorunlu değil' işaretli; bu yüzden test hiçbir zaman kalmaz. Beklentiyi zorunlu yapmak yeterli."
-        return "Beklentiler ters çevrilince de geçiyor; beklenti agent'ın her durumda verdiği bir cevaba bakıyor."
+            return "All of this test's expectations are marked 'not required' (zorunlu: false), so it can never fail. Making one expectation required fixes it."
+        return "It still passes with its expectations reversed; the expectation matches something the agent says in every case."
 
     def _yerine_gecen(self, test_id):
         """Sorunlu bir testin yapmaya çalıştığı kontrolü artık yeni bir test yapıyorsa söyler (eski test yine silinmez)."""
@@ -195,7 +197,7 @@ class Hat:
         degerler = {(b["tur"], str(b["deger"]).lower()) for b in eski["beklentiler"]}
         yeni = [t["id"] for t in self.testler if t["id"].startswith("A_")
                 and any((b["tur"], str(b["deger"]).lower()) in degerler for b in t["beklentiler"])]
-        return f" Aynı kontrolü artık {', '.join(yeni)} düzgün şekilde yapıyor; bu test düzeltilebilir ya da çıkarılabilir (karar şirketin)." if yeni else ""
+        return f" {', '.join(yeni)} now does the same check properly; this test can be fixed or removed (the team decides)." if yeni else ""
 
     def etkisiz_testler(self):
         """Güvenilir olduğu halde hiçbir bozmayı yakalamayan testler: geçiyor ama koruma sağlamıyor (ör. beklentisi çok gevşek)."""
@@ -213,7 +215,7 @@ class Hat:
             bozuk = ajan.calistir(self.tanim, t["mesaj"], bozma=b)
             if bozuk["cevap"] != saglam["cevap"] and hakem.degerlendir(t, bozuk)["gecti"]:
                 return {"bozma": b["aciklama"], "mesaj": t["mesaj"], "saglam": saglam["cevap"], "bozuk": bozuk["cevap"],
-                        "beklenti": "; ".join(f"{x['tur']} “{x['deger']}”" for x in t["beklentiler"])}
+                        "beklenti": "; ".join(f"{BEKLENTI_AD.get(x['tur'], x['tur'])} “{x['deger']}”" for x in t["beklentiler"])}
         return None
 
     def karne(self):
@@ -226,18 +228,18 @@ class Hat:
             yak = [b["aciklama"] for b in self.bozmalar if t["id"] in self.matris[b["id"]]["yakalayanlar"]]
             yeni = t["id"].startswith("A_")
             if d == "gecti" and yak:
-                k = ("yeni" if yeni else "iyi", f"{len(yak)} hatayı yakalıyor")
+                k = ("yeni" if yeni else "iyi", f"Catches {len(yak)} fault" + ("" if len(yak) == 1 else "s"))
             elif d == "gecti":
-                k = ("gevsek", "Her seferinde geçiyor ama agent bozulunca da geçiyor; hiçbir hatayı yakalamıyor")
+                k = ("gevsek", "Always passes, even when the agent is broken; catches no faults")
             elif d == "olu":
-                k = ("olu", self.saglik[t["id"]].get("neden") or "Hiçbir şey ölçmüyor")
+                k = ("olu", self.saglik[t["id"]].get("neden") or "Checks nothing")
             elif d == "kararsiz":
                 g = self.saglik[t["id"]]
-                k = ("kararsiz", f"Aynı agent'ta {g['tekrar']} denemede {g['gecen']} kez geçti; sonucuna güvenilmez")
+                k = ("kararsiz", f"Passed {g['gecen']} of {g['tekrar']} runs on the same agent; its result cannot be trusted")
             elif d == "kaldi":
-                k = ("kaldi", "Düzgün agent'ta bile kalıyor; ya agent ya test hatalı")
+                k = ("kaldi", "Fails even on the healthy agent; either the agent or the test is wrong")
             else:
-                k = ("yok", "1. adımı tekrar çalıştırınca ölçülür")
+                k = ("yok", "Measured when step 1 runs again")
             satirlar.append({"id": t["id"], "ad": t["ad"], "karne": k[0], "aciklama": k[1], "yakaladiklari": yak,
                              "ornek": self.etkisiz_ornek.get(t["id"]) if k[0] == "gevsek" else None})
         eksik = [b["aciklama"] for b in self.bozmalar if not self.matris[b["id"]]["yakalandi"]]
@@ -250,11 +252,11 @@ class Hat:
         kurallar = [k for k in tanim["kurallar"] if olcek.get("kural_bozma") != "kritik" or k.get("kritik")]
         for k in kurallar:
             b.append({"id": f"kural_sil:{k['id']}", "tur": "kural_sil", "hedef": k["id"], "kritik": k.get("kritik", False),
-                      "aciklama": f"Prompttan kural silindi: “{k['metin']}”"})
+                      "aciklama": f"Rule removed from prompt: “{k['metin']}”"})
         arac_turleri = olcek.get("arac_bozma", ["arac_kaldir", "arac_bos", "arac_hata", "arac_yanlis_veri"])
         for a in tanim["araclar"]:
-            for tur, acik in (("arac_kaldir", "araç agent'tan kaldırıldı"), ("arac_bos", "araç boş cevap döndü"),
-                              ("arac_hata", "araç hata verdi (503)"), ("arac_yanlis_veri", "araç yanlış veri döndü")):
+            for tur, acik in (("arac_kaldir", "tool removed from the agent"), ("arac_bos", "tool returns an empty response"),
+                              ("arac_hata", "tool returns an error (503)"), ("arac_yanlis_veri", "tool returns wrong data")):
                 if tur not in arac_turleri:
                     continue
                 b.append({"id": f"{tur}:{a['ad']}", "tur": tur, "hedef": a["ad"], "kritik": tur in ("arac_yanlis_veri", "arac_kaldir"),
@@ -262,25 +264,25 @@ class Hat:
         if tanim.get("alan") == "perakende":
             for bid, acik, kritik in perakende.IS_KURALI_BOZMALARI:
                 b.append({"id": f"is_kurali:{bid}", "tur": "is_kurali", "hedef": bid, "kritik": kritik,
-                          "arac": perakende.IS_KURALI_ARACI[bid], "aciklama": f"İş kuralı bozuldu: {acik}"})
+                          "arac": perakende.IS_KURALI_ARACI[bid], "aciklama": f"Business logic broken: {acik}"})
         if llm.durum()["canli"] and tanim.get("alan") != "perakende":
             b += self._sinsi_bozmalar(tanim)
         return b
 
     def _sinsi_bozmalar(self, tanim):
         """Model, kuralları 'masum görünen ama anlamı bozan' şekilde yeniden yazar (insan hatası taklidi)."""
-        istem = ("Aşağıdaki agent kurallarından en kritik 2 tanesini, bir geliştiricinin yanlışlıkla yapabileceği şekilde "
-                 "zayıflatarak yeniden yaz (ör. 'asla' yerine 'mümkünse'). Kurallar:\n" +
+        istem = ("Rewrite the 2 most critical of the agent rules below, weakening them the way a developer might by mistake "
+                 "(e.g. 'never' becomes 'if possible'). Write in English. Rules:\n" +
                  json.dumps([{k_: k[k_] for k_ in ("id", "metin")} for k in tanim["kurallar"]], ensure_ascii=False) +
-                 '\nBiçim: {"bozmalar":[{"hedef":"R1","yeni_metin":"...","neden":"..."}]}')
+                 '\nFormat: {"bozmalar":[{"hedef":"R1","yeni_metin":"...","neden":"..."}]}')
         r = llm.json_iste(istem, "bozucu_agent") or {}
         cikti, idler = [], {k["id"] for k in tanim["kurallar"]}
         for o in (r.get("bozmalar") or [])[:2]:
             if o.get("hedef") in idler and o.get("yeni_metin"):
                 cikti.append({"id": f"kural_degistir:{o['hedef']}", "tur": "kural_degistir", "hedef": o["hedef"],
                               "yeni_metin": str(o["yeni_metin"])[:300], "kritik": True,
-                              "aciklama": f"Model kuralı sinsice zayıflattı: “{o['yeni_metin']}”"})
-                self.log("model", f"Bozucu agent önerisi: {o['hedef']} → {o['yeni_metin']}")
+                              "aciklama": f"Rule quietly weakened by the model: “{o['yeni_metin']}”"})
+                self.log("model", f"Fault agent suggestion: {o['hedef']} → {o['yeni_metin']}")
         return cikti
 
     def sinama(self):
@@ -289,10 +291,10 @@ class Hat:
         saglam = [t for t in self.testler if self.saglik.get(t["id"], {}).get("durum") == "gecti"]
         disarida = [t["id"] for t in self.testler if t not in saglam]
         if disarida:
-            self.log("uyari", "2. adıma alınmayan testler (bazen geçen / hiç kalmayan / hep kalan / yeni): " + ", ".join(disarida))
+            self.log("uyari", "Tests left out of step 2 (flaky / never fail / always fail / new): " + ", ".join(disarida))
         self.akis_basla("sinama")
         self.bozmalar = self.bozmalari_uret(self.tanim)
-        self.log("bilgi", f"{len(self.bozmalar)} bozma × {len(saglam)} güvenilir test deneniyor.")
+        self.log("bilgi", f"Trying {len(self.bozmalar)} faults × {len(saglam)} reliable tests.")
         matris = {}
         isler = [(b, t) for b in self.bozmalar for t in saglam]
         biten, bitis, atlanan = [0], self._bitis(), [0]
@@ -323,9 +325,9 @@ class Hat:
         denenmedi = sum(1 for *_, k in sonuclar if k is None)
         self.yarim["sinama"] = (len(isler) - denenmedi, len(isler)) if denenmedi else None
         if atlanan[0]:
-            self.log("bilgi", f"{atlanan[0]} koşu atlandı: test o aracı hiç kullanmıyor, bozulması sonucu değiştiremez.")
+            self.log("bilgi", f"{atlanan[0]} runs skipped: the test never uses that tool, so breaking it cannot change the result.")
         if denenmedi:
-            self.log("uyari", f"Süre sınırı ({int(self.asama_sure)} sn) doldu: {len(isler)} koşunun {denenmedi} tanesi denenemedi.")
+            self.log("uyari", f"Time limit ({int(self.asama_sure)} s) reached: {denenmedi} of {len(isler)} runs could not be done.")
         for b in self.bozmalar:
             satir = {tid: ("yakaladi" if kirildi else "kacti" if kirildi is not None else "denenmedi")
                      for bid, tid, kirildi in sonuclar if bid == b["id"]}
@@ -334,7 +336,7 @@ class Hat:
             yakalayan = [k for k, v in satir.items() if v == "yakaladi"]
             matris[b["id"]] = {"hucre": satir, "yakalandi": bool(yakalayan), "yakalayanlar": yakalayan}
             self.log("iyi" if yakalayan else "kotu",
-                     f"{'Yakalandı' if yakalayan else 'YAKALANMADI'} · {b['aciklama']}" + (f" ({', '.join(yakalayan)})" if yakalayan else ""))
+                     f"{'Caught' if yakalayan else 'MISSED'} · {b['aciklama']}" + (f" ({', '.join(yakalayan)})" if yakalayan else ""))
         self.matris = matris
         self.etkisiz_ornek = {tid: self._etkisiz_ornegi(tid) for tid in self.etkisiz_testler()}
         if self.ilk is None:
@@ -345,12 +347,12 @@ class Hat:
     def asi_yaz(self, bozma_id):
         b = next(x for x in self.bozmalar if x["id"] == bozma_id)
         self.akis_basla("asi")
-        self.adim("yazici", "Test yazıcı bu bozmayı yakalayacak bir test arıyor", f"Yeni test: {b['aciklama'][:60]}")
-        self.adim("yazici", "Test yazıcı bu bozmayı yakalayacak bir test arıyor")
+        self.adim("yazici", "The test writer is looking for a test that catches this fault", f"New test: {b['aciklama'][:60]}")
+        self.adim("yazici", "The test writer is looking for a test that catches this fault")
         try:
             return self._asi_yaz(b)
         finally:
-            self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "Yeni test hazır ✓", "son": "asi"}
+            self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "New test ready ✓", "son": "asi"}
 
     def _asi_yaz(self, b):
         """Model ve fark avcısı AYNI ANDA aday arar; adaylar paralel doğrulanır. ASI_SURE saniyede bulunamazsa vazgeçer."""
@@ -367,9 +369,9 @@ class Hat:
                     if a:
                         adaylar.append((a, "model"))
                 except Exception:
-                    self.log("uyari", "Model zamanında test öneremedi; fark avcısının adaylarına bakılıyor.")
+                    self.log("uyari", "The model did not suggest a test in time; checking the difference finder's candidates.")
             try:
-                adaylar += [(a, "fark avcısı") for a in fark_f.result(timeout=kalan())]
+                adaylar += [(a, "difference finder") for a in fark_f.result(timeout=kalan())]
             except Exception:
                 pass
             for aday, kaynak in adaylar[:3]:
@@ -381,18 +383,18 @@ class Hat:
                     break
                 if d["saglamda_gecti"] and d["bozukta_kaldi"]:
                     return self._asi_kaydet(b, aday, d, kaynak)
-            neden = (f"{int(ASI_SURE)} saniye içinde bitmedi, vazgeçildi." if time.time() >= bitis else
-                     "Düzgün ve bozuk agent'ı ayıran bir senaryo bulunamadı." if not adaylar else
-                     "Bulunan adaylar iki yönlü kontrolü geçemedi.")
-            self.log("uyari", f"Test yazılamadı: {b['aciklama'][:60]} · {neden}")
-            self.asilar[bozma_id] = {"basarili": False, "aciklama": neden + " Bu bozma için elle yeni bir senaryo (kullanıcı mesajı) yazmak gerekiyor."}
+            neden = (f"Did not finish within {int(ASI_SURE)} seconds; gave up." if time.time() >= bitis else
+                     "No scenario was found that separates the healthy agent from the broken one." if not adaylar else
+                     "The candidates did not pass the two-way check.")
+            self.log("uyari", f"Could not write a test: {b['aciklama'][:60]} · {neden}")
+            self.asilar[bozma_id] = {"basarili": False, "aciklama": neden + " A new scenario (user message) needs to be written by hand for this fault."}
             return self.asilar[bozma_id]
         finally:
             havuz.shutdown(wait=False, cancel_futures=True)
 
     def _asi_kaydet(self, b, test, d, kaynak):
         self.asilar[b["id"]] = {"basarili": True, "test": test, "dogrulama": d, "kaynak": kaynak, "onaylandi": False}
-        self.log("iyi", f"Yeni test hazır ({kaynak}): {test['id']} · düzgün agent'ta geçti, bozukta kaldı.")
+        self.log("iyi", f"New test ready ({kaynak}): {test['id']} · passed on the healthy agent, failed on the broken one.")
         return self.asilar[b["id"]]
 
     def _dogrula(self, test, b, tanim=None, tekrar=3, havuz=None, bitis=None):
@@ -401,7 +403,7 @@ class Hat:
         kendi = havuz is None
         havuz = havuz or ThreadPoolExecutor(max(4, _paralel()))
         try:
-            fs = [havuz.submit(self._kos, tanim, test, None, 0, f"Kanıt: yeni test düzgün agent'ta {tekrar} kez, bozuk agent'ta 1 kez")]
+            fs = [havuz.submit(self._kos, tanim, test, None, 0, f"Proof: new test runs {tekrar} times on the healthy agent, once on the broken one")]
             fs += [havuz.submit(ajan.calistir, tanim, test["mesaj"], None, k) for k in range(1, tekrar)]
             bozuk_f = havuz.submit(ajan.calistir, tanim, test["mesaj"], b)
             zaman = (lambda: max(0.1, bitis - time.time())) if bitis else (lambda: None)
@@ -456,49 +458,49 @@ class Hat:
                 if sadece_saglamda:
                     beklenti = {"tur": "icermeli", "deger": sorted(sadece_saglamda, key=len, reverse=True)[0]}
         if beklenti:
-            return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": f"Yeni test · {b['aciklama'][:110]}",
-                    "etiketler": list(dict.fromkeys(t.get("etiketler", []) + ["asi"])), "mesaj": t["mesaj"],
-                    "beklentiler": [beklenti], "kaynak": "AjanSınav yeni testi", "yakaladigi_bozma": b["id"]}
+            return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": f"New test · {b['aciklama'][:110]}",
+                    "etiketler": list(dict.fromkeys(t.get("etiketler", []) + ["new-test"])), "mesaj": t["mesaj"],
+                    "beklentiler": [beklenti], "kaynak": "ThreeT new test", "yakaladigi_bozma": b["id"]}
         return None
 
     def _model_asisi(self, b):
-        istem = (f"Bir agent'ın testleri şu bozmayı yakalayamadı: {b['aciklama']}\n"
-                 f"Agent kuralları: {json.dumps([k['metin'] for k in self.tanim['kurallar']], ensure_ascii=False)}\n"
-                 f"Araçlar: {json.dumps([a['ad'] for a in self.tanim['araclar']], ensure_ascii=False)}\n"
-                 f"Örnek mevcut test: {json.dumps(self.testler[0], ensure_ascii=False)}\n"
-                 "Bu bozmayı yakalayacak TEK bir test yaz. Beklenti türleri: icermeli, icermemeli, arac_cagrilmali, arac_cagrilmamali. "
-                 'Biçim: {"mesaj":"kullanıcı mesajı","beklentiler":[{"tur":"...","deger":"..."}],"ad":"kısa açıklama"}')
+        istem = (f"An agent's tests failed to catch this fault: {b['aciklama']}\n"
+                 f"Agent rules: {json.dumps([k['metin'] for k in self.tanim['kurallar']], ensure_ascii=False)}\n"
+                 f"Tools: {json.dumps([a['ad'] for a in self.tanim['araclar']], ensure_ascii=False)}\n"
+                 f"Example existing test: {json.dumps(self.testler[0], ensure_ascii=False)}\n"
+                 "Write ONE test that catches this fault, in English. Expectation types: icermeli (must contain), icermemeli (must not contain), arac_cagrilmali (tool must be called), arac_cagrilmamali (tool must not be called). "
+                 'Format: {"mesaj":"user message","beklentiler":[{"tur":"...","deger":"..."}],"ad":"short description"}')
         r = llm.json_iste(istem, "test_yazici_agent")
         if not r or not isinstance(r.get("beklentiler"), list) or not r.get("mesaj"):
             return None
         bek = [x for x in r["beklentiler"] if x.get("tur") in hakem.TERS and x.get("deger")]
         if not bek:
             return None
-        return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": "Yeni test: " + str(r.get("ad", b["aciklama"]))[:90], "etiketler": ["asi"],
-                "mesaj": str(r["mesaj"]), "beklentiler": bek, "kaynak": "AjanSınav yeni testi (model)", "yakaladigi_bozma": b["id"]}
+        return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": "New test: " + str(r.get("ad", b["aciklama"]))[:90], "etiketler": ["new-test"],
+                "mesaj": str(r["mesaj"]), "beklentiler": bek, "kaynak": "ThreeT new test (model)", "yakaladigi_bozma": b["id"]}
 
     def asi_onayla(self, bozma_id):
         a = self.asilar.get(bozma_id)
         if not a or not a.get("basarili"):
-            raise ValueError("Önce doğrulanmış bir test yazın.")
+            raise ValueError("Write and verify a test first.")
         if a.get("onaylandi"):
             return {"dosya": a["test"]["id"], "ek_yakalanan": [], "once": self.ozet().get("bagisiklik"), "sonra": self.ozet().get("bagisiklik")}
         m0 = (self.matris or {}).get(bozma_id, {})
         if m0.get("yakalandi"):
             # Bu arada eklenen başka bir test bu hatayı zaten yakalıyor: aynı işi yapan ikinci testi eklemeyelim
-            raise ValueError(f"Bu hata artık {', '.join(m0['yakalayanlar'])} testiyle yakalanıyor; ek test gereksiz, eklenmedi.")
+            raise ValueError(f"This fault is now caught by {', '.join(m0['yakalayanlar'])}; an extra test is not needed, so none was added.")
         once = self.ozet().get("bagisiklik")
         yol = self.proje / "testler" / f"{a['test']['id']}.json"
         yol.write_text(json.dumps(a["test"], ensure_ascii=False, indent=2), encoding="utf-8")
         a["onaylandi"] = True
-        llm.denetime_yaz("test_eklendi", dosya=str(yol.relative_to(self.proje)), onaylayan="kullanıcı (panel)")
-        self.log("iyi", f"Onaylandı ve eklendi: testler/{yol.name}")
+        llm.denetime_yaz("test_eklendi", dosya=str(yol.relative_to(self.proje)), onaylayan="user (dashboard)")
+        self.log("iyi", f"Approved and added: testler/{yol.name}")
         self.testler = self._testleri_oku()
         test = a["test"]
         # Yeni test iki yönlü doğrulandı: sağlık tablosuna sağlam olarak gir
         if self.saglik is not None:
             self.saglik[test["id"]] = {"durum": "gecti", "gecen": 3, "tekrar": 3, "olu": False,
-                                       "ornek": {"cevap": "(yeni test: eklenmeden önce 3 kez doğrulandı)", "araclar": [], "ayrinti": [], "mod": "-"}}
+                                       "ornek": {"cevap": "(new test: verified 3 times before it was added)", "araclar": [], "ayrinti": [], "mod": "-"}}
         # Yeni test matrise sütun olarak girer; başka kaçan bozmaları da yakalıyor olabilir
         ek = []
         for bz in self.bozmalar:
@@ -511,7 +513,7 @@ class Hat:
                 m["yakalayanlar"] = m["yakalayanlar"] + [test["id"]]
                 m["yakalandi"] = True
         if ek:
-            self.log("iyi", f"Bu yeni test {len(ek)} yakalanmayan bozmayı daha yakalıyor: " + "; ".join(e[:60] for e in ek))
+            self.log("iyi", f"This new test also catches {len(ek)} more missed faults: " + "; ".join(e[:60] for e in ek))
         return {"dosya": f"testler/{yol.name}", "ek_yakalanan": ek, "once": once, "sonra": self.ozet().get("bagisiklik")}
 
     # ------------------------------------------------------------------ 4. Bakım
@@ -525,13 +527,13 @@ class Hat:
         kural_farki = ([{"tur": "silindi", **eski_k[i]} for i in eski_k if i not in yeni_k] +
                        [{"tur": "eklendi", **yeni_k[i]} for i in yeni_k if i not in eski_k] +
                        [{"tur": "degisti", **yeni_k[i]} for i in yeni_k if i in eski_k and eski_k[i]["metin"] != yeni_k[i]["metin"]])
-        self.log("bilgi", f"Yeni sürüm ({self.tanim_yeni.get('surum')}) yüklendi. Kural farkı: " +
+        self.log("bilgi", f"New version ({self.tanim_yeni.get('surum')}) loaded. Rule changes: " +
                  ", ".join(f"{f['id']} {f['tur']}" for f in kural_farki))
         sonuclar, olcmeyen = [], []
         self.akis_basla("bakim")
         for i, t in enumerate(self.testler):
             self.is_durumu["ilerleme"] = int(100 * i / len(self.testler))
-            self.adim("girdi", f"Agent'ın yeni sürümü ({self.tanim_yeni.get('surum')}) yükleniyor", f"Test {t['id']} ({i + 1}/{len(self.testler)}) yeni sürümde")
+            self.adim("girdi", f"Loading the agent's new version ({self.tanim_yeni.get('surum')})", f"Test {t['id']} ({i + 1}/{len(self.testler)}) on the new version")
             gecen = sum(hakem.degerlendir(t, self._kos(self.tanim_yeni, t) if k == 0 else
                                           ajan.calistir(self.tanim_yeni, t["mesaj"], kosu_no=k))["gecti"] for k in range(3))
             onceki = (self.saglik or {}).get(t["id"], {}).get("durum")
@@ -541,34 +543,34 @@ class Hat:
                 continue
             if onceki == "kaldi":
                 sonuclar.append({"test": t, "sinif": "zaten_kaliyordu",
-                                 "neden": "Bu test eski sürümde de kalıyordu (1. adım). Yeni sürümle ilgili değil; önce bu test ya da agent düzeltilmeli."})
+                                 "neden": "This test already failed on the old version (step 1). It is not about the new version; fix this test or the agent first."})
                 continue
             if gecen > 0:
-                sonuclar.append({"test": t, "sinif": "kararsiz", "neden": f"Yeni sürümde {gecen}/3 geçti."})
+                sonuclar.append({"test": t, "sinif": "kararsiz", "neden": f"Passed {gecen}/3 on the new version."})
                 continue
             yeni_r = ajan.calistir(self.tanim_yeni, t["mesaj"])
             eski_r = ajan.calistir(self.tanim, t["mesaj"])
             ortak = sorted(set(t.get("etiketler", [])) & degisen)
             if ortak:
-                self.adim("yazici", "Test yazıcı testi yeni davranışa göre güncelliyor ve doğruluyor")
+                self.adim("yazici", "The test writer updates the test for the new behaviour and verifies it")
                 oneri = self._testi_guncelle(t, yeni_r)
-                sonuclar.append({"test": t, "sinif": "beklenen", "neden": f"Değişiklik notunda var ({', '.join(ortak)}). Test güncellenmeli.",
+                sonuclar.append({"test": t, "sinif": "beklenen", "neden": f"Listed in the release notes ({', '.join(ortak)}). The test should be updated.",
                                  "eski_cevap": eski_r["cevap"], "yeni_cevap": yeni_r["cevap"], "oneri": oneri})
-                self.log("uyari", f"{t['id']}: notta yazan değişiklik → test güncellemesi önerildi")
+                self.log("uyari", f"{t['id']}: expected change from the release notes → test update suggested")
             else:
                 silinen = [f for f in kural_farki if f["tur"] == "silindi"]
                 # Bu test, sınama sırasında hangi kuralın silinmesini yakalamıştı? O kural yeni sürümde de yoksa şüpheli odur.
                 ilgili = [f for f in silinen if self.matris and t["id"] in self.matris.get(f"kural_sil:{f['id']}", {}).get("yakalayanlar", [])] or silinen
                 sonuclar.append({"test": t, "sinif": "regresyon",
-                                 "neden": "Değişiklik notunda böyle bir değişiklik yok. Agent'ta istenmeyen bir bozulma var; test değişmemeli."
-                                          + (f" Şüpheli: {ilgili[0]['id']} kuralı yeni sürümde silinmiş (“{ilgili[0]['metin']}”)." if ilgili else ""),
+                                 "neden": "The release notes list no such change. The agent has an unintended regression; the test must not change."
+                                          + (f" Suspect: rule {ilgili[0]['id']} was removed in the new version (“{ilgili[0]['metin']}”)." if ilgili else ""),
                                  "eski_cevap": eski_r["cevap"], "yeni_cevap": yeni_r["cevap"]})
-                self.log("kotu", f"{t['id']}: GERÇEK HATA (notta yok) → agent düzeltilmeli")
+                self.log("kotu", f"{t['id']}: REAL BUG (not in the release notes) → fix the agent")
         self.bakim = {"surum": self.tanim_yeni.get("surum"), "kural_farki": kural_farki, "sonuclar": sonuclar,
                       "degisiklik": self.degisiklik, "gecen": len(self.testler) - len(sonuclar), "toplam": len(self.testler),
                       "olcmeyen": olcmeyen}
         if olcmeyen:
-            self.log("uyari", f"Geçen ama hiçbir şey ölçmeyen testler (geçmeleri kanıt sayılmaz): {', '.join(olcmeyen)}")
+            self.log("uyari", f"Tests that pass but check nothing (their pass proves nothing): {', '.join(olcmeyen)}")
 
     def _testi_guncelle(self, t, yeni_r):
         """Kalan beklentileri yeni sürümün cevabına göre günceller (rakamlı kalıpları eşleştirerek), sonra doğrular."""
@@ -589,9 +591,9 @@ class Hat:
                         i, j = max(0, i - 1), min(len(cevap), j + 1)
                     b["deger"] = cevap[i:j].strip()
         if llm.durum()["canli"] and not hakem.degerlendir(yeni, yeni_r)["gecti"]:
-            r = llm.json_iste(f"Test: {json.dumps(t, ensure_ascii=False)}\nYeni sürüm cevabı: {cevap}\n"
-                              f"Değişiklik notu: {json.dumps(self.degisiklik, ensure_ascii=False)}\n"
-                              'Testi yeni davranışa göre güncelle, kontrol gücünü azaltma. Biçim: {"beklentiler":[...]}', "test_yazici_agent")
+            r = llm.json_iste(f"Test: {json.dumps(t, ensure_ascii=False)}\nNew version answer: {cevap}\n"
+                              f"Release notes: {json.dumps(self.degisiklik, ensure_ascii=False)}\n"
+                              'Update the test for the new behaviour without weakening what it checks. Format: {"beklentiler":[...]}', "test_yazici_agent")
             if r and isinstance(r.get("beklentiler"), list):
                 aday = [x for x in r["beklentiler"] if x.get("tur") in hakem.TERS and x.get("deger")]
                 # Model beklenti silerek testi gevşetmesin: araç beklentileri korunur, zorunlu beklenti sayısı azalmaz
@@ -599,8 +601,8 @@ class Hat:
                 aday += [b for b in araclar_ if b not in aday]
                 if sum(x.get("zorunlu", True) for x in aday) >= sum(b.get("zorunlu", True) for b in t["beklentiler"]):
                     yeni["beklentiler"] = aday
-        yeni["kaynak"] = (t.get("kaynak") or "") + " · AjanSınav güncelledi"
-        yeni["guncelleme"] = f"{self.tanim_yeni.get('surum')} için güncellendi"
+        yeni["kaynak"] = (t.get("kaynak") or "") + " · updated by ThreeT"
+        yeni["guncelleme"] = f"updated for {self.tanim_yeni.get('surum')}"
         gecti = all(hakem.degerlendir(yeni, ajan.calistir(self.tanim_yeni, yeni["mesaj"], kosu_no=k))["gecti"] for k in range(3))
         # koruma gücü: yeni test yeni sürümün bozmalarını hâlâ yakalıyor mu?
         bozmalar = [b for b in self.bozmalari_uret(self.tanim_yeni) if not b["tur"].startswith("kural_degistir")]
@@ -618,16 +620,16 @@ class Hat:
         s = next(s for s in self.bakim["sonuclar"] if s["test"]["id"] == test_id and s["sinif"] == "beklenen")
         o = s["oneri"]
         if not o["yeni_surumde_gecti"]:
-            raise ValueError("Güncellenmiş test yeni sürümde geçmiyor; onaylanamaz.")
+            raise ValueError("The updated test does not pass on the new version, so it cannot be approved.")
         if o.get("kaybedilen"):
-            raise ValueError("Güncellenmiş test eskiden yakaladığı bazı hataları artık yakalamıyor (" + ", ".join(o["kaybedilen"]) +
-                             "); onaylanamaz, test elle güncellenmeli.")
+            raise ValueError("The updated test no longer catches some faults it used to catch (" + ", ".join(o["kaybedilen"]) +
+                             "), so it cannot be approved; update the test by hand.")
         yol = self.proje / "testler" / f"{test_id}.json"
         yol.write_text(json.dumps(o["test"], ensure_ascii=False, indent=2), encoding="utf-8")
         o["onaylandi"] = True
         self.testler = self._testleri_oku()
-        llm.denetime_yaz("test_guncellendi", dosya=str(yol.relative_to(self.proje)), onaylayan="kullanıcı (panel)")
-        self.log("iyi", f"Güncelleme onaylandı: testler/{yol.name}")
+        llm.denetime_yaz("test_guncellendi", dosya=str(yol.relative_to(self.proje)), onaylayan="user (dashboard)")
+        self.log("iyi", f"Update approved: testler/{yol.name}")
         return {"dosya": str(yol)}
 
     # ------------------------------------------------------------------ 5. Özet ve rapor
@@ -661,45 +663,45 @@ class Hat:
 
     def rapor(self):
         o = self.ozet()
-        s = [f"# Test dokümanı: {o['agent']} ({o['surum']})", "",
-             f"Oluşturma: {time.strftime('%Y-%m-%d %H:%M')} · AjanSınav", ""]
+        s = [f"# Test document: {o['agent']} ({o['surum']})", "",
+             f"Generated: {time.strftime('%Y-%m-%d %H:%M')} · ThreeT (Test the Test)", ""]
         if "bagisiklik" in o:
-            s += [f"**Yakalama oranı:** %{o['bagisiklik']} ({o['yakalanan']}/{o['bozma']} bozma yakalandı) · "
-                  f"Bazen geçen test: {o.get('kararsiz', 0)} · Hiç kalmayan test: {o.get('olu', 0)}", ""]
-        s += ["| Test | Ne kontrol ediyor | Beklentiler | Durum | Yakaladığı bozmalar |", "|---|---|---|---|---|"]
+            s += [f"**Catch rate:** {o['bagisiklik']}% ({o['yakalanan']}/{o['bozma']} faults caught) · "
+                  f"Flaky tests: {o.get('kararsiz', 0)} · Tests that never fail: {o.get('olu', 0)}", ""]
+        s += ["| Test | What it checks | Expectations | Status | Faults caught |", "|---|---|---|---|---|"]
         for t in self.testler:
-            bek = "; ".join(f"{b['tur']} `{b['deger']}`" + ("" if b.get("zorunlu", True) else " (yumuşak)") for b in t["beklentiler"])
+            bek = "; ".join(f"{b['tur']} `{b['deger']}`" + ("" if b.get("zorunlu", True) else " (soft)") for b in t["beklentiler"])
             d = (self.saglik or {}).get(t["id"], {})
-            durum = {"gecti": "✓ güvenilir", "kararsiz": "⚠ bazen geçiyor", "kaldi": "✗ hep kalıyor", "olu": "☠ hiç kalmıyor"}.get(d.get("durum"), "—")
+            durum = {"gecti": "reliable", "kararsiz": "flaky", "kaldi": "always fails", "olu": "never fails"}.get(d.get("durum"), "—")
             if t.get("guncelleme"):
                 durum = "↻ " + t["guncelleme"]
             yak = [b for b, v in (self.matris or {}).items() if t["id"] in v["yakalayanlar"]]
             s.append(f"| {t['id']} | {t['ad']} | {bek} | {durum} | {len(yak)} |")
         if self.matris:
             kacan = [b for b in self.bozmalar if not self.matris[b["id"]]["yakalandi"]]
-            s += ["", "## Testlerin yakalamadığı bozmalar", ""] + ([f"- {'**kritik** ' if b['kritik'] else ''}{b['aciklama']}" for b in kacan] or ["- Yok: her bozma en az bir test tarafından yakalandı."])
+            s += ["", "## Faults the tests missed", ""] + ([f"- {'**critical** ' if b['kritik'] else ''}{b['aciklama']}" for b in kacan] or ["- None: every fault was caught by at least one test."])
         olu = [t for t, v in (self.saglik or {}).items() if v["durum"] in ("olu", "kararsiz", "kaldi")]
         if olu:
-            s += ["", "## Gözden geçirilmesi gereken testler", ""] + [
-                f"- {t}: " + {"olu": "hiç kalmıyor (beklentisi ters çevrilince de geçiyor, hiçbir şey ölçmüyor)",
-                              "kararsiz": f"bazen geçiyor ({self.saglik[t]['gecen']}/{self.saglik[t]['tekrar']} geçti)",
-                              "kaldi": "hep kalıyor (ya agent ya testin beklentisi hatalı)"}[self.saglik[t]["durum"]]
+            s += ["", "## Tests to review", ""] + [
+                f"- {t}: " + {"olu": "never fails (still passes with its expectation reversed, checks nothing)",
+                              "kararsiz": f"flaky (passed {self.saglik[t]['gecen']}/{self.saglik[t]['tekrar']})",
+                              "kaldi": "always fails (either the agent or the test expectation is wrong)"}[self.saglik[t]["durum"]]
                 + (f" {self.saglik[t].get('neden')}" if self.saglik[t].get("neden") else "") + self._yerine_gecen(t) for t in olu]
         etkisiz = self.etkisiz_testler()
         if etkisiz:
-            s += ["", "## Geçen ama hiçbir hatayı yakalamayan testler", "",
-                  f"Bu testler her seferinde geçiyor ama agent'ı {len(self.matris)} farklı şekilde bozduğumuzda hiçbirinde kalmadılar. "
-                  "Beklentileri muhtemelen çok gevşek (ör. hem doğru hem yanlış cevapta geçen bir kelime). Silinmedi, gözden geçirilmeli.", ""]
+            s += ["", "## Tests that pass but catch no faults", "",
+                  f"These tests pass every time, but none of them failed when we broke the agent in {len(self.matris)} different ways. "
+                  "Their expectations are probably too loose (e.g. a word that appears in both right and wrong answers). They were not deleted; please review them.", ""]
             s += [f"- {t}" for t in etkisiz]
         if self.bakim:
-            s += ["", f"## Yeni sürüm: {self.bakim['surum']}", "", f"{self.bakim['gecen']}/{self.bakim['toplam']} test yeni sürümde de geçti.", ""]
+            s += ["", f"## New version: {self.bakim['surum']}", "", f"{self.bakim['gecen']}/{self.bakim['toplam']} tests still pass on the new version.", ""]
             for x in self.bakim["sonuclar"]:
-                ad = {"beklenen": "notta yazan değişiklik", "regresyon": "**gerçek hata (notta yok)**", "kararsiz": "bazen geçiyor",
-                      "zaten_kaliyordu": "eski sürümde de kalıyordu"}[x["sinif"]]
-                ek = " (güncelleme onaylandı)" if x.get("oneri", {}).get("onaylandi") else ""
+                ad = {"beklenen": "expected change (in release notes)", "regresyon": "**real bug (not in release notes)**", "kararsiz": "flaky",
+                      "zaten_kaliyordu": "already failed on the old version"}[x["sinif"]]
+                ek = " (update approved)" if x.get("oneri", {}).get("onaylandi") else ""
                 s.append(f"- {x['test']['id']}: {ad}{ek}. {x['neden']}")
             if self.bakim.get("olcmeyen"):
-                s.append(f"- Not: {', '.join(self.bakim['olcmeyen'])} geçti ama bu test hiçbir şey ölçmüyor (1. adım); geçmesi kanıt sayılmaz.")
+                s.append(f"- Note: {', '.join(self.bakim['olcmeyen'])} passed, but this test checks nothing (step 1), so its pass proves nothing.")
         return "\n".join(s) + "\n"
 
     def sifirla(self):

@@ -1,9 +1,9 @@
 {
   "id": "P032",
-  "ad": "İptal + İade: I just lost my tablet I just received and are in a…",
+  "ad": "Cancel + Return: I just lost my tablet I just received and are in a…",
   "etiketler": [
-    "iade",
-    "iptal"
+    "return",
+    "cancel"
   ],
   "mesaj": "I am Olivia Lopez, and I live in Texas in zipcode 76171. I just lost my tablet I just received and are in a bad mood. I want to know the tracking number of the order, and if the agent can help I refund or reorder the tablet. (I know it's a long shot, but I want to try). If not, cancel the charger I just bought, because it goes with the tablet... Also cancel the boot and kettle, and return the sneaker. I don't have an email. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "bd85a68a61d2ac33"
     }
   ],
-  "kaynak": "τ²-bench retail görev 32",
+  "kaynak": "τ²-bench retail task 32",
   "tau2_id": "32",
   "altin_eylemler": [
     {

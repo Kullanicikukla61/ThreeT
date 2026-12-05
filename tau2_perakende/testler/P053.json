@@ -1,8 +1,8 @@
 {
   "id": "P053",
-  "ad": "İade: The bicycle I received was damaged during delivery, and I want to…",
+  "ad": "Return: The bicycle I received was damaged during delivery, and I want to…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am Sofia Li, residing in San Antonio, 78260. The bicycle I received was damaged during delivery, and I want to get a refund. I'm quite frustrated because the bike was very expensive and I'd like to receive the refund as soon as possible. I want the refund to be credited to my original credit card. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "4baa2d4ba797eeae"
     }
   ],
-  "kaynak": "τ²-bench retail görev 53",
+  "kaynak": "τ²-bench retail task 53",
   "tau2_id": "53",
   "altin_eylemler": [
     {

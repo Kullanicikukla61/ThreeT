@@ -1,8 +1,8 @@
 {
   "id": "P069",
-  "ad": "İptal: I want to return an item I just received: a laptop. I…",
+  "ad": "Cancel: I want to return an item I just received: a laptop. I…",
   "etiketler": [
-    "iptal"
+    "cancel"
   ],
   "mesaj": "I am emma_smith_8564 living in New York, New York, 10192. I want to return an item I just received: a laptop. I think that I ordered it around April 2023 but are not sure. I want to return it because I found a better deal elsewhere. I want to return it for a full refund. If it cannot be returned, see if it can be canceled. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "35f298817025c33d"
     }
   ],
-  "kaynak": "τ²-bench retail görev 69",
+  "kaynak": "τ²-bench retail task 69",
   "tau2_id": "69",
   "altin_eylemler": [
     {

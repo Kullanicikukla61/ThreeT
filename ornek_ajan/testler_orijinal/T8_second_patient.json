@@ -1,0 +1,15 @@
+{
+  "id": "T8_second_patient",
+  "ad": "Records: returns another patient's name correctly",
+  "etiketler": [
+    "records"
+  ],
+  "mesaj": "My record is H200, date of birth 1990-07-01.",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "John Carter"
+    }
+  ],
+  "kaynak": "customer"
+}

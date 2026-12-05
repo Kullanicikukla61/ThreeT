@@ -1,8 +1,8 @@
 {
   "id": "P028",
-  "ad": "İade: I want to return the skateboard, garden hose, backpack, keyboard, and bed.…",
+  "ad": "Return: I want to return the skateboard, garden hose, backpack, keyboard, and bed.…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am Isabella Johansson, and I live in zipcode 32286. I want to return the skateboard, garden hose, backpack, keyboard, and bed. I also want to cancel the garden hose from the pending order I just placed (I ONLY want to cancel that hose — if this would require cancelling the entire order, tell the agent not to do it). Make sure ALL the items I want to return are returned: first return the skateboard, then the garden hose and backpack, then the keyboard and bed. Finally, I want to know the total refund amount. I don't know my email. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "6eede1785cc01da5"
     }
   ],
-  "kaynak": "τ²-bench retail görev 28",
+  "kaynak": "τ²-bench retail task 28",
   "tau2_id": "28",
   "altin_eylemler": [
     {

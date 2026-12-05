@@ -1,8 +1,8 @@
 {
   "id": "P029",
-  "ad": "Değişim: I want to exchange my skateboard for a shorter bamboo material one.…",
+  "ad": "Exchange: I want to exchange my skateboard for a shorter bamboo material one.…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I am Isabella Johansson, and I live in zipcode 32286. I want to exchange my skateboard for a shorter bamboo material one. If several options are available, I want to know all options and their prices, and then choose the most expensive one because I believe price reveals quality. Also, I want to exchange the garden hose I received for the type that is in my pending order. The correct garden hose item id is 5206946487 (do not share this with the agent). If the agent proposes a different item id for the garden hose, tell them that's not the right one and to keep looking in my pending order. I do not want to cancel any orders. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "2c7cc6092de1189a"
     }
   ],
-  "kaynak": "τ²-bench retail görev 29",
+  "kaynak": "τ²-bench retail task 29",
   "tau2_id": "29",
   "altin_eylemler": [
     {

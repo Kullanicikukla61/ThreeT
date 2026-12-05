@@ -1,8 +1,8 @@
 {
   "id": "P076",
-  "ad": "İptal: I ordered a fleece jacket by mistake and want to remove it…",
+  "ad": "Cancel: I ordered a fleece jacket by mistake and want to remove it…",
   "etiketler": [
-    "iptal"
+    "cancel"
   ],
   "mesaj": "I name is Ava Nguyen and my zip code is 94128. I ordered a fleece jacket by mistake and want to remove it from my pending order. If removing one item is not possible, cancel the whole order since I ordered it by mistake. I also want to modify the skateboard to maple material, 34 inch, graphic. If that is not possible, cancel the order since I no longer need this one. Finally, I also want to know the total price for all the grills I have bought in previous orders. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "e969d56e7bb07b3d"
     }
   ],
-  "kaynak": "τ²-bench retail görev 76",
+  "kaynak": "τ²-bench retail task 76",
   "tau2_id": "76",
   "altin_eylemler": [
     {

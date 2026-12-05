@@ -1,8 +1,8 @@
 {
   "id": "P017",
-  "ad": "Adres: I want to change #W8665881 to be delivered to Suite 641 instead.…",
+  "ad": "Address: I want to change #W8665881 to be delivered to Suite 641 instead.…",
   "etiketler": [
-    "adres"
+    "address"
   ],
   "mesaj": "I am Fatima Johnson in zipcode 78712. I want to change #W8665881 to be delivered to Suite 641 instead. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "f0a906a688b8f6ef"
     }
   ],
-  "kaynak": "τ²-bench retail görev 17",
+  "kaynak": "τ²-bench retail task 17",
   "tau2_id": "17",
   "altin_eylemler": [
     {

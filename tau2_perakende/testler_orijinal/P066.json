@@ -1,8 +1,8 @@
 {
   "id": "P066",
-  "ad": "İptal: I want to change the luggage set in my order for a…",
+  "ad": "Cancel: I want to change the luggage set in my order for a…",
   "etiketler": [
-    "iptal"
+    "cancel"
   ],
   "mesaj": "I am Aarav Lee. I live in Phoenix, AZ 85025. I want to change the luggage set in my order for a coat. My goal is to change the order. If there is no way to do that, return the item specifically. If there are any issues, cancel the entire order. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "b7c79216290289d9"
     }
   ],
-  "kaynak": "τ²-bench retail görev 66",
+  "kaynak": "τ²-bench retail task 66",
   "tau2_id": "66",
   "altin_eylemler": [
     {

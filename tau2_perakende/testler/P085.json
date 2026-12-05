@@ -1,8 +1,8 @@
 {
   "id": "P085",
-  "ad": "Ürün değiştirme: I want to exchange my Fleece Jacket for a large red Fleece…",
+  "ad": "Modify items: I want to exchange my Fleece Jacket for a large red Fleece…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I name is Yusuf Hernandez and my email is yusuf.hernandez8836@example.com. I want to exchange my Fleece Jacket for a large red Fleece Jacket with a half zipper Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "f5b2dd9e9dad494a"
     }
   ],
-  "kaynak": "τ²-bench retail görev 85",
+  "kaynak": "τ²-bench retail task 85",
   "tau2_id": "85",
   "altin_eylemler": [
     {

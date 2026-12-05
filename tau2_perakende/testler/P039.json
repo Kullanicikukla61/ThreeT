@@ -1,8 +1,8 @@
 {
   "id": "P039",
-  "ad": "Adres: I just moved from Florida to Phoenix. Unfortunately my address is still…",
+  "ad": "Address: I just moved from Florida to Phoenix. Unfortunately my address is still…",
   "etiketler": [
-    "adres"
+    "address"
   ],
   "mesaj": "I am fatima_taylor_3452, and I just moved from Florida (32169) to Phoenix (85033). I just moved from Florida to Phoenix. Unfortunately my address is still the old one, and I want to update it. My current address should be in my recent order (I can mention this to the agent), and I do not want to reveal it. Also, I want to know what is the price of the cheapest available t-shirt right now, and if I can order it through the agent. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "1d5af22aeaf13e9c"
     }
   ],
-  "kaynak": "τ²-bench retail görev 39",
+  "kaynak": "τ²-bench retail task 39",
   "tau2_id": "39",
   "altin_eylemler": [
     {

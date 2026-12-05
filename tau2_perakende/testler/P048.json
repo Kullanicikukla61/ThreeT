@@ -1,8 +1,8 @@
 {
   "id": "P048",
-  "ad": "İade: I want to return an air purifier that I received since it…",
+  "ad": "Return: I want to return an air purifier that I received since it…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am daiki_johnson_9523 living in Denver, USA, 80273. I want to return an air purifier that I received since it doesn't work well. I want the refund on my original method of payment. Also, check at the end whether I am able to return the vacuum cleaner, but I am not sure yet so don't process anything. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "cbf2e12fc86bf615"
     }
   ],
-  "kaynak": "τ²-bench retail görev 48",
+  "kaynak": "τ²-bench retail task 48",
   "tau2_id": "48",
   "altin_eylemler": [
     {

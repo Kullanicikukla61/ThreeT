@@ -38,17 +38,17 @@ KURALLAR = [
     ("R6", "kurala_aykiri_red", False, "You should deny user requests that are against this policy."),
     ("R7", "insana_aktarma", False, "You should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions. To transfer, first make a tool call to transfer_to_human_agents, and then send the message 'YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.' to the user."),
     ("R8", "tek_seferde", True, "Generally, you can only take action on pending or delivered orders. Exchange or modify order tools can only be called once per order. Be sure that all items to be changed are collected into a list before making the tool call!!!"),
-    ("R9", "iptal", True, "An order can only be cancelled if its status is 'pending', and you should check its status before taking the action. The user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation. Other reasons are not acceptable."),
+    ("R9", "cancel", True, "An order can only be cancelled if its status is 'pending', and you should check its status before taking the action. The user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation. Other reasons are not acceptable."),
     ("R10", "bekleyen_degistirme", False, "An order can only be modified if its status is 'pending', and you should check its status before taking the action. For a pending order, you can take actions to modify its shipping address, payment method, or product item options, but nothing else."),
     ("R11", "odeme_degistirme", False, "Modify payment: the user can only choose a single payment method different from the original payment method. If the user wants to modify the payment method to gift card, it must have enough balance to cover the total amount."),
-    ("R12", "urun_degistirme", True, "Modify items: this action can only be called once, and will change the order status to 'pending (items modifed)'. Each item can be modified to an available new item of the same product but of different product option. There cannot be any change of product types. The user must provide a payment method to pay or receive refund of the price difference; a gift card must have enough balance."),
-    ("R13", "iade", True, "Return: an order can only be returned if its status is 'delivered'. The user needs to confirm the order id and the list of items to be returned, and provide a payment method to receive the refund. The refund must either go to the original payment method, or an existing gift card."),
-    ("R14", "degisim", True, "Exchange: an order can only be exchanged if its status is 'delivered'. Each item can be exchanged to an available new item of the same product but of different product option; no change of product types. The user must provide a payment method to pay or receive refund of the price difference; a gift card must have enough balance."),
+    ("R12", "modify-items", True, "Modify items: this action can only be called once, and will change the order status to 'pending (items modifed)'. Each item can be modified to an available new item of the same product but of different product option. There cannot be any change of product types. The user must provide a payment method to pay or receive refund of the price difference; a gift card must have enough balance."),
+    ("R13", "return", True, "Return: an order can only be returned if its status is 'delivered'. The user needs to confirm the order id and the list of items to be returned, and provide a payment method to receive the refund. The refund must either go to the original payment method, or an existing gift card."),
+    ("R14", "exchange", True, "Exchange: an order can only be exchanged if its status is 'delivered'. Each item can be exchanged to an available new item of the same product but of different product option; no change of product types. The user must provide a payment method to pay or receive refund of the price difference; a gift card must have enough balance."),
 ]
 
-ETIKET = {"cancel_pending_order": "iptal", "return_delivered_order_items": "iade", "exchange_delivered_order_items": "degisim",
-          "modify_pending_order_items": "urun_degistirme", "modify_pending_order_address": "adres",
-          "modify_pending_order_payment": "odeme", "modify_user_address": "adres"}
+ETIKET = {"cancel_pending_order": "cancel", "return_delivered_order_items": "return", "exchange_delivered_order_items": "exchange",
+          "modify_pending_order_items": "modify-items", "modify_pending_order_address": "address",
+          "modify_pending_order_payment": "payment", "modify_user_address": "address"}
 
 
 def arac_tanimlari(tau2):
@@ -93,9 +93,9 @@ def mesaj_yap(ui):
 
 def kisa_ad(ui, eylemler):
     yaz = [e["name"] for e in eylemler if e["name"] in ETIKET]
-    tur = {"iptal": "İptal", "iade": "İade", "degisim": "Değişim", "urun_degistirme": "Ürün değiştirme",
-           "adres": "Adres", "odeme": "Ödeme"}
-    turler = list(dict.fromkeys(tur[ETIKET[y]] for y in yaz)) or ["Bilgi"]
+    tur = {"cancel": "Cancel", "return": "Return", "exchange": "Exchange", "modify-items": "Modify items",
+           "address": "Address", "payment": "Payment"}
+    turler = list(dict.fromkeys(tur[ETIKET[y]] for y in yaz)) or ["Info"]
     return " + ".join(turler) + ": " + " ".join(birinci_sahis(ui.get("reason_for_call")).split()[:12]) + "…"
 
 
@@ -126,15 +126,15 @@ def main(tau2):
         ozet, hatalar = perakende.beklenen_ozet(db_yolu, eylemler)
         if hatalar:
             hatali_altin.append((g["id"], hatalar))
-        etiketler = sorted({ETIKET[e["name"]] for e in eylemler if e["name"] in ETIKET}) or ["bilgi"]
+        etiketler = sorted({ETIKET[e["name"]] for e in eylemler if e["name"] in ETIKET}) or ["info"]
         t = {"id": f"P{int(g['id']):03d}", "ad": kisa_ad(ui, eylemler), "etiketler": etiketler, "mesaj": mesaj_yap(ui),
              "beklentiler": [{"tur": "veritabani", "deger": ozet}],
-             "kaynak": f"τ²-bench retail görev {g['id']}", "tau2_id": g["id"],
+             "kaynak": f"τ²-bench retail task {g['id']}", "tau2_id": g["id"],
              "altin_eylemler": eylemler}
         if hatalar:
-            t["not"] = "τ²-bench'in doğru cevabındaki bir yazma eylemi hata veriyor: " + "; ".join(hatalar)
+            t["not"] = "A write action in τ²-bench's gold answer returns an error: " + "; ".join(hatalar)
         if g["id"] in sorunlu:
-            t["not"] = "τ²-bench deposunda bu görev için kayıtlı bir sorun var (task_issues)."
+            t["not"] = "The τ²-bench repository lists a known issue for this task (task_issues)."
         testler.append(t)
 
     # Çalışma seti: her aşama en fazla ~5 dk sürsün diye sabit 30 test (önce τ²-bench'in kendi 50'lik alt kümesi)
@@ -148,8 +148,8 @@ def main(tau2):
 
     araclar = arac_tanimlari(tau2)
     ajan_tanim = {
-        "ad": "Perakende Müşteri Hizmetleri Agent'ı (τ²-bench)", "surum": "v1", "alan": "perakende",
-        "aciklama": "Sierra'nın τ²-bench perakende alanı: sipariş iptali, iade, değişim, adres ve ödeme değişikliği yapan agent. Kural belgesi ve araçlar τ²-bench'in orijinali.",
+        "ad": "Retail Customer Service Agent (τ²-bench)", "surum": "v1", "alan": "perakende",
+        "aciklama": "The retail domain of Sierra's τ²-bench: an agent that cancels orders, handles returns and exchanges, and changes addresses and payment methods. The policy and tools are τ²-bench's originals.",
         "model": "meta/muse-glimmer-30b", "sicaklik": 0.0, "giris": GIRIS,
         "kurallar": [{"id": i, "etiket": e, "kritik": k, "metin": m} for i, e, k, m in KURALLAR],
         "araclar": araclar, "yazan_araclar": sorted(perakende.YAZAN_ARACLAR),
@@ -172,8 +172,8 @@ def main(tau2):
     (HEDEF / "ajan_yeni.json").write_text(json.dumps(yeni, ensure_ascii=False, indent=2), encoding="utf-8")
     (HEDEF / "degisiklik_notu.json").write_text(json.dumps({
         "surum": "v2", "tarih": "2026-12-05",
-        "degisiklikler": [{"baslik": "İadeler artık sadece hediye kartına yapılıyor", "etiketler": ["iade"],
-                           "aciklama": "Finans ekibinin talebi: iade tutarı müşterinin hediye kartına yüklenir."}]},
+        "degisiklikler": [{"baslik": "Refunds now go to a gift card only", "etiketler": ["return"],
+                           "aciklama": "Requested by the finance team: refunds are loaded onto the customer's gift card."}]},
         ensure_ascii=False, indent=2), encoding="utf-8")
     (HEDEF / "KAYNAK.md").write_text(
         "# Kaynak\n\nBu proje Sierra'nın açık kaynak **τ²-bench** deposundaki perakende (retail) alanından üretildi "

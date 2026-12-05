@@ -1,10 +1,10 @@
 {
   "id": "P102",
-  "ad": "Adres + Ürün değiştirme + Değişim: I just placed an order with two watches, I want to change…",
+  "ad": "Address + Modify items + Exchange: I just placed an order with two watches, I want to change…",
   "etiketler": [
-    "adres",
-    "degisim",
-    "urun_degistirme"
+    "address",
+    "exchange",
+    "modify-items"
   ],
   "mesaj": "I name is Noah Ito and my zip code is 98187. I just placed an order with two watches, I want to change its address to my New York address (I don't want to reveal it but it's in my other order). I also want to modify the silicone watch to a metal one. If multiple colors available, I prefer white. For the air purifier I received along with sneakers, I want to exchange the purifier to large size and night mode, but still with HEPA filter. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -13,7 +13,7 @@
       "deger": "6d02107bbcc54a7f"
     }
   ],
-  "kaynak": "τ²-bench retail görev 102",
+  "kaynak": "τ²-bench retail task 102",
   "tau2_id": "102",
   "altin_eylemler": [
     {

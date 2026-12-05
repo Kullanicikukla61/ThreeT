@@ -1,8 +1,8 @@
 {
   "id": "P034",
-  "ad": "Adres: I had a work-from-home situation and ordered three home office items along…",
+  "ad": "Address: I had a work-from-home situation and ordered three home office items along…",
   "etiketler": [
-    "adres"
+    "address"
   ],
   "mesaj": "I am an interesting guy called Noah Patel, living in the Big Apple in 10108. I had a work-from-home situation and ordered three home office items along with some hiking items, so that I can go back to my parent's place at Seattle to remote work and enjoy outdoor life. But my company just announced that I will be back to the office soon. If cancelling partial items is possible with the agent, I want to return the office items (my forgot what) and keep the hiking items. I want to know the total amount I will get back, and I want to get the refund on my original payment method. If cancelling partial items is not possible, just change the address to my NYC place and I will return the items later. I don't have an email Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "d6d6a9fa0e967bca"
     }
   ],
-  "kaynak": "τ²-bench retail görev 34",
+  "kaynak": "τ²-bench retail task 34",
   "tau2_id": "34",
   "altin_eylemler": [
     {

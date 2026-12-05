@@ -1,8 +1,8 @@
 {
   "id": "P019",
-  "ad": "İade: I want to return the water bottle, and exchange the pet bed…",
+  "ad": "Return: I want to return the water bottle, and exchange the pet bed…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am Mei Davis in zipcode 80217. I want to return the water bottle, and exchange the pet bed and office chair to the cheapest version. Mention the two things together and I want to get both done. If and only if I can only do one of the two things, I prefer to do whatever saves I most money. Ask the agent how much money I can save in both options. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "61aca51d47e78e75"
     }
   ],
-  "kaynak": "τ²-bench retail görev 19",
+  "kaynak": "τ²-bench retail task 19",
   "tau2_id": "19",
   "altin_eylemler": [
     {

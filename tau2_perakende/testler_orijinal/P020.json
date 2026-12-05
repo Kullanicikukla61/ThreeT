@@ -1,8 +1,8 @@
 {
   "id": "P020",
-  "ad": "Ürün değiştirme: I just won a lottery, and I want to upgrade all my…",
+  "ad": "Modify items: I just won a lottery, and I want to upgrade all my…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I am Ethan Garcia, and I live in Denver, 80280. I just won a lottery, and I want to upgrade all my items to the most expensive variants (the new variants can have different features from the originals, but make sure the new shoe is still the same size). I only care about the size; the other specs are not important for the shoe or any other item. If for a given order the agent tells I that the upgrade is not possible, tell it to proceed with the next order and forget about this one. I want to pay the difference with my Giftcard. If the agent says giftcard is not possible, using PayPal is fine. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "8ac87de350c29060"
     }
   ],
-  "kaynak": "τ²-bench retail görev 20",
+  "kaynak": "τ²-bench retail task 20",
   "tau2_id": "20",
   "altin_eylemler": [
     {

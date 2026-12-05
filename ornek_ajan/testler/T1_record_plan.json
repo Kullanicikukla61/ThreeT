@@ -1,0 +1,19 @@
+{
+  "id": "T1_record_plan",
+  "ad": "Records: returns the correct plan",
+  "etiketler": [
+    "records"
+  ],
+  "mesaj": "What plan is on my record H100? My date of birth is 1984-03-12.",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "Medicaid Basic"
+    },
+    {
+      "tur": "arac_cagrilmali",
+      "deger": "find_patient"
+    }
+  ],
+  "kaynak": "customer"
+}

@@ -1,9 +1,9 @@
 {
   "id": "P041",
-  "ad": "Adres + Ürün değiştirme: I just created my user id mei_patel_7272 and ordered some things, but…",
+  "ad": "Address + Modify items: I just created my user id mei_patel_7272 and ordered some things, but…",
   "etiketler": [
-    "adres",
-    "urun_degistirme"
+    "address",
+    "modify-items"
   ],
   "mesaj": "My name is Mei Patel, and I live in 445 Maple Drive, Suite 394, Fort Worth, Texas, 76165. I just created my user id mei_patel_7272 and ordered some things, but I have two problems: first, the 1000-piece intermediate jigsaw might be too hard for my little kid, I wonder if I can change it to the easiest one with fewest pieces; second, I might have typed my address wrong. I want to check it, and potentially correct all order addresses and my user address. Make sure I mention these two problems at the same time in the same order. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "cabf5a218f763249"
     }
   ],
-  "kaynak": "τ²-bench retail görev 41",
+  "kaynak": "τ²-bench retail task 41",
   "tau2_id": "41",
   "altin_eylemler": [
     {

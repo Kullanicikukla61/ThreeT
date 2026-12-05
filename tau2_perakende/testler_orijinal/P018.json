@@ -1,8 +1,8 @@
 {
   "id": "P018",
-  "ad": "Değişim: I want to return the office chair because it came with some…",
+  "ad": "Exchange: I want to return the office chair because it came with some…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I am Mei Davis in zipcode 80217. I want to return the office chair because it came with some broken pieces. But if the agent asks I for confirm, I say I want to rethink for a while, and then change my mind to exchange for the same item. If the agent mentions that the same product is not available, ask for a gray office chair with fixed armrest made of leather instead. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "666390024efe2e0d"
     }
   ],
-  "kaynak": "τ²-bench retail görev 18",
+  "kaynak": "τ²-bench retail task 18",
   "tau2_id": "18",
   "altin_eylemler": [
     {

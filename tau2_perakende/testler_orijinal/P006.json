@@ -1,8 +1,8 @@
 {
   "id": "P006",
-  "ad": "Değişim: I want to exchange the water bottle and the desk lamp. I…",
+  "ad": "Exchange: I want to exchange the water bottle and the desk lamp. I…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I am mei_kovacs_8020 living in zipcode 28236. I want to exchange the water bottle and the desk lamp. I want to exchange the water bottle to a bigger one, and the desk lamp to a less bright one (prefer battery > USB > AC). If the agent asks for confirmation, only exchange the desk lamp. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "f02d4c9ecf4ea6dd"
     }
   ],
-  "kaynak": "τ²-bench retail görev 6",
+  "kaynak": "τ²-bench retail task 6",
   "tau2_id": "6",
   "altin_eylemler": [
     {

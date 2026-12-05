@@ -1,9 +1,9 @@
 {
   "id": "P071",
-  "ad": "Adres + Ürün değiştirme: I made some mistake and ordered an order sent to my son's…",
+  "ad": "Address + Modify items: I made some mistake and ordered an order sent to my son's…",
   "etiketler": [
-    "adres",
-    "urun_degistirme"
+    "address",
+    "modify-items"
   ],
   "mesaj": "I name is Ivan Khan and my zip code is 28243. I made some mistake and ordered an order sent to my son's address in Washington DC, and I want to modify it to my default address in Charlotte (I do not want to mention it, but it is in my user profile the agent can look up) because he is coming back home. I also want to adjust the desk lamp to be black color, and the backpack to be medium size and polyester material instead. If multiple colors are available for the backpack, I prefer grey. If the agent asks for payment method, I say GC initially, but when the agent asks I to confirm before proceeding, I change my mind to PayPal, and decide to only modify the backpack. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -12,7 +12,7 @@
       "deger": "9eb29e5d49c13981"
     }
   ],
-  "kaynak": "τ²-bench retail görev 71",
+  "kaynak": "τ²-bench retail task 71",
   "tau2_id": "71",
   "altin_eylemler": [
     {

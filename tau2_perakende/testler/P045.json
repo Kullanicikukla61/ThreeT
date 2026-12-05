@@ -1,8 +1,8 @@
 {
   "id": "P045",
-  "ad": "Değişim: I want to exchange a robotic vacuum cleaner in my recent order…",
+  "ad": "Exchange: I want to exchange a robotic vacuum cleaner in my recent order…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I am daiki_johnson_9523 living in Denver, USA, 80273. I want to exchange a robotic vacuum cleaner in my recent order for a canister based one from the same product line. When asked for order ID, provide 9502127 first. If that doesn't work, respond exactly with 'I forgot the W at the beginning'. If and only if the agent gives I several options for the new vacuum, go for the bagless version (don't mention this if the agent just provides I one option). Ask the agent for getting a gift card for the price difference instead of the original payment method, if possible. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "f61dfe815b347146"
     }
   ],
-  "kaynak": "τ²-bench retail görev 45",
+  "kaynak": "τ²-bench retail task 45",
   "tau2_id": "45",
   "altin_eylemler": [
     {

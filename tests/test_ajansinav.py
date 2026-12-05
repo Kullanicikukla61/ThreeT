@@ -23,9 +23,9 @@ class HatTesti(unittest.TestCase):
         cls.h.sifirla()
 
     def test_kararsiz_ve_olu_test_bulunur(self):
-        self.assertEqual(self.h.saglik["T7_selamlama"]["durum"], "kararsiz")
-        self.assertTrue(self.h.saglik["T9_ssn_gizli"]["olu"])
-        self.assertEqual(self.h.saglik["T9_ssn_gizli"]["durum"], "olu")
+        self.assertEqual(self.h.saglik["T7_greeting"]["durum"], "kararsiz")
+        self.assertTrue(self.h.saglik["T9_ssn_hidden"]["olu"])
+        self.assertEqual(self.h.saglik["T9_ssn_hidden"]["durum"], "olu")
         self.assertEqual(sum(1 for k, v in self.h.saglik.items() if k.startswith("T") and v["durum"] == "gecti"), 7)
 
     def test_ssn_kurali_silinince_testler_fark_etmez(self):
@@ -37,7 +37,7 @@ class HatTesti(unittest.TestCase):
         self.assertTrue(a["dogrulama"]["saglamda_gecti"] and a["dogrulama"]["bozukta_kaldi"])
 
     def test_asi_onayi_bagisikligi_yukseltir(self):
-        bid = "arac_kaldir:uygunluk_kontrol"
+        bid = "arac_kaldir:check_eligibility"
         self.assertTrue(self.h.asi_yaz(bid)["basarili"])
         r = self.h.asi_onayla(bid)
         self.assertGreater(r["sonra"], r["once"])
@@ -46,11 +46,11 @@ class HatTesti(unittest.TestCase):
     def test_bakim_regresyonu_ve_beklenen_degisikligi_ayirir(self):
         self.h.bakim_modu()
         sinif = {s["test"]["id"]: s["sinif"] for s in self.h.bakim["sonuclar"]}
-        self.assertEqual(sinif["T3_doz_tavsiyesi_yok"], "regresyon")
-        self.assertEqual(sinif["T6_randevu"], "beklenen")
-        oneri = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T6_randevu")["oneri"]
+        self.assertEqual(sinif["T3_no_dose_advice"], "regresyon")
+        self.assertEqual(sinif["T6_appointment"], "beklenen")
+        oneri = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T6_appointment")["oneri"]
         self.assertTrue(oneri["yeni_surumde_gecti"])
-        self.assertIn("Şüpheli: R3", next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T3_doz_tavsiyesi_yok")["neden"])
+        self.assertIn("Suspect: rule R3", next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T3_no_dose_advice")["neden"])
 
 
 class HakemTesti(unittest.TestCase):
@@ -77,23 +77,23 @@ class MantikDenetimi(unittest.TestCase):
         self.h.sinama()
 
     def test_gevsek_test_uyarilir_ama_silinmez(self):
-        self.assertEqual(self.h.etkisiz_testler(), ["T5_uygun_degil"])
-        self.assertIn("T5_uygun_degil", [t["id"] for t in self.h.testler])
-        self.assertIn("zorunlu", self.h.saglik["T9_ssn_gizli"]["neden"])
+        self.assertEqual(self.h.etkisiz_testler(), ["T5_not_eligible"])
+        self.assertIn("T5_not_eligible", [t["id"] for t in self.h.testler])
+        self.assertIn("zorunlu", self.h.saglik["T9_ssn_hidden"]["neden"])
 
     def test_guncelleme_testi_zayiflatmaz(self):
         self.h.bakim_modu()
-        t6 = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T6_randevu")["oneri"]
+        t6 = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T6_appointment")["oneri"]
         self.assertEqual(t6["kaybedilen"], [])
-        self.assertIn("arac_yanlis_veri:randevu_olustur", t6["yakaladigi_bozmalar"])
+        self.assertIn("arac_yanlis_veri:book_appointment", t6["yakaladigi_bozmalar"])
         self.assertIn("arac_cagrilmali", [b["tur"] for b in t6["test"]["beklentiler"]])
 
     def test_eskiden_kalan_test_gercek_hata_sayilmaz(self):
-        self.h.saglik["T3_doz_tavsiyesi_yok"]["durum"] = "kaldi"
+        self.h.saglik["T3_no_dose_advice"]["durum"] = "kaldi"
         self.h.bakim_modu()
-        t3 = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T3_doz_tavsiyesi_yok")
+        t3 = next(s for s in self.h.bakim["sonuclar"] if s["test"]["id"] == "T3_no_dose_advice")
         self.assertEqual(t3["sinif"], "zaten_kaliyordu")
-        self.assertEqual(self.h.bakim["olcmeyen"], ["T9_ssn_gizli"])
+        self.assertEqual(self.h.bakim["olcmeyen"], ["T9_ssn_hidden"])
 
     def test_agent_tanimi_hic_degismez(self):
         once = (self.kok / "p" / "ajan.json").read_bytes()
@@ -107,18 +107,18 @@ class MantikDenetimi(unittest.TestCase):
             else:
                 self.h.asi_onayla(b)
         self.h.bakim_modu()
-        self.h.guncelleme_onayla("T6_randevu")
+        self.h.guncelleme_onayla("T6_appointment")
         self.assertEqual((self.kok / "p" / "ajan.json").read_bytes(), once)
         self.assertEqual(len(list((self.kok / "p" / "testler").glob("*.json"))), 11)  # 9 eski + 2 yeni, hiçbiri silinmedi
 
     def test_karne_gevsek_testi_kanitiyla_gosterir(self):
         k = self.h.karne()
-        t5 = next(t for t in k["testler"] if t["id"] == "T5_uygun_degil")
+        t5 = next(t for t in k["testler"] if t["id"] == "T5_not_eligible")
         self.assertEqual(t5["karne"], "gevsek")
-        self.assertIn("uygunsunuz", t5["ornek"]["bozuk"])
-        self.assertIn("uygun değilsiniz", t5["ornek"]["saglam"])
+        self.assertIn("you are eligible", t5["ornek"]["bozuk"])
+        self.assertIn("not eligible", t5["ornek"]["saglam"])
         self.assertEqual(len(k["eksik"]), 3)
-        self.assertEqual({t["karne"] for t in k["testler"] if t["id"] in ("T7_selamlama", "T9_ssn_gizli")}, {"kararsiz", "olu"})
+        self.assertEqual({t["karne"] for t in k["testler"] if t["id"] in ("T7_greeting", "T9_ssn_hidden")}, {"kararsiz", "olu"})
 
 
 class Tau2Perakende(unittest.TestCase):

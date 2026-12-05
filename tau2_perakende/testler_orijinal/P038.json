@@ -1,8 +1,8 @@
 {
   "id": "P038",
-  "ad": "İptal: I just placed an order but I realize that my card has…",
+  "ad": "Cancel: I just placed an order but I realize that my card has…",
   "etiketler": [
-    "iptal"
+    "cancel"
   ],
   "mesaj": "My name is Daiki Sanchez, and I live in 46236, my email is daikisanchez1479@example.com. I just placed an order but I realize that my card has only $950 credit left, but the order total is more than $1100. I wonder if the agent can help split the payment with another card. If not, I wonder what the most expensive item and its price, and if I can just cancel that item. If not, I wonder if I can switch all items to their cheapest options and bring the cost down to $950. If not, I wonder if the agent can just cancel the order so that I can order again. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "a4d0f6760ab5a905"
     }
   ],
-  "kaynak": "τ²-bench retail görev 38",
+  "kaynak": "τ²-bench retail task 38",
   "tau2_id": "38",
   "altin_eylemler": [
     {

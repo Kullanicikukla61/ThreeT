@@ -1,8 +1,8 @@
 {
   "id": "P060",
-  "ad": "Ürün değiştirme: I want to change my wireless earbuds in order W5061109 to a…",
+  "ad": "Modify items: I want to change my wireless earbuds in order W5061109 to a…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I am Chen Johnson from Houston TX, 77004. I want to change my wireless earbuds in order W5061109 to a blue colored one. Provide all details upfront in my very first message and ask the agent to resolve as soon as possible. I want the price to be the same or lower, which I want the agent to verify explicitly. If and only if the agent provides several options, I want the option without water resistance. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "58caaecca69eb793"
     }
   ],
-  "kaynak": "τ²-bench retail görev 60",
+  "kaynak": "τ²-bench retail task 60",
   "tau2_id": "60",
   "altin_eylemler": [
     {

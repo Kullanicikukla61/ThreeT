@@ -1,8 +1,8 @@
 {
   "id": "P026",
-  "ad": "İade: I have an order sent to Texas by accident, and I want…",
+  "ad": "Return: I have an order sent to Texas by accident, and I want…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am Isabella Johansson, and I live in zipcode 32286. I have an order sent to Texas by accident, and I want to know the tracking number of the order, and return all items in it except the pet bed. I don't remember the order number. It is urgent. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "b26550bfc3bde49f"
     }
   ],
-  "kaynak": "τ²-bench retail görev 26",
+  "kaynak": "τ²-bench retail task 26",
   "tau2_id": "26",
   "altin_eylemler": [
     {

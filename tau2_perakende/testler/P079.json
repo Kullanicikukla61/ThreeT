@@ -1,8 +1,8 @@
 {
   "id": "P079",
-  "ad": "Ürün değiştirme: I just bought a water bottle with 500ml but I regret it,…",
+  "ad": "Modify items: I just bought a water bottle with 500ml but I regret it,…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I name is Emma Kovacs and my zip code is 32190. I just bought a water bottle with 500ml but I regret it, and I want to change it to the other bottle I just placed with 1000ml capacity. If the exact item is not available any more, I can allow the material to be different, but I want the color to be the same as my other 1L bottle. I do not know my email. I do not know order numbers. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "5e3f528806261532"
     }
   ],
-  "kaynak": "τ²-bench retail görev 79",
+  "kaynak": "τ²-bench retail task 79",
   "tau2_id": "79",
   "altin_eylemler": [
     {

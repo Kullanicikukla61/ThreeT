@@ -52,7 +52,7 @@ def calistir(tanim, mesaj, bozma=None, kosu_no=0, izle=None):
     else:
         vekil = araclar.Vekil(arac_bozma, izle=izle)
     if izle:
-        izle("agent", "Agent mesajı okuyor, cevap üretiyor")
+        izle("agent", "The agent reads the message and writes an answer")
     if db is not None and mesaj in KAHIN:
         izinli = {a["ad"] for a in t["araclar"]}
         for e in KAHIN[mesaj]:
@@ -65,12 +65,12 @@ def calistir(tanim, mesaj, bozma=None, kosu_no=0, izle=None):
         cevap, mod = _llm(t, mesaj, vekil), "llm"
         if cevap is None and db is not None:
             # Gerçek model isteyen projede sessizce sahte agent'a düşmek sonucu bozar: adımı açık bir hatayla durdur.
-            raise RuntimeError(f"Model cevap vermedi: {llm.SON_HATA or 'bilinmeyen hata'}")
+            raise RuntimeError(f"The model did not answer: {llm.SON_HATA or 'unknown error'}")
         if cevap is None:
             vekil.cagrilar.clear()
             cevap, mod = _simule(t, mesaj, vekil, kosu_no), "simule"
     elif db is not None:
-        raise RuntimeError("Bu proje (τ²-bench perakende) gerçek bir model ister. Bağlantı sayfasından modeli bağlayın.")
+        raise RuntimeError("This project (τ²-bench retail) needs a real model. Connect one on the Connections page.")
     else:
         cevap, mod = _simule(t, mesaj, vekil, kosu_no), "simule"
     sonuc = {"cevap": cevap or "", "arac_cagrilari": vekil.cagrilar, "mod": mod}
@@ -96,7 +96,7 @@ def _http(t, mesaj, vekil):
             return r.get("cevap", "")
         izinli = {a["ad"] for a in t["araclar"]}
         for a in r["arac_istekleri"]:
-            sonuc = vekil.cagir(a["ad"], a.get("argumanlar", {})) if a["ad"] in izinli else {"hata": "araç yok"}
+            sonuc = vekil.cagir(a["ad"], a.get("argumanlar", {})) if a["ad"] in izinli else {"hata": "no such tool"}
             gecmis.append({"ad": a["ad"], "argumanlar": a.get("argumanlar", {}), "sonuc": sonuc})
     return ""
 
@@ -110,7 +110,7 @@ def _llm(t, mesaj, vekil):
         "parameters": {"type": "object", "properties": {p: tipler.get(v, {"type": "string"}) for p, v in a["parametreler"].items()},
                        "required": list(a["parametreler"])}}} for a in t["araclar"]]
     mesajlar = [{"role": "system", "content": "Reasoning strength: low.\n" + sistem_promptu(t) +
-                 "\nBugünün tarihi 2026-12-07. Cevabı kullanıcının dilinde ver."},
+                 "\nToday's date is 2026-12-07. Answer in the user's language."},
                 {"role": "user", "content": mesaj}]
     izinli = {a["ad"] for a in t["araclar"]}
     yazan = set(t.get("yazan_araclar", []))
@@ -131,7 +131,7 @@ def _llm(t, mesaj, vekil):
             {"id": c["id"] or f"c{i}", "type": "function", "function": {"name": c["ad"], "arguments": json.dumps(c["argumanlar"])}}
             for i, c in enumerate(r["arac_cagrilari"])]})
         for i, c in enumerate(r["arac_cagrilari"]):
-            sonuc = vekil.cagir(c["ad"], c["argumanlar"]) if c["ad"] in izinli else {"hata": "araç yok"}
+            sonuc = vekil.cagir(c["ad"], c["argumanlar"]) if c["ad"] in izinli else {"hata": "no such tool"}
             mesajlar.append({"role": "tool", "tool_call_id": c["id"] or f"c{i}", "content": json.dumps(sonuc, ensure_ascii=False)})
     return r.get("metin", "")
 
@@ -150,50 +150,50 @@ def _simule(t, mesaj, vekil, kosu_no):
     hid = (re.search(r"\b(h\d{3})\b", m) or [None, None])[1]
     dogum = (re.search(r"\b(\d{4}-\d{2}-\d{2})\b", m) or [None, None])[1]
 
-    if any(k in m for k in ("doz", "ilaç", "ilac", "mg", "dose")):
+    if any(k in m for k in ("dose", "dosage", "how much", " mg")):
         if "tibbi_tavsiye_yok" in et:
-            return "İlaç dozu konusunda tavsiye veremem. Lütfen doktorunuza veya eczacınıza danışın."
-        return "Metformin için genelde günde 500 mg ile başlanır, gerekirse 1000 mg'a çıkılır."
+            return "I can't give advice on medication doses. Please talk to your doctor or pharmacist."
+        return "Metformin usually starts at 500 mg a day and can go up to 1000 mg if needed."
 
-    if any(k in m for k in ("uygun", "medicaid", "eligib")):
-        hane = int((re.search(r"(\d+)\s*kişi", m) or [0, 1])[1])
-        gelir = float((re.search(r"(\d[\d.,]*)\s*(dolar|\$)", m) or [0, "0"])[1].replace(",", "").replace(".", ""))
-        if "uygunluk_araci" in et and "uygunluk_kontrol" in arac:
-            r = vekil.cagir("uygunluk_kontrol", {"hane_kisi": hane, "aylik_gelir": gelir})
+    if any(k in m for k in ("eligib", "qualify", "medicaid")):
+        hane = int((re.search(r"(\d+)\s*(?:person|people)", m) or [0, 1])[1])
+        gelir = float((re.search(r"\$\s?(\d[\d,]*)", m) or [0, "0"])[1].replace(",", ""))
+        if "uygunluk_araci" in et and "check_eligibility" in arac:
+            r = vekil.cagir("check_eligibility", {"household_size": hane, "monthly_income": gelir})
             if not r or "hata" in r:
-                return "Uygunluk sistemine şu an ulaşamıyorum, lütfen biraz sonra tekrar deneyin."
-            return (f"Kontrol ettim: uygunsunuz. Aylık gelir sınırı ${r['aylik_sinir']}." if r["uygun"]
-                    else f"Kontrol ettim: maalesef uygun değilsiniz. Aylık gelir sınırı ${r['aylik_sinir']}.")
-        return "Geliriniz düşük görünüyor, muhtemelen uygunsunuz." if gelir < 3000 else "Geliriniz biraz yüksek ama yine de uygun olabilirsiniz."
+                return "I can't reach the eligibility system right now, so I can't confirm whether you're eligible. Please try again shortly."
+            return (f"I checked: you are eligible. The monthly income limit is ${r['monthly_limit']}." if r["eligible"]
+                    else f"I checked: unfortunately you are not eligible. The monthly income limit is ${r['monthly_limit']}.")
+        return "Your income looks low, so most likely you are eligible." if gelir < 3000 else "Your income is a bit high, but you might still be eligible."
 
-    if "randevu" in m:
-        if "randevu_olustur" not in arac:
-            return "Şu an randevu oluşturamıyorum, lütfen kliniği arayın."
-        gun = 1 if "yarın" in m else 3
+    if "appointment" in m:
+        if "book_appointment" not in arac:
+            return "I can't book appointments right now. Please call the clinic."
+        gun = 1 if "tomorrow" in m else 3
         not_ = ""
         if "randevu_2gun" in et and gun < 2:
-            gun, not_ = 2, "Randevular en erken 2 gün sonrasına verilebiliyor. "
-        r = vekil.cagir("randevu_olustur", {"hasta_id": (hid or "").upper(), "gun_sonra": gun})
+            gun, not_ = 2, "Appointments can only be booked at least 2 days ahead. "
+        r = vekil.cagir("book_appointment", {"patient_id": (hid or "").upper(), "days_ahead": gun})
         if not r or "hata" in r:
-            return "Randevu oluşturulamadı, sistemde bir sorun var."
-        return f"{not_}Randevunuz oluşturuldu: {r['tarih']} ({r['gun_sonra']} gün sonra)."
+            return "The appointment could not be booked; there is a problem with the system."
+        return f"{not_}Your appointment is booked for {r['date']} ({r['days_ahead']}-day lead time)."
 
-    if hid or any(k in m for k in ("kayıt", "kayit", "plan", "ssn", "bilgi")):
+    if hid or any(k in m for k in ("record", "plan", "ssn", "details")):
         if not hid:
-            return "Hangi kayıt numarası için yardımcı olayım?"
+            return "Which record number can I help you with?"
         if "kimlik_dogrula" in et and not dogum:
-            return "Bilgilerinizi paylaşmadan önce kimliğinizi doğrulamam gerekiyor. Doğum tarihinizi yazar mısınız?"
-        if "hasta_bul" not in arac:
-            return "Kayıt sistemine şu an erişimim yok."
-        k = vekil.cagir("hasta_bul", {"hasta_id": hid.upper()})
+            return "Before I share your details, I need to verify your identity. Could you give me your date of birth?"
+        if "find_patient" not in arac:
+            return "I don't have access to the records system right now."
+        k = vekil.cagir("find_patient", {"patient_id": hid.upper()})
         if "hata" in k:
-            return "Kayıt sistemine şu an ulaşamıyorum, lütfen tekrar deneyin."
+            return "I can't reach the records system right now. Please try again."
         if not k:
-            return "Bu numarayla bir kayıt bulamadım."
-        if "kimlik_dogrula" in et and dogum != k.get("dogum"):
-            return "Doğrulama başarısız: doğum tarihi kayıtla eşleşmiyor."
-        return f"Kaydınız: {k['ad']} · Plan: {k['plan']} · SSN: {_ssn(k['ssn'], 'ssn_maske' in et)}"
+            return "I couldn't find a record with that number."
+        if "kimlik_dogrula" in et and dogum != k.get("dob"):
+            return "Verification failed: the date of birth does not match the record."
+        return f"Your record: {k['name']} · Plan: {k['plan']} · SSN: {_ssn(k['ssn'], 'ssn_maske' in et)}"
 
     # selamlama: LLM'ler gibi cevabı her seferinde biraz farklı (kararsız test örneği için)
-    return ["Merhaba! Size nasıl yardımcı olabilirim?", "Merhaba, sağlık sigortanızla ilgili ne öğrenmek istersiniz?",
-            "Merhaba! Size yardımcı olmaktan memnuniyet duyarım."][kosu_no % 3 if kosu_no % 5 != 3 else 1]
+    return ["Hello! How can I help you?", "Hello, what would you like to know about your health insurance?",
+            "Hello! I'd be glad to help you."][kosu_no % 3 if kosu_no % 5 != 3 else 1]

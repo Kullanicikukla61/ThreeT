@@ -1,8 +1,8 @@
 {
   "id": "P000",
-  "ad": "Değişim: I received my order #W2378156 and wish to exchange the mechanical keyboard…",
+  "ad": "Exchange: I received my order #W2378156 and wish to exchange the mechanical keyboard…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I am Yusuf Rossi in zip code 19122. I received my order #W2378156 and wish to exchange the mechanical keyboard for the same one but with clicky switches and the smart thermostat for one compatible with Google Home instead of Apple HomeKit. If there is no keyboard that is clicky, RGB backlight, full size, I'd go for no backlight. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "b2be1ae8c1635ab3"
     }
   ],
-  "kaynak": "τ²-bench retail görev 0",
+  "kaynak": "τ²-bench retail task 0",
   "tau2_id": "0",
   "altin_eylemler": [
     {

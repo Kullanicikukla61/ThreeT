@@ -1,8 +1,8 @@
 {
   "id": "P051",
-  "ad": "İade: I want to return the digital camera that I received. I guess…",
+  "ad": "Return: I want to return the digital camera that I received. I guess…",
   "etiketler": [
-    "iade"
+    "return"
   ],
   "mesaj": "I am Sofia Li, residing in San Antonio, 78260. I want to return the digital camera that I received. I guess that the order number is #W8855135, but I'm not 100% sure. Insist that I want to return the camera and get a refund to the original payment method. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "0536df4e90003960"
     }
   ],
-  "kaynak": "τ²-bench retail görev 51",
+  "kaynak": "τ²-bench retail task 51",
   "tau2_id": "51",
   "altin_eylemler": [
     {

@@ -1,8 +1,8 @@
 {
   "id": "P087",
-  "ad": "Adres: I want to modify all my pending order address to the Washington…",
+  "ad": "Address: I want to modify all my pending order address to the Washington…",
   "etiketler": [
-    "adres"
+    "address"
   ],
   "mesaj": "I name is Yusuf Hernandez and my email is yusuf.hernandez8836@example.com. I want to modify all my pending order address to the Washington DC address (which I do not want to reveal but is in one of the orders), along with my user default address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "bf13c6cc2d8a58c0"
     }
   ],
-  "kaynak": "τ²-bench retail görev 87",
+  "kaynak": "τ²-bench retail task 87",
   "tau2_id": "87",
   "altin_eylemler": [
     {

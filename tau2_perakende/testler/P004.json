@@ -1,8 +1,8 @@
 {
   "id": "P004",
-  "ad": "Ürün değiştirme: I want to know exactly how many tshirt options are available in…",
+  "ad": "Modify items: I want to know exactly how many tshirt options are available in…",
   "etiketler": [
-    "urun_degistirme"
+    "modify-items"
   ],
   "mesaj": "I am Yusuf Rossi in zipcode 19122. I want to know exactly how many tshirt options are available in the online store right now. I want to modify all my pending tshirts to purple, s size, same v-neck, and prefer polyester. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "a887ed4ce434ac90"
     }
   ],
-  "kaynak": "τ²-bench retail görev 4",
+  "kaynak": "τ²-bench retail task 4",
   "tau2_id": "4",
   "altin_eylemler": [
     {
@@ -135,5 +135,5 @@
       "info": null
     }
   ],
-  "not": "τ²-bench deposunda bu görev için kayıtlı bir sorun var (task_issues)."
+  "not": "The τ²-bench repository lists a known issue for this task (task_issues)."
 }

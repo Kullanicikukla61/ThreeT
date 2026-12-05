@@ -1,8 +1,8 @@
 {
   "id": "P075",
-  "ad": "Değişim: For #W6908222, I want to exchange Wireless Earbuds {'color': 'blue', 'battery life':…",
+  "ad": "Exchange: For #W6908222, I want to exchange Wireless Earbuds {'color': 'blue', 'battery life':…",
   "etiketler": [
-    "degisim"
+    "exchange"
   ],
   "mesaj": "I name is Liam Moore and my email is liam.moore6985@example.com. For #W6908222, I want to exchange Wireless Earbuds {'color': 'blue', 'battery life': '8 hours', 'water resistance': 'IPX4'} to one with the following attributes: {'color': 'black', 'battery life': '4 hours', 'water resistance': 'not resistant'} Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
   "beklentiler": [
@@ -11,7 +11,7 @@
       "deger": "beae9a45eae13e0b"
     }
   ],
-  "kaynak": "τ²-bench retail görev 75",
+  "kaynak": "τ²-bench retail task 75",
   "tau2_id": "75",
   "altin_eylemler": [
     {
