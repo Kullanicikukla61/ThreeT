@@ -86,7 +86,7 @@ def sohbet(mesajlar, araclar=None, is_adi="", sicaklik=0.2, maske=True):
                                             "Content-Type": "application/json", "X-Title": "AjanSinav"})
     t0 = time.time()
     try:
-        with urllib.request.urlopen(istek, timeout=60, context=ssl.create_default_context()) as y:
+        with urllib.request.urlopen(istek, timeout=float(os.getenv('LLM_ZAMAN_ASIMI', '40')), context=ssl.create_default_context()) as y:
             c = json.loads(y.read().decode())
         msj = c["choices"][0]["message"]
         cagrilar = []

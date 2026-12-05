@@ -337,7 +337,7 @@ async function asiCiz() {
       ? `<span class="etk iyi">✓ Test eklendi</span>`
       : `<span class="etk kotu">✗ Yakalanmadı</span>`;
     let alt = `<p class="cevap">Agent bu şekilde bozulunca hiçbir test kırmızıya dönmedi.</p><button class="ana" data-asi="${b.id}" style="margin:0">Bu hatayı yakalayan test yaz</button>`;
-    if (a && !a.basarili) alt = `<p><b>Otomatik test bulunamadı.</b> <span class="cevap">${esc(a.aciklama)}</span></p>`;
+    if (a && !a.basarili) alt = `<p><b>Otomatik test bulunamadı.</b> <span class="cevap">${esc(a.aciklama)}</span></p><button data-asi="${b.id}">Tekrar dene</button>`;
     if (a && a.basarili) {
       const t = a.test;
       alt = `<div class="kanit"><span style="color:${RENK.iyi}">✓ Düzgün agent'ta geçti (${a.dogrulama.saglam_tekrar})</span><span style="color:${RENK.iyi}">✓ Bozuk agent'ta kaldı</span><span class="cevap">Yazan: ${esc(a.kaynak)}</span></div>
@@ -349,7 +349,11 @@ async function asiCiz() {
     return `<div class="kacan ${a && a.onaylandi ? "iyi" : ""}"><div class="bas">${ust}${b.kritik ? '<span class="etk kotu">kritik</span>' : ""}<b>${esc(b.aciklama)}</b></div>${alt}</div>`;
   }).join("");
   const asiYaz = async (x) => {
-    x.disabled = true; x.classList.add("donuyor"); x.textContent = "Yazılıyor ve kanıtlanıyor…";
+    x.disabled = true; x.classList.add("donuyor");
+    const t0 = Date.now(), say = setInterval(() => (x.textContent = `Test aranıyor ve denetleniyor… ${Math.round((Date.now() - t0) / 1000)} sn (en fazla 60)`), 500);
+    try { return await asiYazIstek(x); } finally { clearInterval(say); }
+  };
+  const asiYazIstek = async (x) => {
     const r = await api("/api/asi", { bozma: x.dataset.asi });
     if (!r.basarili) bildir("Bu bozma için otomatik test bulunamadı.", "kotu");
   };

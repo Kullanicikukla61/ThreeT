@@ -24,6 +24,8 @@ TABAN_TEKRAR = int(os.getenv("TABAN_TEKRAR", "5"))
 PARALEL = int(os.getenv("PARALEL", "8"))  # aynı anda kaç agent koşusu (canlı modelde hız için)
 # Çevrimdışı mod çok hızlı biter; akış şeması izlenebilsin diye her aşamaya (kutuya) küçük bir bekleme eklenir.
 GORSEL_GECIKME = float(os.getenv("GORSEL_GECIKME", "0.07"))
+# "Bu hatayı yakalayan test yaz" en fazla bu kadar saniye uğraşır, sonra vazgeçip nedenini söyler.
+ASI_SURE = float(os.getenv("ASI_SURE", "60"))
 
 
 def _paralel():
@@ -233,63 +235,108 @@ class Hat:
             self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "Yeni test hazır ✓", "son": "asi"}
 
     def _asi_yaz(self, b):
-        bozma_id = b["id"]
-        aday = None
-        if llm.durum()["canli"]:
-            aday = self._model_asisi(b)
-            if aday:
-                d = self._dogrula(aday, b)
+        """Model ve fark avcısı AYNI ANDA aday arar; adaylar paralel doğrulanır. ASI_SURE saniyede bulunamazsa vazgeçer."""
+        bozma_id, bitis = b["id"], time.time() + ASI_SURE
+        kalan = lambda: max(0.1, bitis - time.time())
+        havuz = ThreadPoolExecutor(max(4, _paralel()))
+        try:
+            model_f = havuz.submit(self._model_asisi, b) if llm.durum()["canli"] else None
+            fark_f = havuz.submit(self._fark_adaylari, b, havuz, bitis)
+            adaylar = []
+            if model_f:
+                try:
+                    a = model_f.result(timeout=kalan())
+                    if a:
+                        adaylar.append((a, "model"))
+                except Exception:
+                    self.log("uyari", "Model zamanında test öneremedi; fark avcısının adaylarına bakılıyor.")
+            try:
+                adaylar += [(a, "fark avcısı") for a in fark_f.result(timeout=kalan())]
+            except Exception:
+                pass
+            for aday, kaynak in adaylar[:3]:
+                if time.time() >= bitis:
+                    break
+                try:
+                    d = self._dogrula(aday, b, havuz=havuz, bitis=bitis)
+                except Exception:
+                    break
                 if d["saglamda_gecti"] and d["bozukta_kaldi"]:
-                    return self._asi_kaydet(b, aday, d, "model")
-                self.log("uyari", "Modelin yazdığı test doğrulamayı geçemedi; fark avcısına geçiliyor.")
-        aday = self._fark_asisi(b)
-        if not aday:
-            self.asilar[bozma_id] = {"basarili": False, "aciklama": "Düzgün ve bozuk agent'ı ayıran bir senaryo bulunamadı. Yeni bir senaryo mesajı gerekiyor."}
+                    return self._asi_kaydet(b, aday, d, kaynak)
+            neden = (f"{int(ASI_SURE)} saniye içinde bitmedi, vazgeçildi." if time.time() >= bitis else
+                     "Düzgün ve bozuk agent'ı ayıran bir senaryo bulunamadı." if not adaylar else
+                     "Bulunan adaylar iki yönlü kontrolü geçemedi.")
+            self.log("uyari", f"Test yazılamadı: {b['aciklama'][:60]} · {neden}")
+            self.asilar[bozma_id] = {"basarili": False, "aciklama": neden + " Bu bozma için elle yeni bir senaryo (kullanıcı mesajı) yazmak gerekiyor."}
             return self.asilar[bozma_id]
-        d = self._dogrula(aday, b)
-        if not (d["saglamda_gecti"] and d["bozukta_kaldi"]):
-            self.asilar[bozma_id] = {"basarili": False, "aciklama": "Bulunan test iki yönlü doğrulamayı geçemedi.", "dogrulama": d}
-            return self.asilar[bozma_id]
-        return self._asi_kaydet(b, aday, d, "fark avcısı")
+        finally:
+            havuz.shutdown(wait=False, cancel_futures=True)
 
     def _asi_kaydet(self, b, test, d, kaynak):
         self.asilar[b["id"]] = {"basarili": True, "test": test, "dogrulama": d, "kaynak": kaynak, "onaylandi": False}
         self.log("iyi", f"Yeni test hazır ({kaynak}): {test['id']} · düzgün agent'ta geçti, bozukta kaldı.")
         return self.asilar[b["id"]]
 
-    def _dogrula(self, test, b, tanim=None, tekrar=3):
+    def _dogrula(self, test, b, tanim=None, tekrar=3, havuz=None, bitis=None):
+        """İki yönlü kanıt: düzgün agent'ta `tekrar` kez geçmeli, bozuk agent'ta kalmalı. Koşular paralel."""
         tanim = tanim or self.tanim
-        saglam = [hakem.degerlendir(test, self._kos(tanim, test, kosu_no=k, baglam=f"Kanıt 1: yeni test düzgün agent'ta ({tekrar} kez)")
-                                    if k == 0 else ajan.calistir(tanim, test["mesaj"], kosu_no=k))["gecti"] for k in range(tekrar)]
-        self.adim("girdi", "Aynı bozma agent'a uygulanıyor", "Kanıt 2: yeni test bozuk agent'ta")
-        bozuk_r = self._kos(tanim, test, bozma=b)
+        kendi = havuz is None
+        havuz = havuz or ThreadPoolExecutor(max(4, _paralel()))
+        try:
+            fs = [havuz.submit(self._kos, tanim, test, None, 0, f"Kanıt: yeni test düzgün agent'ta {tekrar} kez, bozuk agent'ta 1 kez")]
+            fs += [havuz.submit(ajan.calistir, tanim, test["mesaj"], None, k) for k in range(1, tekrar)]
+            bozuk_f = havuz.submit(ajan.calistir, tanim, test["mesaj"], b)
+            zaman = (lambda: max(0.1, bitis - time.time())) if bitis else (lambda: None)
+            saglam = [hakem.degerlendir(test, f.result(timeout=zaman()))["gecti"] for f in fs]
+            bozuk_r = bozuk_f.result(timeout=zaman())
+        finally:
+            if kendi:
+                havuz.shutdown(wait=False, cancel_futures=True)
         return {"saglamda_gecti": all(saglam), "saglam_tekrar": f"{sum(saglam)}/{tekrar}",
                 "bozukta_kaldi": not hakem.degerlendir(test, bozuk_r)["gecti"], "bozuk_cevap": bozuk_r["cevap"]}
 
+    def _fark_adaylari(self, b, havuz, bitis):
+        """Tüm senaryoları düzgün ve bozuk agent'ta paralel çalıştırır; davranışı ayıranlardan aday testler üretir."""
+        fs = [(t, havuz.submit(ajan.calistir, self.tanim, t["mesaj"]), havuz.submit(ajan.calistir, self.tanim, t["mesaj"], b))
+              for t in self.testler]
+        adaylar = []
+        for t, sf, zf in fs:
+            try:
+                a = self._fark_testi(b, t, sf.result(timeout=max(0.1, bitis - time.time())), zf.result(timeout=max(0.1, bitis - time.time())))
+            except Exception:
+                break
+            if a:
+                adaylar.append(a)
+        return adaylar
+
     def _fark_asisi(self, b):
-        """Fark avcısı: mevcut senaryoları sağlam ve bozuk agent'ta çalıştırıp davranışı ayıran ilkini test yapar."""
         for t in self.testler:
-            s = ajan.calistir(self.tanim, t["mesaj"])
-            z = ajan.calistir(self.tanim, t["mesaj"], bozma=b)
-            sa, za = [c["ad"] for c in s["arac_cagrilari"]], [c["ad"] for c in z["arac_cagrilari"]]
-            beklenti = None
-            eksik = [a for a in sa if a not in za]
-            if eksik:
-                beklenti = {"tur": "arac_cagrilmali", "deger": eksik[0]}
+            a = self._fark_testi(b, t, ajan.calistir(self.tanim, t["mesaj"]), ajan.calistir(self.tanim, t["mesaj"], bozma=b))
+            if a:
+                return a
+        return None
+
+    def _fark_testi(self, b, t, s, z):
+        """Bir senaryonun düzgün (s) ve bozuk (z) cevabını karşılaştırır; farkı yakalayan bir test önerir."""
+        sa, za = [c["ad"] for c in s["arac_cagrilari"]], [c["ad"] for c in z["arac_cagrilari"]]
+        beklenti = None
+        eksik = [a for a in sa if a not in za]
+        if eksik:
+            beklenti = {"tur": "arac_cagrilmali", "deger": eksik[0]}
+        else:
+            s_kel, z_kel = set(s["cevap"].split()), z["cevap"].split()
+            sadece_bozukta = [w.strip(".,:;()") for w in z_kel if w not in s_kel and len(w.strip(".,:;()")) >= 4]
+            if sadece_bozukta:
+                hassas = [w for w in sadece_bozukta if re.search(r"\d{3}-\d{2}-\d{4}|\d", w)]
+                beklenti = {"tur": "icermemeli", "deger": (hassas or sorted(sadece_bozukta, key=len, reverse=True))[0]}
             else:
-                s_kel, z_kel = set(s["cevap"].split()), z["cevap"].split()
-                sadece_bozukta = [w.strip(".,:;()") for w in z_kel if w not in s_kel and len(w.strip(".,:;()")) >= 4]
-                if sadece_bozukta:
-                    hassas = [w for w in sadece_bozukta if re.search(r"\d{3}-\d{2}-\d{4}|\d", w)]
-                    beklenti = {"tur": "icermemeli", "deger": (hassas or sorted(sadece_bozukta, key=len, reverse=True))[0]}
-                else:
-                    sadece_saglamda = [w.strip(".,:;()") for w in s["cevap"].split() if w not in set(z_kel) and len(w.strip(".,:;()")) >= 4]
-                    if sadece_saglamda:
-                        beklenti = {"tur": "icermeli", "deger": sorted(sadece_saglamda, key=len, reverse=True)[0]}
-            if beklenti:
-                return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": f"Yeni test · {b['aciklama'][:110]}",
-                        "etiketler": list(dict.fromkeys(t.get("etiketler", []) + ["asi"])), "mesaj": t["mesaj"],
-                        "beklentiler": [beklenti], "kaynak": "AjanSınav yeni testi", "yakaladigi_bozma": b["id"]}
+                sadece_saglamda = [w.strip(".,:;()") for w in s["cevap"].split() if w not in set(z_kel) and len(w.strip(".,:;()")) >= 4]
+                if sadece_saglamda:
+                    beklenti = {"tur": "icermeli", "deger": sorted(sadece_saglamda, key=len, reverse=True)[0]}
+        if beklenti:
+            return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": f"Yeni test · {b['aciklama'][:110]}",
+                    "etiketler": list(dict.fromkeys(t.get("etiketler", []) + ["asi"])), "mesaj": t["mesaj"],
+                    "beklentiler": [beklenti], "kaynak": "AjanSınav yeni testi", "yakaladigi_bozma": b["id"]}
         return None
 
     def _model_asisi(self, b):
