@@ -171,6 +171,17 @@ pre.rapor { background: var(--yuzey); border: 1px solid var(--cizgi); border-rad
 .kisaca button { align-self: flex-start; }
 #panelDetay.gizli { display: none; }
 
+/* ---- ilk hal / şimdi ---- */
+.kars { width: 100%; border: 0; }
+.kars th, .kars td { border-bottom: 1px solid var(--cizgi); padding: 10px 12px; font-size: 14px; vertical-align: middle; }
+.kars th { background: none; }
+.kars td.sayi { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kars td.sayi small { font-size: 13px; color: var(--yazi2); font-weight: 600; }
+.kars .ok { color: var(--yazi2); font-size: 18px; text-align: center; width: 40px; }
+.kars .degisim { font-weight: 700; white-space: nowrap; }
+.kars .degisim.iyi { color: var(--iyi); } .kars .degisim.kotu { color: var(--kotu); } .kars .degisim.ayni { color: var(--yazi2); }
+.kars .cubukcuk { height: 8px; width: 140px; background: #edf0f3; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.kars .cubukcuk div { height: 100%; }
 /* ---- sözlük ---- */
 .sozluk summary { cursor: pointer; font-size: 14px; color: var(--yazi); margin: 0; }
 .sozluk dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 12px 0 0; }

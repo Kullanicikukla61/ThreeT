@@ -48,6 +48,7 @@ class Hat:
         self.testler = self._testleri_oku()
         self.saglik, self.matris, self.bozmalar = None, None, []
         self.asilar, self.bakim = {}, None
+        self.ilk = None  # ilk bozma testinin sonucu: panelde "ilk hal → şimdi" karşılaştırması için
         self.is_durumu = {"calisiyor": False, "asama": None, "ilerleme": 0, "mesaj": "Hazır"}
         self.gunluk = []
         self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "Bekliyor"}
@@ -216,6 +217,9 @@ class Hat:
             self.log("iyi" if yakalayan else "kotu",
                      f"{'Yakalandı' if yakalayan else 'YAKALANMADI'} · {b['aciklama']}" + (f" ({', '.join(yakalayan)})" if yakalayan else ""))
         self.matris = matris
+        if self.ilk is None:
+            o = self.ozet()
+            self.ilk = {k: o.get(k) for k in ("test", "gecen", "kararsiz", "olu", "kalan", "bozma", "yakalanan", "kacan", "bagisiklik", "kritik_kacan")}
 
     # ------------------------------------------------------------------ 3. Aşı
     def asi_yaz(self, bozma_id):
@@ -436,11 +440,14 @@ class Hat:
                      bagisiklik=round(100 * yak / len(self.matris), 1),
                      kritik_kacan=sum(1 for b in self.bozmalar if b["kritik"] and not self.matris[b["id"]]["yakalandi"]))
         kacan_ids = [b for b, v in (self.matris or {}).items() if not v["yakalandi"]]
+        o["ilk"] = self.ilk
         o["adimlar"] = {"saglik": bool(self.saglik), "sinama": bool(self.matris),
                         "asi": bool(self.matris) and not kacan_ids, "bakim": bool(self.bakim),
                         "asi_bekleyen": len(kacan_ids)}
         if self.bakim:
-            o.update(bakim_beklenen=sum(1 for s in self.bakim["sonuclar"] if s["sinif"] == "beklenen"),
+            o.update(bakim_gecen=self.bakim["gecen"], bakim_toplam=self.bakim["toplam"],
+                     bakim_guncellenen=sum(1 for s in self.bakim["sonuclar"] if s.get("oneri", {}).get("onaylandi")),
+                     bakim_beklenen=sum(1 for s in self.bakim["sonuclar"] if s["sinif"] == "beklenen"),
                      bakim_regresyon=sum(1 for s in self.bakim["sonuclar"] if s["sinif"] == "regresyon"))
         return o
 

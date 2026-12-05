@@ -142,9 +142,36 @@ function panelCiz(d) {
   });
   $("#kacanSay").textContent = a.asi_bekleyen || "";
   kisacaCiz(o);
+  karsilastirmaCiz(o);
   kpiCiz(o);
   ozetGrafik(o);
   if (is.calisiyor) $$("[data-calistir]").forEach((b) => (b.disabled = true));
+}
+
+function karsilastirmaCiz(o) {
+  const i = o.ilk;
+  if (!i) { $("#karsilastirma").innerHTML = `<p class="bos">2. adımı çalıştırınca ilk durum kaydedilir. Sonra yeni testler ekledikçe ilk hal ile şimdiki hal burada yan yana görünür.</p>`; return; }
+  const cubukcuk = (y, r) => `<div class="cubukcuk"><div style="width:${y}%;background:${r}"></div></div>`;
+  const fark = (a, b, iyiYon, birim = "") => {
+    const d = Math.round((b - a) * 10) / 10;
+    if (!d) return `<span class="degisim ayni">değişmedi</span>`;
+    const iyi = (d > 0) === (iyiYon > 0);
+    return `<span class="degisim ${iyi ? "iyi" : "kotu"}">${d > 0 ? "+" : ""}${d}${birim} ${iyi ? "▲ iyileşti" : "▼ kötüleşti"}</span>`;
+  };
+  const satir = (ad, ilkH, simdiH, f) => `<tr><td>${ad}</td><td class="sayi">${ilkH}</td><td class="ok">→</td><td class="sayi">${simdiH}</td><td>${f}</td></tr>`;
+  let h = `<table class="kars"><tr><th></th><th>İlk hal</th><th></th><th>Şimdi</th><th>Fark</th></tr>`;
+  h += satir("Test sayısı", i.test, o.test, fark(i.test, o.test, 1));
+  h += satir("Güvenilir test", `${i.gecen}<small>/${i.test}</small>`, `${o.gecen ?? "—"}<small>/${o.test}</small>`, o.gecen === undefined ? "" : fark(i.gecen, o.gecen, 1));
+  h += satir("Yakalama oranı", `%${i.bagisiklik}${cubukcuk(i.bagisiklik, RENK.uyari)}`, `%${o.bagisiklik}${cubukcuk(o.bagisiklik, o.bagisiklik === 100 ? RENK.iyi : RENK.uyari)}`, fark(i.bagisiklik, o.bagisiklik, 1, " puan"));
+  h += satir("Yakalanan bozma", `${i.yakalanan}<small>/${i.bozma}</small>`, `${o.yakalanan}<small>/${o.bozma}</small>`, fark(i.yakalanan, o.yakalanan, 1));
+  h += satir("Hiçbir testin fark etmediği bozma", i.kacan, o.kacan, fark(i.kacan, o.kacan, -1));
+  h += satir("…bunlardan kritik olan", i.kritik_kacan, o.kritik_kacan, fark(i.kritik_kacan, o.kritik_kacan, -1));
+  if (o.bakim_toplam !== undefined) {
+    const simdiGecen = o.bakim_gecen + o.bakim_guncellenen;
+    h += satir(`Yeni sürümde geçen test`, `${o.bakim_gecen}<small>/${o.bakim_toplam}</small>`, `${simdiGecen}<small>/${o.bakim_toplam}</small>`,
+      `${fark(o.bakim_gecen, simdiGecen, 1)}${o.bakim_regresyon ? ` <span class="cevap">· ${o.bakim_regresyon} test agent'taki gerçek hata yüzünden kalıyor (doğrusu bu)</span>` : ""}`);
+  }
+  $("#karsilastirma").innerHTML = h + `</table><p class="cevap" style="margin-top:8px">İlk hal: 2. adım ilk çalıştığındaki durum. Şimdi: eklenen ve güncellenen testlerden sonraki durum.</p>`;
 }
 
 function kisacaCiz(o) {
@@ -353,11 +380,11 @@ async function bakimCiz() {
     <div class="kart"><h3>Gerçekte değişen kurallar <span class="cevap">(iki sürümü karşılaştırdık)</span></h3><ul class="sade">${fark || "<li>yok</li>"}</ul>
     ${b.kural_farki.some((f) => f.tur === "silindi") ? `<p class="cevap" style="margin-top:6px">⚠ Notta yazmayan bir kural silinmiş. Kırılan testlerden biri bunu yakalayabilir.</p>` : ""}</div></div>
     <div class="ozet-satir"><b>${b.gecen}/${b.toplam} test yeni sürümde de geçti.</b>
-      ${say("beklenen") ? `<span class="etk uyari">${say("beklenen")} beklenen değişiklik</span>` : ""}${say("gerçek hata") ? `<span class="etk kotu">${say("gerçek hata")} gerçek hata</span>` : ""}${say("kararsiz") ? `<span class="etk gri">${say("kararsiz")} bazen geçen</span>` : ""}</div>`;
+      ${say("beklenen") ? `<span class="etk uyari">${say("beklenen")} notta yazan değişiklik</span>` : ""}${say("regresyon") ? `<span class="etk kotu">${say("regresyon")} gerçek hata</span>` : ""}${say("kararsiz") ? `<span class="etk gri">${say("kararsiz")} bazen geçen</span>` : ""}</div>`;
   h += b.sonuclar.map((s) => {
     if (s.sinif === "kararsiz") return `<div class="kacan uyari"><div class="bas"><span class="etk uyari">⚠ Bazen geçiyor</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div><p class="cevap">${esc(s.neden)} Bu test zaten bazen geçiyordu; yeni sürüm kararı için güvenilir değil.</p></div>`;
     const ust = `<div class="fark"><div class="e"><b>Eski sürüm (${esc(son?.ozet?.surum || "v1")})</b> ${esc(s.eski_cevap)}</div><div class="${s.sinif === "beklenen" ? "y" : "r"}"><b>Yeni sürüm (${esc(b.surum)})</b> ${esc(s.yeni_cevap)}</div></div>`;
-    if (s.sinif === "gerçek hata")
+    if (s.sinif === "regresyon")
       return `<div class="kacan"><div class="bas"><span class="etk kotu">✗ Gerçek hata</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div>${ust}<p><b>Karar:</b> ${esc(s.neden)}</p><p class="cevap">Test olduğu gibi kalıyor. Agent ekibine iletilmeli.</p></div>`;
     const o = s.oneri;
     const koruma = o.eski_yakalanan === null || o.eski_yakalanan === undefined

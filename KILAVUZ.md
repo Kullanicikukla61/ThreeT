@@ -23,7 +23,7 @@ Kağıttaki çizimin canlı hâli, adım adım çalışır:
 - **Testler + Hakem**: geçti/kaldı kararı. **Test yazıcı**: aşı ve güncelleme yazar.
 
 ## Sol menü: ne işe yarar
-- **Panel**: Sıradaki adım şeridi, 4 adım kartı ve "Kısaca durum" (sonucun 2-3 cümlelik özeti). **Detayları göster** düğmesi sayı kutularını, özet çubuklarını, çalışma günlüğünü ve sözlüğü açar.
+- **Panel**: Sıradaki adım şeridi, 4 adım kartı ve "Kısaca durum" (sonucun 2-3 cümlelik özeti) ve **İlk hal → Şimdi** tablosu (2. adım ilk çalıştığındaki durumla şimdiki durumu yan yana gösterir: güvenilir test, yakalama oranı, fark edilmeyen bozma, yeni sürümde geçen test). **Detayları göster** düğmesi sayı kutularını, özet çubuklarını, çalışma günlüğünü ve sözlüğü açar.
 - **Agent ve testler**: Neyi test ettiğimiz. Agent'ın adı, sürümü, modeli, sistem promptu, kuralları (her kuralı hangi testin koruduğu), araçları (4 bozmadan kaçını testlerin yakaladığı), sahte test verisi, değişiklik notu ve tüm test dosyaları (her biri sade cümleyle: "Cevapta X geçmeli", altında dosyanın kendisi).
 - **Bağlantılar**: Neyin bağlı olduğu (yeşil = bağlı, kırmızı = eksik, gri = isteğe bağlı), **Bağlantıyı dene** düğmesi ve 3 adımda nasıl bağlanacağı.
 - **1 Sağlık kontrolü**: "Çalıştır" agent'ı her testten 5 kez geçirir. Sorunlu her testin yanında neden sorunlu olduğu yazar.
