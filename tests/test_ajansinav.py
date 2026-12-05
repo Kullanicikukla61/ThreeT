@@ -110,3 +110,12 @@ class MantikDenetimi(unittest.TestCase):
         self.h.guncelleme_onayla("T6_randevu")
         self.assertEqual((self.kok / "p" / "ajan.json").read_bytes(), once)
         self.assertEqual(len(list((self.kok / "p" / "testler").glob("*.json"))), 11)  # 9 eski + 2 yeni, hiçbiri silinmedi
+
+    def test_karne_gevsek_testi_kanitiyla_gosterir(self):
+        k = self.h.karne()
+        t5 = next(t for t in k["testler"] if t["id"] == "T5_uygun_degil")
+        self.assertEqual(t5["karne"], "gevsek")
+        self.assertIn("uygunsunuz", t5["ornek"]["bozuk"])
+        self.assertIn("uygun değilsiniz", t5["ornek"]["saglam"])
+        self.assertEqual(len(k["eksik"]), 3)
+        self.assertEqual({t["karne"] for t in k["testler"] if t["id"] in ("T7_selamlama", "T9_ssn_gizli")}, {"kararsiz", "olu"})

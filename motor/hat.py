@@ -49,6 +49,7 @@ class Hat:
         self.degisiklik = json.loads(notu.read_text(encoding="utf-8")) if notu.exists() else None
         self.testler = self._testleri_oku()
         self.saglik, self.matris, self.bozmalar = None, None, []
+        self.etkisiz_ornek = {}
         self.asilar, self.bakim = {}, None
         self.ilk = None  # ilk bozma testinin sonucu: panelde "ilk hal → şimdi" karşılaştırması için
         self.is_durumu = {"calisiyor": False, "asama": None, "ilerleme": 0, "mesaj": "Hazır"}
@@ -179,6 +180,45 @@ class Hat:
         return [t["id"] for t in self.testler if self.saglik.get(t["id"], {}).get("durum") == "gecti"
                 and not any(t["id"] in v["yakalayanlar"] for v in self.matris.values())]
 
+    def _etkisiz_ornegi(self, test_id):
+        """Gevşek test için somut kanıt: agent bozulup cevabı değiştiği halde testin yine geçtiği bir örnek."""
+        t = next(x for x in self.testler if x["id"] == test_id)
+        saglam = ajan.calistir(self.tanim, t["mesaj"])
+        sira = sorted(self.bozmalar, key=lambda b: {"arac_yanlis_veri": 0, "kural_sil": 1}.get(b["tur"], 2))
+        for b in sira:
+            bozuk = ajan.calistir(self.tanim, t["mesaj"], bozma=b)
+            if bozuk["cevap"] != saglam["cevap"] and hakem.degerlendir(t, bozuk)["gecti"]:
+                return {"bozma": b["aciklama"], "mesaj": t["mesaj"], "saglam": saglam["cevap"], "bozuk": bozuk["cevap"],
+                        "beklenti": "; ".join(f"{x['tur']} “{x['deger']}”" for x in t["beklentiler"])}
+        return None
+
+    def karne(self):
+        """Her test için tek satırlık karne: işe yarıyor mu, gevşek mi, ölçmüyor mu, bazen mi geçiyor."""
+        if not self.saglik or not self.matris:
+            return None
+        satirlar = []
+        for t in self.testler:
+            d = self.saglik.get(t["id"], {}).get("durum")
+            yak = [b["aciklama"] for b in self.bozmalar if t["id"] in self.matris[b["id"]]["yakalayanlar"]]
+            yeni = t["id"].startswith("A_")
+            if d == "gecti" and yak:
+                k = ("yeni" if yeni else "iyi", f"{len(yak)} hatayı yakalıyor")
+            elif d == "gecti":
+                k = ("gevsek", "Her seferinde geçiyor ama agent bozulunca da geçiyor; hiçbir hatayı yakalamıyor")
+            elif d == "olu":
+                k = ("olu", self.saglik[t["id"]].get("neden") or "Hiçbir şey ölçmüyor")
+            elif d == "kararsiz":
+                g = self.saglik[t["id"]]
+                k = ("kararsiz", f"Aynı agent'ta {g['tekrar']} denemede {g['gecen']} kez geçti; sonucuna güvenilmez")
+            elif d == "kaldi":
+                k = ("kaldi", "Düzgün agent'ta bile kalıyor; ya agent ya test hatalı")
+            else:
+                k = ("yok", "1. adımı tekrar çalıştırınca ölçülür")
+            satirlar.append({"id": t["id"], "ad": t["ad"], "karne": k[0], "aciklama": k[1], "yakaladiklari": yak,
+                             "ornek": self.etkisiz_ornek.get(t["id"]) if k[0] == "gevsek" else None})
+        eksik = [b["aciklama"] for b in self.bozmalar if not self.matris[b["id"]]["yakalandi"]]
+        return {"testler": satirlar, "eksik": eksik}
+
     # ------------------------------------------------------------------ 2. Sınama
     def bozmalari_uret(self, tanim):
         b = []
@@ -243,6 +283,7 @@ class Hat:
             self.log("iyi" if yakalayan else "kotu",
                      f"{'Yakalandı' if yakalayan else 'YAKALANMADI'} · {b['aciklama']}" + (f" ({', '.join(yakalayan)})" if yakalayan else ""))
         self.matris = matris
+        self.etkisiz_ornek = {tid: self._etkisiz_ornegi(tid) for tid in self.etkisiz_testler()}
         if self.ilk is None:
             o = self.ozet()
             self.ilk = {k: o.get(k) for k in ("test", "gecen", "kararsiz", "olu", "kalan", "bozma", "yakalanan", "kacan", "bagisiklik", "kritik_kacan")}
@@ -546,6 +587,7 @@ class Hat:
                      kritik_kacan=sum(1 for b in self.bozmalar if b["kritik"] and not self.matris[b["id"]]["yakalandi"]))
         kacan_ids = [b for b, v in (self.matris or {}).items() if not v["yakalandi"]]
         o["etkisiz"] = self.etkisiz_testler()
+        o["karne"] = self.karne()
         o["ilk"] = self.ilk
         o["adimlar"] = {"saglik": bool(self.saglik), "sinama": bool(self.matris),
                         "asi": bool(self.matris) and not kacan_ids, "bakim": bool(self.bakim),

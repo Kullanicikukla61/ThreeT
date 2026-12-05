@@ -228,3 +228,14 @@ pre.rapor { background: var(--yuzey); border: 1px solid var(--cizgi); border-rad
 .test-kart .mesaj { background: #f4f6f8; border-radius: 8px; padding: 6px 10px; margin: 8px 0; font-size: 13px; }
 .test-kart ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
 details summary { cursor: pointer; color: var(--yazi2); font-size: 12px; margin-top: 6px; }
+
+/* ---- testlerin karnesi ---- */
+.karne { width: 100%; border-collapse: collapse; font-size: 13px; }
+.karne th { text-align: left; color: var(--yazi2); font-weight: 600; border-bottom: 1px solid var(--cizgi); padding: 6px 8px; }
+.karne td { border-bottom: 1px solid var(--cizgi); padding: 7px 8px; vertical-align: top; }
+.karne tr.k-gevsek td, .karne tr.k-kararsiz td { background: #fffaf0; }
+.karne tr.k-olu td, .karne tr.k-kaldi td { background: #fff5f5; }
+.karne-ornek { margin-top: 6px; padding: 8px 10px; border-left: 3px solid var(--uyari); background: var(--uyari-acik); border-radius: 6px; font-size: 12.5px; }
+.karne-eksik { margin-top: 12px; padding: 10px 12px; border: 1px solid #f3c2c2; background: var(--kotu-acik); border-radius: 10px; }
+.karne-eksik ul { margin: 6px 0 8px 18px; padding: 0; }
+.karne-eksik.tamam { border-color: #b8e2c0; background: var(--iyi-acik); }

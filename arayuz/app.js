@@ -142,10 +142,41 @@ function panelCiz(d) {
   });
   $("#kacanSay").textContent = a.asi_bekleyen || "";
   kisacaCiz(o);
+  karneCiz(o);
   karsilastirmaCiz(o);
   kpiCiz(o);
   ozetGrafik(o);
   if (is.calisiyor) $$("[data-calistir]").forEach((b) => (b.disabled = true));
+}
+
+const KARNE = {
+  iyi: ["iyi", "✓ İşe yarıyor"], yeni: ["iyi", "✚ Yeni test"], gevsek: ["uyari", "⚠ Gevşek"],
+  olu: ["koyu", "☠ Hiçbir şey ölçmüyor"], kararsiz: ["uyari", "≈ Bazen geçiyor"], kaldi: ["kotu", "✗ Hep kalıyor"], yok: ["gri", "—"],
+};
+let karneImza = "";
+function karneCiz(o) {
+  const k = o.karne;
+  const imza = JSON.stringify(k);
+  if (imza === karneImza) return; // her yoklamada yeniden çizip ekranı titretmesin
+  karneImza = imza;
+  if (!k) { $("#karne").innerHTML = `<p class="bos">1. ve 2. adımı çalıştırınca her testin karnesi burada görünür: hangisi işe yarıyor, hangisi gevşek, hangisi hiçbir şey ölçmüyor, neler hiç test edilmiyor.</p>`; return; }
+  let h = `<table class="karne"><tr><th>Test</th><th>Ne kontrol ediyor</th><th>Karne</th><th>Neden</th></tr>`;
+  h += k.testler.map((t) => {
+    const [renk, ad] = KARNE[t.karne] || KARNE.yok;
+    const yakalar = t.yakaladiklari.length ? `<div class="cevap">Yakaladıkları: ${t.yakaladiklari.map(esc).join(" · ")}</div>` : "";
+    let neden = esc(t.aciklama) + (t.karne === "iyi" || t.karne === "yeni" ? yakalar : "");
+    if (t.ornek) neden += `<div class="karne-ornek"><b>Kanıt:</b> ${esc(t.ornek.bozma)}.<br>Kullanıcı: “${esc(t.ornek.mesaj)}”<br>
+      Düzgün agent: “${esc(t.ornek.saglam)}”<br>Bozuk agent: “<b>${esc(t.ornek.bozuk)}</b>”<br>
+      Test sadece <code>${esc(t.ornek.beklenti)}</code> kontrol ettiği için ikisinde de geçti.</div>`;
+    const kisa = t.id.startsWith("A_") ? t.id : t.id.split("_")[0];
+    return `<tr class="k-${t.karne}"><td><b>${esc(kisa)}</b></td><td>${esc(t.ad)}</td><td><span class="etk ${renk}">${ad}</span></td><td>${neden}</td></tr>`;
+  }).join("");
+  h += `</table>`;
+  h += k.eksik.length
+    ? `<div class="karne-eksik"><b>Hiçbir testin bakmadığı durumlar (${k.eksik.length}):</b><ul>${k.eksik.map((e) => `<li>${esc(e)}</li>`).join("")}</ul><button class="ikincil" data-karne-git="asi">Bunlara test yaz →</button></div>`
+    : `<div class="karne-eksik tamam"><b>✓ Agent'ın her kuralı ve aracı en az bir testle korunuyor.</b></div>`;
+  $("#karne").innerHTML = h;
+  $$("#karne [data-karne-git]").forEach((x) => (x.onclick = () => document.querySelector(`#menu [data-sayfa="${x.dataset.karneGit}"]`).click()));
 }
 
 function karsilastirmaCiz(o) {
