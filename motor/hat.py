@@ -186,8 +186,8 @@ class Hat:
     @staticmethod
     def _olu_nedeni(t):
         if all(not b.get("zorunlu", True) for b in t["beklentiler"]):
-            return "All of this test's expectations are marked 'not required' (zorunlu: false), so it can never fail. Making one expectation required fixes it."
-        return "It still passes with its expectations reversed; the expectation matches something the agent says in every case."
+            return "None of its checks are required, so it can never fail."
+        return "Passes even with its check reversed."
 
     def _yerine_gecen(self, test_id):
         """Sorunlu bir testin yapmaya çalıştığı kontrolü artık yeni bir test yapıyorsa söyler (eski test yine silinmez)."""
@@ -230,14 +230,14 @@ class Hat:
             if d == "gecti" and yak:
                 k = ("yeni" if yeni else "iyi", f"Catches {len(yak)} fault" + ("" if len(yak) == 1 else "s"))
             elif d == "gecti":
-                k = ("gevsek", "Always passes, even when the agent is broken; catches no faults")
+                k = ("gevsek", "Passes even when the agent is broken")
             elif d == "olu":
                 k = ("olu", self.saglik[t["id"]].get("neden") or "Checks nothing")
             elif d == "kararsiz":
                 g = self.saglik[t["id"]]
-                k = ("kararsiz", f"Passed {g['gecen']} of {g['tekrar']} runs on the same agent; its result cannot be trusted")
+                k = ("kararsiz", f"Passed {g['gecen']} of {g['tekrar']} runs")
             elif d == "kaldi":
-                k = ("kaldi", "Fails even on the healthy agent; either the agent or the test is wrong")
+                k = ("kaldi", "Fails even on the good agent")
             else:
                 k = ("yok", "Measured when step 1 runs again")
             satirlar.append({"id": t["id"], "ad": t["ad"], "karne": k[0], "aciklama": k[1], "yakaladiklari": yak,
@@ -670,7 +670,7 @@ class Hat:
                   f"Flaky tests: {o.get('kararsiz', 0)} · Tests that never fail: {o.get('olu', 0)}", ""]
         s += ["| Test | What it checks | Expectations | Status | Faults caught |", "|---|---|---|---|---|"]
         for t in self.testler:
-            bek = "; ".join(f"{b['tur']} `{b['deger']}`" + ("" if b.get("zorunlu", True) else " (soft)") for b in t["beklentiler"])
+            bek = "; ".join(f"{BEKLENTI_AD.get(b['tur'], b['tur'])} `{b['deger']}`" + ("" if b.get("zorunlu", True) else " (optional)") for b in t["beklentiler"])
             d = (self.saglik or {}).get(t["id"], {})
             durum = {"gecti": "reliable", "kararsiz": "flaky", "kaldi": "always fails", "olu": "never fails"}.get(d.get("durum"), "—")
             if t.get("guncelleme"):

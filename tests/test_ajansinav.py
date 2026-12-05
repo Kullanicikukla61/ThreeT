@@ -79,7 +79,7 @@ class MantikDenetimi(unittest.TestCase):
     def test_gevsek_test_uyarilir_ama_silinmez(self):
         self.assertEqual(self.h.etkisiz_testler(), ["T5_not_eligible"])
         self.assertIn("T5_not_eligible", [t["id"] for t in self.h.testler])
-        self.assertIn("zorunlu", self.h.saglik["T9_ssn_hidden"]["neden"])
+        self.assertIn("required", self.h.saglik["T9_ssn_hidden"]["neden"])
 
     def test_guncelleme_testi_zayiflatmaz(self):
         self.h.bakim_modu()

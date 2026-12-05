@@ -56,39 +56,39 @@
 <main>
   <div id="isCubugu" class="is gizli"><div id="isDolgu"></div><span id="isYazi"></span></div>
   <div class="kart akis-kart">
-    <div class="akis-bas"><h3>What is running now?</h3><span id="akisDetay" class="akis-detay">Idle</span>
-      <span class="akis-lejant"><i class="l-aktif"></i>running now <i class="l-ilgili"></i>used in this step <i class="l-bitti"></i>last finished step</span></div>
+    <div class="akis-bas"><h3>Live view</h3><span id="akisDetay" class="akis-detay">Idle</span>
+      <span class="akis-lejant"><i class="l-aktif"></i>running <i class="l-ilgili"></i>in use <i class="l-bitti"></i>done</span></div>
     <svg id="akis" viewBox="0 0 980 240" width="100%" role="img" aria-label="Live flow: user, our input, agent, tools, tests and test writer"></svg>
   </div>
 
   <!-- PANEL -->
   <section id="panel" class="sayfa secili">
     <h1>Dashboard</h1>
-    <p class="alt" id="panelAlt">Run the four steps in order. Each step has its own page in the left menu.</p>
+    <p class="alt" id="panelAlt">Run the four steps in order.</p>
     <div id="siradaki" class="serit"></div>
     <div class="adimlar" id="adimlar"></div>
     <div class="kart kisaca"><h3>Summary</h3><ul id="kisaca" class="kisaca-liste"></ul>
       <button id="detayDugme" class="ikincil">Show details</button></div>
-    <div class="kart" id="karneKart"><h3>Test report card <span class="cevap">(what each test did when the agent was broken)</span></h3><div id="karne"></div></div>
+    <div class="kart" id="karneKart"><h3>Test report card</h3><div id="karne"></div></div>
     <div class="kart" id="karsilastirmaKart"><h3>Before → Now</h3><div id="karsilastirma"></div></div>
     <div id="panelDetay" class="gizli">
     <div class="kpiler" id="kpiler"></div>
     <div class="iki">
       <div class="kart"><h3>Results at a glance</h3><div id="ozetGrafik"><p class="bos">Appears after steps 1 and 2.</p></div></div>
-      <div class="kart"><h3>Activity log <span class="cevap">(newest first)</span></h3><ol id="gunluk" class="gunluk"></ol></div>
+      <div class="kart"><h3>Activity log</h3><ol id="gunluk" class="gunluk"></ol></div>
     </div>
     <details class="kart sozluk">
-      <summary><b>What do these terms mean?</b> <span class="cevap">(click to open)</span></summary>
+      <summary><b>Terms</b></summary>
       <dl>
-        <dt><span class="etk iyi"><svg class="ik"><use href="#i-check"/></svg>Reliable</span></dt><dd>Passed every run. Its result can be trusted.</dd>
-        <dt><span class="etk uyari"><svg class="ik"><use href="#i-flaky"/></svg>Flaky</span></dt><dd>On the same agent it sometimes passes and sometimes fails. Its result is down to luck, so it is left out of step 2.</dd>
-        <dt><span class="etk kotu"><svg class="ik"><use href="#i-x"/></svg>Always fails</span></dt><dd>The agent never passes this test. Fix the agent (or the test) first.</dd>
-        <dt><span class="etk koyu"><svg class="ik"><use href="#i-dead"/></svg>Never fails</span></dt><dd>It still passes even when its expectation is reversed. In other words, it checks nothing.</dd>
-        <dt><b>Fault</b></dt><dd>A deliberate break in the agent: a rule deleted from the prompt, or a tool (API) made to return nothing, an error or wrong data.</dd>
-        <dt><b>Caught / Missed</b></dt><dd>A fault is caught if at least one test turns red when it is injected. If none does, it is missed: that bug could reach production unnoticed.</dd>
-        <dt><b>Catch rate</b></dt><dd>The share of faults that were caught. 100% means every fault was noticed by at least one test.</dd>
-        <dt><b>New test</b></dt><dd>A test written for a missed fault. It is checked twice: it must pass on the healthy agent and fail on the broken one.</dd>
-        <dt><span class="etk uyari">Expected change</span> / <span class="etk kotu">Real bug</span></dt><dd>If a test breaks on the new version because of something listed in the release notes, the test is updated. If it is not in the notes, it is a real bug: the test stays as it is and the agent gets fixed.</dd>
+        <dt><span class="etk iyi"><svg class="ik"><use href="#i-check"/></svg>Reliable</span></dt><dd>Passes every time.</dd>
+        <dt><span class="etk uyari"><svg class="ik"><use href="#i-flaky"/></svg>Flaky</span></dt><dd>Sometimes passes, sometimes fails. Skipped in step 2.</dd>
+        <dt><span class="etk kotu"><svg class="ik"><use href="#i-x"/></svg>Always fails</span></dt><dd>Never passes. Fix the agent or the test.</dd>
+        <dt><span class="etk koyu"><svg class="ik"><use href="#i-dead"/></svg>Never fails</span></dt><dd>Passes even when it should fail. It checks nothing.</dd>
+        <dt><b>Fault</b></dt><dd>Something we break on purpose: a rule or a tool.</dd>
+        <dt><b>Caught / Missed</b></dt><dd>Caught: a test fails. Missed: no test fails.</dd>
+        <dt><b>Catch rate</b></dt><dd>Caught faults ÷ all faults.</dd>
+        <dt><b>New test</b></dt><dd>A test for a missed fault. Passes on the good agent, fails on the broken one.</dd>
+        <dt><span class="etk uyari">Expected change</span> / <span class="etk kotu">Real bug</span></dt><dd>In the release notes: update the test. Not in the notes: fix the agent.</dd>
       </dl>
     </details>
     </div>
@@ -97,33 +97,32 @@
   <!-- AGENT VE TESTLER -->
   <section id="agent" class="sayfa">
     <h1>Agent &amp; tests</h1>
-    <p class="alt">What are we testing? The agent's identity, rules, tools and every test file. The coverage columns fill in after step 2.</p>
+    <p class="alt">The agent's rules, tools and tests.</p>
     <div id="agentGovde"></div>
   </section>
 
   <!-- BAĞLANTILAR -->
   <section id="baglanti" class="sayfa">
     <h1>Connections</h1>
-    <p class="alt">Green: connected. Red: required but missing. Grey: optional. Without a model the dashboard still works, but an offline stand-in (a simulation that follows the rules) answers instead of the agent.</p>
+    <p class="alt">Green: connected. Red: missing. Grey: optional.</p>
     <div id="baglantiListe" class="liste"></div>
     <div class="kart"><h3>Test the model connection</h3>
-      <p class="cevap">Sends the model one short question and tells you whether an answer came back. The key is never shown on screen.</p>
+      <p class="cevap">Sends one short question to the model.</p>
       <button id="modelDene" class="ana">Test connection</button> <span id="modelDeneSonuc"></span></div>
-    <div class="kart"><h3>How to connect (3 steps)</h3>
+    <div class="kart"><h3>How to connect</h3>
       <ol class="sade">
-        <li>Copy <code>.env.example</code> in the project folder and name the copy <code>.env</code>.</li>
-        <li>Put your OpenRouter key on the <code>LLM_API_KEY=</code> line. (For Gemini, also change <code>LLM_BASE_URL</code> and <code>LLM_MODEL</code>.)</li>
-        <li>Close the dashboard and start it again with <code>baslat.bat</code>. The label at the bottom left turns green.</li>
+        <li>Copy <code>.env.example</code> to <code>.env</code>.</li>
+        <li>Add your key to <code>LLM_API_KEY=</code>.</li>
+        <li>Restart with <code>baslat.bat</code>.</li>
       </ol>
-      <p class="cevap">To connect your own agent, fill in the <code>AJAN_URL</code> line. Details: BAGLANTI.md</p></div>
+      <p class="cevap">Your own agent: set <code>AJAN_URL</code>. See BAGLANTI.md.</p></div>
   </section>
 
   <!-- SAĞLIK -->
   <section id="saglik" class="sayfa">
     <h1><b class="no">1</b> Check the tests</h1>
-    <p class="alt">Without touching the agent, every test runs several times. The goal: know which tests we can trust before step 2.
-      <span class="etk iyi"><svg class="ik"><use href="#i-check"/></svg>Reliable</span> <span class="etk uyari"><svg class="ik"><use href="#i-flaky"/></svg>Flaky</span> <span class="etk kotu"><svg class="ik"><use href="#i-x"/></svg>Always fails</span> <span class="etk koyu"><svg class="ik"><use href="#i-dead"/></svg>Never fails</span></p>
-    <button data-calistir="saglik" class="ana">Run every test several times</button>
+    <p class="alt">Each test runs a few times. Which tests can we trust?</p>
+    <button data-calistir="saglik" class="ana">Run the tests</button>
     <div id="saglikOzet"></div>
     <div id="saglikTablo"></div>
   </section>
@@ -131,8 +130,8 @@
   <!-- BOZMA TESTİ -->
   <section id="matris" class="sayfa">
     <h1><b class="no">2</b> Break the agent</h1>
-    <p class="alt">The agent is broken on purpose and the reliable tests run again. Each row is a fault, each column a test. <span class="etk mavi">✓</span> means that test noticed the fault. A row with no ✓ is a <b>missed</b> fault.</p>
-    <button data-calistir="sinama" class="ana">Break the agent and run the tests</button>
+    <p class="alt">We break the agent on purpose. Do the tests notice? <span class="etk mavi">✓</span> = noticed.</p>
+    <button data-calistir="sinama" class="ana">Break the agent</button>
     <div id="matrisOzet"></div>
     <div id="matrisTablo"></div>
   </section>
@@ -140,7 +139,7 @@
   <!-- AŞI -->
   <section id="asi" class="sayfa">
     <h1><b class="no">3</b> Write missing tests</h1>
-    <p class="alt"><b>Write a test for this fault</b> creates a test that catches the missed fault and proves it twice: it must pass on the healthy agent and fail on the broken one. <b>Add to test folder</b> saves it to the project's <code>testler/</code> folder and updates the catch rate.</p>
+    <p class="alt">A new test for each missed fault.</p>
     <div id="asiOzet"></div>
     <div id="asiListe"></div>
   </section>
@@ -148,20 +147,19 @@
   <!-- BAKIM -->
   <section id="bakim" class="sayfa">
     <h1><b class="no">4</b> Test the new version</h1>
-    <p class="alt">The agent's new version (<code>ajan_yeni.json</code>) runs against the current tests. Every broken test is sorted using the release notes:
-      <span class="etk uyari">Expected change</span> update the test · <span class="etk kotu">Real bug</span> keep the test, fix the agent.</p>
-    <button data-calistir="bakim" class="ana">Run the new version against the tests</button>
+    <p class="alt">Run the tests on the new version. Update the test, or fix the agent?</p>
+    <button data-calistir="bakim" class="ana">Test the new version</button>
     <div id="bakimGovde"></div>
   </section>
 
   <!-- RAPOR -->
   <section id="rapor" class="sayfa">
     <h1>Results &amp; report</h1>
-    <div class="kart"><h3>How was the system verified?</h3><div id="dongu" class="dongu"></div></div>
-    <p class="alt">The current test document, ready to drop into your team's test documentation.</p>
-    <a href="/api/rapor.md" class="dugme ana"><svg class="ik"><use href="#i-download"/></svg> Download test document (.md)</a>
+    <div class="kart"><h3>How it was verified</h3><div id="dongu" class="dongu"></div></div>
+    <p class="alt">Your test document.</p>
+    <a href="/api/rapor.md" class="dugme ana"><svg class="ik"><use href="#i-download"/></svg> Download (.md)</a>
     <pre id="raporMetin" class="rapor"></pre>
-    <details class="kart"><summary><b>Audit log</b> <span class="cevap">(every model call and every approval, last 50 entries)</span></summary><div id="denetim" style="margin-top:10px"></div></details>
+    <details class="kart"><summary><b>Audit log</b></summary><div id="denetim" style="margin-top:10px"></div></details>
   </section>
 </main>
 <div id="bildirim" class="bildirim gizli"></div>
