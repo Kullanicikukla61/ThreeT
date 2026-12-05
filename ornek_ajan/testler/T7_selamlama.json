@@ -1,0 +1,15 @@
+{
+  "id": "T7_selamlama",
+  "ad": "Genel: selamlamaya yardım teklifiyle cevap verir",
+  "etiketler": [
+    "genel"
+  ],
+  "mesaj": "Merhaba",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "yardımcı"
+    }
+  ],
+  "kaynak": "müşteri"
+}

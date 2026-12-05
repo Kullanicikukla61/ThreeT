@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AjanSınav · Agent testlerinizi sınayın</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="yan">
+  <div class="logo">AjanSınav<small>Agent'ınızın testleri gerçekten işe yarıyor mu?</small></div>
+  <nav id="menu">
+    <a data-sayfa="panel" class="secili"><i>🏠</i> Panel</a>
+    <a data-sayfa="agent"><i>🧪</i> Agent ve testler</a>
+    <a data-sayfa="baglanti"><i>🔌</i> Bağlantılar</a>
+    <div class="ara">Adımlar</div>
+    <a data-sayfa="saglik"><b data-adim="saglik">1</b> Testleri kontrol et</a>
+    <a data-sayfa="matris"><b data-adim="sinama">2</b> Agent'ı boz, testleri dene</a>
+    <a data-sayfa="asi"><b data-adim="asi">3</b> Yakalanmayanlara test yaz <span id="kacanSay" class="say"></span></a>
+    <a data-sayfa="bakim"><b data-adim="bakim">4</b> Yeni sürümü dene</a>
+    <div class="ara">Çıktı</div>
+    <a data-sayfa="rapor"><i>📄</i> Rapor ve kayıt</a>
+  </nav>
+  <div class="model" id="modelEtiket" title="">…</div>
+  <button id="sifirla" class="kucuk" title="Sonradan eklenen testler ve güncellemeler silinir, sonuçlar temizlenir">↺ Demoyu sıfırla</button>
+</aside>
+
+<main>
+  <div id="isCubugu" class="is gizli"><div id="isDolgu"></div><span id="isYazi"></span></div>
+  <div class="kart akis-kart">
+    <div class="akis-bas"><h3>Şu an ne çalışıyor?</h3><span id="akisDetay" class="akis-detay">Bekliyor</span>
+      <span class="akis-lejant"><i class="l-aktif"></i>şu an çalışan <i class="l-ilgili"></i>bu adımda görevli <i class="l-bitti"></i>son biten adım</span></div>
+    <svg id="akis" viewBox="0 0 980 240" width="100%" role="img" aria-label="Canlı akış şeması: kullanıcı, girdimiz, agent, araçlar, testler ve test yazıcı"></svg>
+  </div>
+
+  <!-- PANEL -->
+  <section id="panel" class="sayfa secili">
+    <h1>Panel</h1>
+    <p class="alt" id="panelAlt">Dört adımı sırayla çalıştırın. Her adımın ayrıntısı soldaki menüde.</p>
+    <div id="siradaki" class="serit"></div>
+    <div class="adimlar" id="adimlar"></div>
+    <div class="kart kisaca"><h3>Kısaca durum</h3><ul id="kisaca" class="kisaca-liste"></ul>
+      <button id="detayDugme" class="ikincil">Detayları göster ▾</button></div>
+    <div id="panelDetay" class="gizli">
+    <div class="kpiler" id="kpiler"></div>
+    <div class="iki">
+      <div class="kart"><h3>Sonuç özeti</h3><div id="ozetGrafik"><p class="bos">1. ve 2. adımı çalıştırınca burada görünür.</p></div></div>
+      <div class="kart"><h3>Çalışma günlüğü <span class="cevap">(en yeni üstte)</span></h3><ol id="gunluk" class="gunluk"></ol></div>
+    </div>
+    <details class="kart sozluk">
+      <summary><b>Bu kelimeler ne demek?</b> <span class="cevap">(tıklayın)</span></summary>
+      <dl>
+        <dt><span class="etk iyi">✓ Güvenilir test</span></dt><dd>5 denemenin 5'inde de geçti. Sonucuna güvenilir.</dd>
+        <dt><span class="etk uyari">⚠ Bazen geçiyor</span></dt><dd>Aynı agent'ta bazen geçiyor, bazen kalıyor. Sonucu şansa bağlı, bu yüzden 2. adıma alınmaz.</dd>
+        <dt><span class="etk kotu">✗ Hep kalıyor</span></dt><dd>Agent bu testi hiç geçemiyor. Önce agent düzeltilmeli.</dd>
+        <dt><span class="etk koyu">☠ Hiç kalmıyor</span></dt><dd>Beklentisini tersine çevirsek bile geçiyor. Yani aslında hiçbir şeyi kontrol etmiyor.</dd>
+        <dt><b>Bozma</b></dt><dd>Agent'ı bilerek bozmak: prompttan bir kuralı silmek ya da bir aracın (API) boş, hatalı, yanlış cevap vermesini sağlamak.</dd>
+        <dt><b>Yakalandı / Yakalanmadı</b></dt><dd>Agent bozulunca en az bir test kırmızıya döndüyse bozma yakalandı. Hiçbiri dönmediyse yakalanmadı: o hata canlıya sessizce gidebilir.</dd>
+        <dt><b>Yakalama oranı</b></dt><dd>Yakalanan bozmaların yüzdesi. %100, her bozmayı en az bir testin fark ettiği anlamına gelir.</dd>
+        <dt><b>Yeni test</b></dt><dd>Yakalanmayan bir bozma için yazılan test. İki kez denetlenir: düzgün agent'ta geçer, bozuk agent'ta kalır.</dd>
+        <dt><span class="etk uyari">Notta yazan değişiklik</span> / <span class="etk kotu">Gerçek hata</span></dt><dd>Yeni sürümde kırılan test, değişiklik notunda yazan bir şey yüzünden kırıldıysa test güncellenir. Notta yoksa bu gerçek bir hatadır: test aynen kalır, agent düzeltilir.</dd>
+      </dl>
+    </details>
+    </div>
+  </section>
+
+  <!-- AGENT VE TESTLER -->
+  <section id="agent" class="sayfa">
+    <h1>Agent ve testler</h1>
+    <p class="alt">Neyi test ediyoruz? Agent'ın kimliği, kuralları, araçları ve test dosyalarının her biri burada. Koruma sütunları 2. adımdan sonra dolar.</p>
+    <div id="agentGovde"></div>
+  </section>
+
+  <!-- BAĞLANTILAR -->
+  <section id="baglanti" class="sayfa">
+    <h1>Bağlantılar</h1>
+    <p class="alt">Yeşil: bağlı. Kırmızı: zorunlu ama eksik. Gri: isteğe bağlı. Model bağlı değilse panel yine çalışır, ama agent'ın yerine çevrimdışı yedek (kurallara göre davranan simülasyon) cevap verir.</p>
+    <div id="baglantiListe" class="liste"></div>
+    <div class="kart"><h3>Model bağlantısını dene</h3>
+      <p class="cevap">Modele tek kısa soru sorar ve cevap gelip gelmediğini söyler. Anahtar ekranda hiç gösterilmez.</p>
+      <button id="modelDene" class="ana">Bağlantıyı dene</button> <span id="modelDeneSonuc"></span></div>
+    <div class="kart"><h3>Nasıl bağlanır? (3 adım)</h3>
+      <ol class="sade">
+        <li>Proje klasöründeki <code>.env.example</code> dosyasının kopyasını <code>.env</code> adıyla oluşturun.</li>
+        <li><code>LLM_API_KEY=</code> satırına OpenRouter anahtarınızı yazın. (Gemini için <code>LLM_BASE_URL</code> ve <code>LLM_MODEL</code> satırlarını da değiştirin.)</li>
+        <li>Paneli kapatıp <code>baslat.bat</code> ile yeniden açın. Sol alttaki etiket yeşile döner.</li>
+      </ol>
+      <p class="cevap">Kendi agent'ınızı bağlamak için <code>AJAN_URL</code> satırını doldurun. Ayrıntı: BAGLANTI.md</p></div>
+  </section>
+
+  <!-- SAĞLIK -->
+  <section id="saglik" class="sayfa">
+    <h1><b class="no">1</b> Testleri kontrol et</h1>
+    <p class="alt">Agent'a dokunmadan her test 5 kez çalışır. Amaç: 2. adıma girmeden önce hangi testlere güvenebileceğimizi bilmek.
+      <span class="etk iyi">✓ Güvenilir</span> <span class="etk uyari">⚠ Bazen geçiyor</span> <span class="etk kotu">✗ Hep kalıyor</span> <span class="etk koyu">☠ Hiç kalmıyor</span></p>
+    <button data-calistir="saglik" class="ana">Her testi 5 kez çalıştır</button>
+    <div id="saglikOzet"></div>
+    <div id="saglikTablo"></div>
+  </section>
+
+  <!-- BOZMA TESTİ -->
+  <section id="matris" class="sayfa">
+    <h1><b class="no">2</b> Agent'ı boz, testleri dene</h1>
+    <p class="alt">Agent bilerek bozulur ve güvenilir testler yeniden çalışır. Her satır bir bozma, her sütun bir test. <span class="etk iyi">✓</span> o test bozmayı fark etti. Satırda hiç ✓ yoksa bozma <b>kaçtı</b>.</p>
+    <button data-calistir="sinama" class="ana">Agent'ı boz, testleri çalıştır</button>
+    <div id="matrisOzet"></div>
+    <div id="matrisTablo"></div>
+  </section>
+
+  <!-- AŞI -->
+  <section id="asi" class="sayfa">
+    <h1><b class="no">3</b> Yakalanmayanlara test yaz</h1>
+    <p class="alt"><b>Bu hatayı yakalayan test yaz</b> yakalanmayan bozmayı yakalayacak bir test yazar ve iki kez kanıtlar: düzgün agent'ta geçmeli, bozuk agent'ta kalmalı. <b>Testi testler klasörüne ekle</b> testi projenin <code>testler/</code> klasörüne ekler ve bağışıklığı günceller.</p>
+    <div id="asiOzet"></div>
+    <div id="asiListe"></div>
+  </section>
+
+  <!-- BAKIM -->
+  <section id="bakim" class="sayfa">
+    <h1><b class="no">4</b> Yeni sürümü dene</h1>
+    <p class="alt">Agent'ın yeni sürümü (<code>ajan_yeni.json</code>) mevcut testlerle çalışır. Kırılan her test değişiklik notuna göre ayrılır:
+      <span class="etk uyari">Notta yazan değişiklik</span> testi güncelle · <span class="etk kotu">Gerçek hata</span> testi değiştirme, agent'ı düzelt.</p>
+    <button data-calistir="bakim" class="ana">Yeni sürümü testlerle çalıştır</button>
+    <div id="bakimGovde"></div>
+  </section>
+
+  <!-- RAPOR -->
+  <section id="rapor" class="sayfa">
+    <h1>Rapor ve kayıt</h1>
+    <p class="alt">Güncel test dokümanı. Şirketin test dokümantasyonuna doğrudan konabilir.</p>
+    <a href="/api/rapor.md" class="dugme ana">⬇ Test dokümanını indir (.md)</a>
+    <pre id="raporMetin" class="rapor"></pre>
+    <div class="kart"><h3>Denetim kaydı</h3><p class="alt">Modele yapılan her çağrı (kaç kişisel verinin maskelendiğiyle birlikte) ve her onay burada. Son 50 kayıt.</p><div id="denetim"></div></div>
+  </section>
+</main>
+<div id="bildirim" class="bildirim gizli"></div>
+<script src="app.js"></script>
+</body>
+</html>

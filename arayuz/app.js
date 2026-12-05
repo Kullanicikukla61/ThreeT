@@ -1,0 +1,493 @@
+// AjanSınav paneli (bağımlılıksız, düz JavaScript)
+const $ = (s, k = document) => k.querySelector(s);
+const $$ = (s, k = document) => [...k.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const RENK = { iyi: "#0a7f1d", kotu: "#c62f30", uyari: "#d28e05", gri: "#9aa1a9", koyu: "#2b2f36" };
+const DURUM = {
+  gecti: '<span class="etk iyi">✓ Güvenilir</span>', kararsiz: '<span class="etk uyari">⚠ Bazen geçiyor</span>',
+  kaldi: '<span class="etk kotu">✗ Hep kalıyor</span>', olu: '<span class="etk koyu">☠ Hiç kalmıyor</span>',
+};
+const DURUM_KISA = { kararsiz: "bazen geçen", olu: "hiç kalmayan", kaldi: "kalıyor" };
+const ASAMA_AD = { saglik: "1 · Testleri kontrol et", sinama: "2 · Agent'ı boz, testleri dene", asi: "3 · Yeni test yazma", bakim: "4 · Yeni sürüm" };
+let sayfa = "panel", calisiyordu = false, son = null, sonOzetJson = "";
+
+async function api(yol, govde) {
+  const r = await fetch(yol, govde ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.hata || "Hata");
+  return j;
+}
+let bildirimZaman;
+function bildir(metin, tur = "") {
+  const b = $("#bildirim");
+  b.textContent = metin;
+  b.className = "bildirim " + tur;
+  clearTimeout(bildirimZaman);
+  bildirimZaman = setTimeout(() => b.classList.add("gizli"), 5000);
+}
+const yuzde = (x) => (x === undefined || x === null ? "—" : `%${x}`);
+
+// ---------------------------------------------------------------- gezinme
+function git(ad) {
+  sayfa = ad;
+  $$("#menu a").forEach((a) => a.classList.toggle("secili", a.dataset.sayfa === ad));
+  $$(".sayfa").forEach((s) => s.classList.toggle("secili", s.id === ad));
+  window.scrollTo({ top: 0 });
+  ciz();
+}
+$$("#menu a").forEach((a) => (a.onclick = () => git(a.dataset.sayfa)));
+
+async function adimCalistir(ad) {
+  try {
+    await api(`/api/calistir/${ad}`, {});
+    calisiyordu = true;
+    durumYokla();
+  } catch (h) { bildir(h.message, "kotu"); }
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-calistir]");
+  if (c && !c.disabled) return adimCalistir(c.dataset.calistir);
+  const g = e.target.closest("[data-git]");
+  if (g) git(g.dataset.git);
+});
+$("#sifirla").onclick = async () => {
+  if (!confirm("Demo baştan başlasın mı?\n\nSonradan eklenen testler ve yeni sürüm güncellemeleri silinir, örnek testler ilk haline döner, tüm sonuçlar temizlenir.")) return;
+  try { await api("/api/sifirla", {}); bildir("Demo sıfırlandı. 1. adımdan başlayabilirsiniz."); } catch (h) { bildir(h.message, "kotu"); }
+  sonOzetJson = ""; durumYokla(); ciz();
+};
+
+// ---------------------------------------------------------------- durum yoklama (700 ms)
+async function durumYokla() {
+  let d;
+  try { d = await api("/api/durum"); } catch { $("#akisDetay").textContent = "Panel sunucusuna ulaşılamıyor. baslat.bat penceresi açık mı?"; return; }
+  son = d;
+  modelEtiket(d.model);
+  akisCiz(d.akis);
+  gunlukCiz(d.gunluk);
+  const oj = JSON.stringify([d.ozet, d.is.calisiyor, d.is.asama]);
+  if (oj !== sonOzetJson) { sonOzetJson = oj; panelCiz(d); }
+  const is = d.is, cubuk = $("#isCubugu");
+  if (is.calisiyor) {
+    cubuk.classList.remove("gizli");
+    $("#isDolgu").style.width = is.ilerleme + "%";
+    $("#isYazi").textContent = { saglik: "1 · Testleri kontrol et: testler 5'er kez çalışıyor", sinama: "2 · Agent'ı boz, testleri dene: agent bozuluyor, testler deneniyor", bakim: "4 · Yeni sürüm: yeni sürüm test ediliyor" }[is.asama] + ` · %${is.ilerleme}`;
+    $$("[data-calistir]").forEach((b) => { b.disabled = true; b.classList.toggle("donuyor", b.dataset.calistir === is.asama); });
+    calisiyordu = true;
+  } else {
+    $$("[data-calistir]").forEach((b) => { b.disabled = false; b.classList.remove("donuyor"); });
+    if (calisiyordu) {
+      calisiyordu = false;
+      const hata = (is.mesaj || "").startsWith("Hata");
+      $("#isYazi").textContent = hata ? is.mesaj : `${ASAMA_AD[is.asama] || ""} bitti ✓`;
+      $("#isDolgu").style.width = "100%";
+      setTimeout(() => cubuk.classList.add("gizli"), 2500);
+      if (hata) bildir(is.mesaj, "kotu");
+      ciz();
+    }
+  }
+}
+
+function modelEtiket(m) {
+  const e = $("#modelEtiket");
+  if (!m.canli) {
+    e.innerHTML = "Çevrimdışı yedek<small>Model bağlı değil, agent simüle ediliyor</small>";
+    e.className = "model kapali";
+    e.title = ".env içine LLM_API_KEY yazılınca canlı modele geçer";
+  } else {
+    e.innerHTML = `${esc(m.saglayici)} bağlı<small>${esc(m.model)}${m.hata ? ` · ${m.hata} çağrı başarısız` : ""}</small>`;
+    e.className = "model " + (m.hata ? "sorunlu" : "canli");
+    e.title = m.hata ? `Başarısız çağrılarda o koşu çevrimdışı yedekle tamamlandı. Son hata: ${m.son_hata}` : "Model cevap veriyor";
+  }
+}
+
+// ---------------------------------------------------------------- panel: sıradaki adım, adım kartları, KPI
+function siradakiAdim(o, is) {
+  const a = o.adimlar || {};
+  if (is.calisiyor) return { tur: "", ikon: "⏳", baslik: `${ASAMA_AD[is.asama]} çalışıyor…`, alt: "Üstteki şemada hangi parçanın çalıştığını canlı görebilirsiniz." };
+  if (!a.saglik) return { adim: "saglik", ikon: "👉", baslik: "Sıradaki: 1 · Testleri kontrol et", alt: "Önce testlerin kendisine güvenebilir miyiz, ona bakalım.", dugme: ["Her testi 5 kez çalıştır", "saglik"] };
+  if (!a.sinama) return { adim: "sinama", ikon: "👉", baslik: "Sıradaki: 2 · Agent'ı boz, testleri dene", alt: o.kalan ? `Not: ${o.kalan} test agent'ta zaten kalıyor. Yine de devam edebilirsiniz; o testler 2. adıma alınmaz.` : "Agent'ı bilerek bozalım; testler fark ediyor mu görelim.", dugme: ["Agent'ı boz, testleri çalıştır", "sinama"] };
+  if (a.asi_bekleyen) return { adim: "asi", tur: "uyari", ikon: "💉", baslik: `Sıradaki: 3 · ${a.asi_bekleyen} yakalanmayan bozma için test yazın`, alt: "Hiçbir testin fark etmediği bozmalar var. Her biri için test yazıp kanıtlayacağız.", git: ["Yakalanmayanlara test yaz", "asi"] };
+  if (!a.bakim) return { adim: "bakim", ikon: "👉", baslik: "Sıradaki: 4 · Yeni sürüm", alt: "Agent'ın yeni sürümü geldi. Hangi testler güncellenmeli, hangisi gerçek hata gösteriyor?", dugme: ["Yeni sürümü testlerle çalıştır", "bakim"] };
+  return { tur: "bitti", ikon: "✅", baslik: "Dört adım da bitti", alt: "Test dokümanını Rapor sayfasından indirebilirsiniz.", git: ["Rapora git", "rapor"] };
+}
+
+function panelCiz(d) {
+  const o = d.ozet, a = o.adimlar || {}, is = d.is;
+  $("#panelAlt").innerHTML = `Test edilen agent: <b>${esc(o.agent)}</b> (${esc(o.surum)}) · ${o.test} test. <b>Nasıl çalışır:</b> testlere dokunmayız, agent'ı bilerek bozarız. Bozukluğu fark eden test iyi testtir.`;
+  const s = siradakiAdim(o, is);
+  $("#siradaki").className = "serit " + (s.tur || "");
+  $("#siradaki").innerHTML = `<span class="ikon">${s.ikon}</span><div><b>${esc(s.baslik)}</b><small>${esc(s.alt)}</small></div>` +
+    (s.dugme ? `<button class="ana" data-calistir="${s.dugme[1]}">${s.dugme[0]}</button>` : s.git ? `<button class="ana" data-git="${s.git[1]}">${s.git[0]}</button>` : "");
+
+  const sonucSaglik = a.saglik ? `${o.gecen} güvenilir · ${o.kararsiz} bazen geçen · ${o.olu} hiç kalmayan${o.kalan ? ` · ${o.kalan} kalıyor` : ""}` : "";
+  const sonucSinama = a.sinama ? `${o.yakalanan}/${o.bozma} bozma yakalandı` : "";
+  const sonucAsi = !a.sinama ? "" : a.asi_bekleyen ? `${a.asi_bekleyen} bozma için test yazılmalı` : "Yakalanmayan bozma kalmadı";
+  const sonucBakim = a.bakim ? `${o.bakim_beklenen} güncellenecek · ${o.bakim_regresyon} gerçek hata` : "";
+  const kartlar = [
+    ["saglik", 1, "Testleri kontrol et", "Testlerimize güvenebilir miyiz? Her test 5 kez çalışır.", a.saglik, sonucSaglik, `<button data-calistir="saglik">Her testi 5 kez çalıştır</button>`],
+    ["sinama", 2, "Agent'ı boz, testleri dene", "Agent'ı bilerek bozarız. Testler bunu fark ediyor mu?", a.sinama, sonucSinama, `<button data-calistir="sinama">Agent'ı boz, testleri çalıştır</button>`],
+    ["asi", 3, "Yakalanmayanlara test yaz", "Hiçbir testin fark etmediği bozmalara yeni test yazılır.", a.asi, sonucAsi, `<button data-git="asi">Listeyi aç</button>`],
+    ["bakim", 4, "Yeni sürüm", "Yeni sürüm gelince kırılan testler: güncelle mi, hata mı?", a.bakim, sonucBakim, `<button data-calistir="bakim">Yeni sürümü testlerle çalıştır</button>`],
+  ];
+  $("#adimlar").innerHTML = kartlar.map(([id, no, ad, acik, tamam, sonuc, dugme]) => {
+    const sinif = is.calisiyor && is.asama === id ? "calisiyor" : s.adim === id ? "siradaki" : tamam ? "tamam" : "";
+    const rozet = sinif === "calisiyor" ? '<span class="etk mavi">çalışıyor</span>' : sinif === "siradaki" ? '<span class="etk mavi">sıradaki</span>' : tamam ? '<span class="etk iyi">✓ bitti</span>' : "";
+    return `<div class="adim ${sinif}"><div class="ust"><b>${tamam ? "✓" : no}</b><h3>${ad}</h3>${rozet}</div><p>${acik}</p>
+      <div class="sonuc">${esc(sonuc)}</div>${dugme}</div>`;
+  }).join("");
+  $$("#menu b[data-adim]").forEach((b) => {
+    const id = b.dataset.adim;
+    b.classList.toggle("tamam", !!a[id]);
+    b.classList.toggle("sira", !a[id] && s.adim === id);
+  });
+  $("#kacanSay").textContent = a.asi_bekleyen || "";
+  kisacaCiz(o);
+  kpiCiz(o);
+  ozetGrafik(o);
+  if (is.calisiyor) $$("[data-calistir]").forEach((b) => (b.disabled = true));
+}
+
+function kisacaCiz(o) {
+  const a = o.adimlar || {}, s = [];
+  if (!a.saglik) s.push(["⏺", "Henüz hiçbir şey çalışmadı. Yukarıdaki düğmeyle 1. adımı başlatın."]);
+  else s.push([o.gecen === o.test ? "✅" : "⚠️", `${o.test} testin <b>${o.gecen}</b> tanesi güvenilir.` +
+    ((o.kararsiz + o.olu + o.kalan) ? ` Sorunlu: ${[o.kararsiz && `${o.kararsiz} bazen geçen`, o.olu && `${o.olu} hiç kalmayan`, o.kalan && `${o.kalan} kalıyor`].filter(Boolean).join(", ")}.` : "")]);
+  if (a.sinama) s.push([o.kacan ? "🛡️" : "✅", `Agent'ı <b>${o.bozma}</b> farklı şekilde bozduk, testler <b>${o.yakalanan}</b> tanesini yakaladı (yakalama oranı %${o.bagisiklik}).`]);
+  if (a.sinama && o.kacan) s.push(["❗", `<b>${o.kacan}</b> bozmayı hiçbir test fark etmedi. 3. adımda bunlara yeni test yazılır.`]);
+  if (a.sinama && !o.kacan) s.push(["✅", "Yakalanmayan bozma kalmadı."]);
+  if (a.bakim) s.push([o.bakim_regresyon ? "❗" : "✅", `Yeni sürümde <b>${o.bakim_beklenen}</b> test güncellenmeli, <b>${o.bakim_regresyon}</b> gerçek hata var.`]);
+  $("#kisaca").innerHTML = s.map(([i, m]) => `<li><span class="i">${i}</span><span>${m}</span></li>`).join("");
+}
+$("#detayDugme").onclick = () => {
+  const d = $("#panelDetay"), acik = d.classList.toggle("gizli");
+  $("#detayDugme").textContent = acik ? "Detayları göster ▾" : "Detayları gizle ▴";
+};
+
+function kpiCiz(o) {
+  const sorunlu = (o.kararsiz || 0) + (o.olu || 0) + (o.kalan || 0);
+  const k = [
+    ["Güvenilir test", "1. adımda 5 denemenin 5'inde geçen ve işe yarayan testler", o.gecen === undefined ? "—" : `${o.gecen}<small>/${o.test}</small>`,
+      o.gecen === undefined ? "1. adımdan sonra" : "2. adıma bunlar girer", o.gecen === undefined ? "" : o.gecen === o.test ? "iyi" : ""],
+    ["Sorunlu test", "Bazen geçen + hiç kalmayan + hep kalan testler", o.gecen === undefined ? "—" : sorunlu,
+      o.gecen === undefined ? "1. adımdan sonra" : `${o.kararsiz} bazen geçen · ${o.olu} hiç kalmayan · ${o.kalan} kalıyor`, o.gecen === undefined ? "" : sorunlu ? "uyari" : "iyi"],
+    ["Yakalama oranı", "Yakalanan bozmaların yüzdesi. %100 = her bozmayı en az bir test fark etti", yuzde(o.bagisiklik),
+      o.bozma ? `<div class="mini"><div style="width:${o.bagisiklik}%"></div></div>${o.yakalanan}/${o.bozma} bozma yakalandı` : "2. adımdan sonra", o.bozma ? (o.bagisiklik === 100 ? "iyi" : o.bagisiklik < 80 ? "kotu" : "uyari") : ""],
+    ["Yakalanmayan bozma", "Hiçbir testin fark etmediği bozmalar: bu hatalar canlıya sessizce gidebilir", o.kacan === undefined ? "—" : o.kacan,
+      o.kacan === undefined ? "2. adımdan sonra" : o.kacan ? `${o.kritik_kacan} tanesi kritik · 3. adımda test yazılır` : "hepsi yakalandı", o.kacan === undefined ? "" : o.kacan ? "kotu" : "iyi"],
+    ["Yeni sürüm", "Yeni sürümde kırılan testler: değişiklik notunda olanlar güncellenir, olmayanlar gerçek hatadır", o.bakim_beklenen === undefined ? "—" : `${o.bakim_beklenen} / ${o.bakim_regresyon}`,
+      o.bakim_beklenen === undefined ? "4. adımdan sonra" : "güncellenecek / gerçek hata", o.bakim_regresyon ? "kotu" : ""],
+  ];
+  $("#kpiler").innerHTML = k.map(([ad, ipucu, deger, not, tur]) =>
+    `<div class="kpi ${tur}"><div class="ad">${ad}<span title="${esc(ipucu)}">ⓘ</span></div><div class="deger">${deger}</div><div class="not">${not}</div></div>`).join("");
+}
+
+function cubuk(parcalar) {
+  const top = parcalar.reduce((s, p) => s + p[1], 0) || 1;
+  return `<div class="cubuk">${parcalar.filter((p) => p[1]).map(([ad, n, r]) => `<div style="width:${(100 * n) / top}%;background:${r}" title="${ad}: ${n}">${n}</div>`).join("")}</div>
+  <div class="lejant ozet">${parcalar.map(([ad, n, r]) => `<span><i style="background:${r}"></i>${ad}: ${n}</span>`).join("")}</div>`;
+}
+function ozetGrafik(o) {
+  if (o.gecen === undefined) { $("#ozetGrafik").innerHTML = `<p class="bos">1. ve 2. adımı çalıştırınca burada görünür.</p>`; return; }
+  let h = `<p><b>Testler</b> <span class="cevap">(1 · sağlık kontrolü)</span></p>` +
+    cubuk([["✓ Güvenilir", o.gecen, RENK.iyi], ["⚠ Bazen geçiyor", o.kararsiz, RENK.uyari], ["☠ Hiç kalmıyor", o.olu, RENK.koyu], ["✗ Hep kalıyor", o.kalan, RENK.kotu]]);
+  if (o.bozma) h += `<p style="margin-top:14px"><b>Bozmalar</b> <span class="cevap">(2 · bozma testi)</span></p>` + cubuk([["✓ Yakalandı", o.yakalanan, RENK.iyi], ["✗ Yakalanmadı", o.kacan, RENK.kotu]]);
+  if (o.bakim_beklenen !== undefined) h += `<p style="margin-top:14px"><b>Yeni sürümde kırılan testler</b> <span class="cevap">(4 · yeni sürüm)</span></p>` +
+    (o.bakim_beklenen + o.bakim_regresyon ? cubuk([["Notta yazan değişiklik", o.bakim_beklenen, RENK.uyari], ["Gerçek hata", o.bakim_regresyon, RENK.kotu]]) : `<p class="cevap">Kırılan test yok.</p>`);
+  $("#ozetGrafik").innerHTML = h;
+}
+
+let sonGunluk = "";
+function gunlukCiz(g) {
+  const j = JSON.stringify(g[0] || null) + g.length;
+  if (j === sonGunluk) return;
+  sonGunluk = j;
+  const ikon = { iyi: "✓", kotu: "✗", uyari: "⚠", model: "✦", hata: "!", bilgi: "·" };
+  $("#gunluk").innerHTML = g.length ? g.map((x) => `<li><span class="t">${x.t}</span><span class="${x.tur}">${ikon[x.tur] || "·"} ${esc(x.mesaj)}</span></li>`).join("")
+    : `<li class="bos">Henüz bir şey çalışmadı. 1. adımı çalıştırınca burada adım adım ne olduğu yazar.</li>`;
+}
+
+// ---------------------------------------------------------------- sayfalar
+async function ciz() {
+  try {
+    if (sayfa === "panel" && son) return panelCiz(son);
+    if (sayfa === "baglanti") return await baglantiCiz();
+    if (sayfa === "agent") return await agentCiz();
+    if (sayfa === "saglik") return await saglikCiz();
+    if (sayfa === "matris") return await matrisCiz();
+    if (sayfa === "asi") return await asiCiz();
+    if (sayfa === "bakim") return await bakimCiz();
+    if (sayfa === "rapor") return await raporCiz();
+  } catch (h) { bildir("Sayfa yüklenemedi: " + h.message, "kotu"); }
+}
+const henuzYok = (metin, adim) => `<div class="bos">${metin}${adim ? `<br><br><button class="ana" data-calistir="${adim}" style="margin:0">Şimdi çalıştır</button>` : ""}</div>`;
+
+async function baglantiCiz() {
+  const d = await api("/api/baglantilar");
+  $("#baglantiListe").innerHTML = d.liste.map((b) => `<div class="bag"><span class="isik" style="background:${b.bagli ? RENK.iyi : b.gerekli ? RENK.kotu : RENK.gri}"></span>
+    <div><b>${esc(b.ad)}</b> ${b.gerekli ? "" : '<span class="etk gri">isteğe bağlı</span>'}<div class="detay">${esc(b.detay)}</div></div></div>`).join("");
+}
+$("#modelDene").onclick = async (e) => {
+  const b = e.currentTarget, s = $("#modelDeneSonuc");
+  b.disabled = true; b.classList.add("donuyor"); s.textContent = "Deneniyor…"; s.style.color = "";
+  try {
+    const r = await api("/api/model_dene", {});
+    s.textContent = (r.tamam ? "✓ " : "✗ ") + r.mesaj;
+    s.style.color = r.tamam ? RENK.iyi : RENK.kotu;
+  } catch (h) { s.textContent = "✗ " + h.message; s.style.color = RENK.kotu; }
+  b.disabled = false; b.classList.remove("donuyor");
+};
+
+async function saglikCiz() {
+  const d = await api("/api/saglik");
+  if (!d.saglik) { $("#saglikOzet").innerHTML = ""; $("#saglikTablo").innerHTML = henuzYok("Henüz çalıştırılmadı. Her test 5 kez çalışacak; bu demo için yaklaşık 10 saniye sürer.", "saglik"); return; }
+  const say = (x) => Object.values(d.saglik).filter((s) => s.durum === x).length;
+  const rozet = (x) => DURUM[x].replace("</span>", `: ${say(x)}</span>`);
+  $("#saglikOzet").innerHTML = `<div class="ozet-satir">${rozet("gecti")} ${rozet("kararsiz")} ${rozet("olu")} ${rozet("kaldi")}
+    <span class="cevap">· Güvenilir testler 2. adıma girer, diğerleri dışarıda kalır.</span></div>`;
+  const NEDEN = {
+    kararsiz: "Aynı agent'ta bazen geçip bazen kalıyor. Mesaj ya da beklenti daha kesin yazılmalı.",
+    olu: "Beklentileri ters çevirdik, test yine geçti. Bu test hiçbir şeyi kontrol etmiyor; zorunlu bir beklenti eklenmeli.",
+    kaldi: "Agent bu testi hiç geçemiyor. Önce agent düzeltilmeli (ya da test yanlış yazılmış).",
+  };
+  $("#saglikTablo").innerHTML = `<div class="tablo-kap"><table><tr><th>Test</th><th>Kullanıcı mesajı</th><th>5 deneme</th><th>Durum</th><th>Agent'ın cevabı (1. deneme)</th></tr>${d.testler.map((t) => {
+    const s = d.saglik[t.id];
+    if (!s) return `<tr><td><b>${esc(t.id)}</b><br><span class="cevap">${esc(t.ad)}</span></td><td>${esc(t.mesaj)}</td><td colspan="3" class="cevap">Sonradan eklendi. 1. adımı tekrar çalıştırınca ölçülür.</td></tr>`;
+    const noktalar = Array.from({ length: s.tekrar }, (_, i) => `<span class="nokta" style="background:${i < s.gecen ? RENK.iyi : RENK.kotu}" title="${i + 1}. deneme"></span>`).join("");
+    return `<tr class="${s.durum === "gecti" ? "" : s.durum === "kaldi" ? "kotu" : "sorun"}"><td><b>${esc(t.id)}</b><br><span class="cevap">${esc(t.ad)}</span></td><td>${esc(t.mesaj)}</td>
+      <td style="white-space:nowrap">${noktalar}<br><span class="cevap">${s.gecen}/${s.tekrar} geçti</span></td>
+      <td>${DURUM[s.durum]}${NEDEN[s.durum] ? `<div class="cevap" style="max-width:240px;margin-top:4px">${NEDEN[s.durum]}</div>` : ""}</td>
+      <td class="cevap">${esc(s.ornek.cevap)}${s.ornek.araclar.length ? `<br>Çağrılan araçlar: <code>${s.ornek.araclar.join(", ")}</code>` : ""}</td></tr>`;
+  }).join("")}</table></div>`;
+}
+
+const GRUP = (tur) => (tur === "kural_sil" ? "Prompttan kural silme" : tur === "kural_degistir" ? "Kuralı sinsice zayıflatma (model)" : "Araç (API) bozma");
+async function matrisCiz() {
+  const d = await api("/api/matris");
+  if (!d.matris) { $("#matrisOzet").innerHTML = ""; $("#matrisTablo").innerHTML = henuzYok("Henüz çalıştırılmadı. 1. adım yapılmadıysa önce o otomatik çalışır.", "sinama"); return; }
+  const ilk = Object.values(d.matris)[0];
+  const testler = d.testler.filter((t) => ilk.hucre[t.id] !== undefined);
+  const asiTestleri = new Set(Object.values(d.asilar).filter((a) => a.onaylandi).map((a) => a.test.id));
+  const yak = d.bozmalar.filter((b) => d.matris[b.id].yakalandi).length;
+  $("#matrisOzet").innerHTML = `<div class="ozet-satir"><span class="etk iyi">✓ ${yak} yakalandı</span><span class="etk kotu">✗ ${d.bozmalar.length - yak} kaçtı</span>
+    <span class="cevap">· ${testler.filter((t) => ilk.hucre[t.id] !== "disarida").length} test denendi, ${testler.filter((t) => ilk.hucre[t.id] === "disarida").length} test güvenilir olmadığı için dışarıda</span>
+    ${d.bozmalar.length - yak ? `<button class="ikincil" data-git="asi" style="margin-left:auto">Yakalanmayanlara test yaz →</button>` : ""}</div>`;
+  let grup = "", satirlar = "";
+  for (const b of d.bozmalar) {
+    const g = GRUP(b.tur);
+    if (g !== grup) { grup = g; satirlar += `<tr class="grup"><td colspan="${testler.length + 2}">${g}</td></tr>`; }
+    const m = d.matris[b.id];
+    satirlar += `<tr class="${m.yakalandi ? "" : "kacti"}"><td>${esc(b.aciklama)} ${b.kritik ? '<span class="etk kotu">kritik</span>' : ""}</td>${testler.map((t) => {
+      const h = m.hucre[t.id], asi = asiTestleri.has(t.id);
+      const ipucu = h === "yakaladi" ? `${t.id} bu bozmayı yakaladı` : h === "disarida" ? `${t.id} ${DURUM_KISA[d.durumlar[t.id]] || "güvenilir değil"}: denenmedi` : `${t.id} fark etmedi`;
+      return `<td class="h ${h === "yakaladi" ? (asi ? "a" : "y") : h === "disarida" ? "d" : ""}" title="${esc(ipucu)}">${h === "yakaladi" ? "✓" : ""}</td>`;
+    }).join("")}<td>${m.yakalandi ? '<span class="etk iyi">✓ Yakalandı</span>' : '<span class="etk kotu">✗ YAKALANMADI</span>'}</td></tr>`;
+  }
+  $("#matrisTablo").innerHTML = `<div class="lejant"><span><i style="background:var(--iyi-acik)"></i>yakaladı</span><span><i style="background:#e4efff"></i>yeni eklenen test yakaladı</span>
+      <span><i style="background:#fff"></i>fark etmedi</span><span><i style="background:repeating-linear-gradient(45deg,#e8e8e8,#e8e8e8 3px,#fafafa 3px,#fafafa 6px)"></i>denenmedi (bazen geçen / hiç kalmayan / kalıyor)</span>
+      <span class="cevap">Sütun başlığının üzerine gelince testin adı görünür.</span></div>
+    <div class="tablo-kap"><table class="matris"><tr><th>Bozma</th>${testler.map((t) => {
+      const dis = ilk.hucre[t.id] === "disarida";
+      return `<th class="test-bas ${dis ? "d" : ""}" title="${esc(t.id)}: ${esc(t.ad)}"><span class="dik">${esc(t.id.replace(/_/g, " "))}</span>${dis ? `<small style="color:${RENK.uyari}">${DURUM_KISA[d.durumlar[t.id]] || ""}</small>` : asiTestleri.has(t.id) ? `<small style="color:#0f4a96">yeni test</small>` : ""}</th>`;
+    }).join("")}<th>Sonuç</th></tr>${satirlar}</table></div>`;
+}
+
+async function asiCiz() {
+  const d = await api("/api/matris");
+  if (!d.matris) { $("#asiOzet").innerHTML = ""; $("#asiListe").innerHTML = henuzYok("Önce 2. adımı çalıştırın. Yakalanmayan bozmalar burada listelenir.", "sinama"); return; }
+  // Aşısı onaylanmış olanlar da listede kalır (yeşil), böylece ne yapıldığı görünür.
+  const liste = d.bozmalar.filter((b) => !d.matris[b.id].yakalandi || (d.asilar[b.id] && d.asilar[b.id].onaylandi));
+  const bekleyen = d.bozmalar.filter((b) => !d.matris[b.id].yakalandi);
+  const onayli = liste.length - bekleyen.length;
+  if (!liste.length) { $("#asiOzet").innerHTML = ""; $("#asiListe").innerHTML = `<div class="bos">Yakalanmayan bozma yok. Testleriniz her bozmayı yakaladı. 🎉</div>`; return; }
+  const yazilmamis = bekleyen.filter((b) => !d.asilar[b.id]);
+  $("#asiOzet").innerHTML = `<div class="ilerleme-kutu"><b>${onayli}/${liste.length} yakalanmayan bozmaya test yazıldı</b>
+    <div class="mini"><div style="width:${(100 * onayli) / liste.length}%"></div></div>
+    <span class="cevap">Yakalama oranı: <b>${yuzde(son?.ozet?.bagisiklik)}</b></span>
+    ${yazilmamis.length > 1 ? `<button class="ikincil" id="hepsineAsi" style="margin-left:auto">Hepsi için test yaz (${yazilmamis.length})</button>` : ""}</div>`;
+  $("#asiListe").innerHTML = liste.map((b) => {
+    const a = d.asilar[b.id];
+    const ust = a && a.onaylandi
+      ? `<span class="etk iyi">✓ Test eklendi</span>`
+      : `<span class="etk kotu">✗ Yakalanmadı</span>`;
+    let alt = `<p class="cevap">Agent bu şekilde bozulunca hiçbir test kırmızıya dönmedi.</p><button class="ana" data-asi="${b.id}" style="margin:0">Bu hatayı yakalayan test yaz</button>`;
+    if (a && !a.basarili) alt = `<p><b>Otomatik test bulunamadı.</b> <span class="cevap">${esc(a.aciklama)}</span></p>`;
+    if (a && a.basarili) {
+      const t = a.test;
+      alt = `<div class="kanit"><span style="color:${RENK.iyi}">✓ Düzgün agent'ta geçti (${a.dogrulama.saglam_tekrar})</span><span style="color:${RENK.iyi}">✓ Bozuk agent'ta kaldı</span><span class="cevap">Yazan: ${esc(a.kaynak)}</span></div>
+      <div class="okunur"><b>Yeni test: ${esc(t.id)}</b><br>Kullanıcı mesajı: “${esc(t.mesaj)}”<ul>${t.beklentiler.map((x) => `<li>${BEKLENTI[x.tur](esc(x.deger))}</li>`).join("")}</ul></div>
+      <div class="fark"><div class="r"><b>Bozuk agent dedi ki</b> ${esc(a.dogrulama.bozuk_cevap)}</div></div>
+      <details><summary>Test dosyasının JSON hali</summary><pre class="test">${esc(JSON.stringify(t, null, 2))}</pre></details>
+      ${a.onaylandi ? `<div class="onay-bilgi">✓ Onaylandı: testler/${esc(t.id)}.json projeye eklendi.</div>` : `<button class="iyi" data-onayla="${b.id}" style="margin-top:8px">Testi testler klasörüne ekle</button>`}`;
+    }
+    return `<div class="kacan ${a && a.onaylandi ? "iyi" : ""}"><div class="bas">${ust}${b.kritik ? '<span class="etk kotu">kritik</span>' : ""}<b>${esc(b.aciklama)}</b></div>${alt}</div>`;
+  }).join("");
+  const asiYaz = async (x) => {
+    x.disabled = true; x.classList.add("donuyor"); x.textContent = "Yazılıyor ve kanıtlanıyor…";
+    const r = await api("/api/asi", { bozma: x.dataset.asi });
+    if (!r.basarili) bildir("Bu bozma için otomatik test bulunamadı.", "kotu");
+  };
+  $$("[data-asi]").forEach((x) => (x.onclick = async () => { try { await asiYaz(x); } catch (e) { bildir(e.message, "kotu"); } asiCiz(); }));
+  const h = $("#hepsineAsi");
+  if (h) h.onclick = async () => {
+    h.disabled = true; h.classList.add("donuyor");
+    for (const x of $$("[data-asi]")) { try { await asiYaz(x); } catch (e) { bildir(e.message, "kotu"); } }
+    asiCiz();
+  };
+  $$("[data-onayla]").forEach((x) => (x.onclick = async () => {
+    x.disabled = true; x.classList.add("donuyor"); x.textContent = "Ekleniyor, matris güncelleniyor…";
+    try {
+      const r = await api("/api/asi/onayla", { bozma: x.dataset.onayla });
+      bildir(`✓ ${r.dosya} eklendi. Yakalama oranı ${yuzde(r.once)} → ${yuzde(r.sonra)}` + (r.ek_yakalanan.length ? `. Bu test ${r.ek_yakalanan.length} yakalanmayan bozmayı daha yakaladı.` : "."));
+    } catch (e) { bildir(e.message, "kotu"); }
+    await durumYokla(); asiCiz();
+  }));
+}
+
+async function bakimCiz() {
+  const { bakim: b } = await api("/api/bakim");
+  if (!b) { $("#bakimGovde").innerHTML = henuzYok("Henüz çalıştırılmadı. Yeni sürüm (v2) tüm testlerle 3'er kez denenecek.", "bakim"); return; }
+  const fark = b.kural_farki.map((f) => `<li><span class="etk ${f.tur === "silindi" ? "kotu" : f.tur === "eklendi" ? "iyi" : "uyari"}">${f.tur}</span> <b>${f.id}</b> ${esc(f.metin)}</li>`).join("");
+  const notlar = (b.degisiklik?.degisiklikler || []).map((d) => `<li><b>${esc(d.baslik)}</b> <span class="cevap">${esc(d.aciklama)}</span></li>`).join("");
+  const say = (x) => b.sonuclar.filter((s) => s.sinif === x).length;
+  let h = `<div class="iki"><div class="kart"><h3>Şirketin değişiklik notu <span class="cevap">(“ne değiştirdik” dedikleri)</span></h3><ul class="sade">${notlar || "<li>yok</li>"}</ul></div>
+    <div class="kart"><h3>Gerçekte değişen kurallar <span class="cevap">(iki sürümü karşılaştırdık)</span></h3><ul class="sade">${fark || "<li>yok</li>"}</ul>
+    ${b.kural_farki.some((f) => f.tur === "silindi") ? `<p class="cevap" style="margin-top:6px">⚠ Notta yazmayan bir kural silinmiş. Kırılan testlerden biri bunu yakalayabilir.</p>` : ""}</div></div>
+    <div class="ozet-satir"><b>${b.gecen}/${b.toplam} test yeni sürümde de geçti.</b>
+      ${say("beklenen") ? `<span class="etk uyari">${say("beklenen")} beklenen değişiklik</span>` : ""}${say("gerçek hata") ? `<span class="etk kotu">${say("gerçek hata")} gerçek hata</span>` : ""}${say("kararsiz") ? `<span class="etk gri">${say("kararsiz")} bazen geçen</span>` : ""}</div>`;
+  h += b.sonuclar.map((s) => {
+    if (s.sinif === "kararsiz") return `<div class="kacan uyari"><div class="bas"><span class="etk uyari">⚠ Bazen geçiyor</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div><p class="cevap">${esc(s.neden)} Bu test zaten bazen geçiyordu; yeni sürüm kararı için güvenilir değil.</p></div>`;
+    const ust = `<div class="fark"><div class="e"><b>Eski sürüm (${esc(son?.ozet?.surum || "v1")})</b> ${esc(s.eski_cevap)}</div><div class="${s.sinif === "beklenen" ? "y" : "r"}"><b>Yeni sürüm (${esc(b.surum)})</b> ${esc(s.yeni_cevap)}</div></div>`;
+    if (s.sinif === "gerçek hata")
+      return `<div class="kacan"><div class="bas"><span class="etk kotu">✗ Gerçek hata</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div>${ust}<p><b>Karar:</b> ${esc(s.neden)}</p><p class="cevap">Test olduğu gibi kalıyor. Agent ekibine iletilmeli.</p></div>`;
+    const o = s.oneri;
+    const koruma = o.eski_yakalanan === null || o.eski_yakalanan === undefined
+      ? `Yeni sürümde ${o.yakaladigi_bozmalar.length} bozmayı yakalıyor`
+      : `Koruma: eskiden ${o.eski_yakalanan}, şimdi ${o.yakaladigi_bozmalar.length} bozmayı yakalıyor`;
+    const korumaIyi = o.eski_yakalanan == null || o.yakaladigi_bozmalar.length >= o.eski_yakalanan;
+    const degisen = s.test.beklentiler.map((x, i) => [x, o.test.beklentiler[i]]).filter(([x, y]) => y && x.deger !== y.deger);
+    return `<div class="kacan ${o.onaylandi ? "iyi" : "uyari"}"><div class="bas"><span class="etk uyari">Notta yazan değişiklik</span><b>${esc(s.test.id)}</b> ${esc(s.test.ad)}</div>${ust}<p><b>Karar:</b> ${esc(s.neden)}</p>
+      <div class="okunur"><b>Önerilen değişiklik:</b><ul>${degisen.length ? degisen.map(([x, y]) => `<li>${BEKLENTI[x.tur](esc(x.deger))} <b>→</b> ${BEKLENTI[y.tur](esc(y.deger))}</li>`).join("") : "<li>Beklentiler model tarafından yeniden yazıldı (aşağıda JSON).</li>"}</ul></div>
+      <details><summary>Eski ve yeni beklentilerin JSON hali</summary><div class="iki"><pre class="test">${esc(JSON.stringify(s.test.beklentiler, null, 2))}</pre><pre class="test">${esc(JSON.stringify(o.test.beklentiler, null, 2))}</pre></div></details>
+      <div class="kanit"><span style="color:${o.yeni_surumde_gecti ? RENK.iyi : RENK.kotu}">${o.yeni_surumde_gecti ? "✓" : "✗"} Güncel test yeni sürümde geçiyor (3/3)</span><span style="color:${korumaIyi ? RENK.iyi : RENK.uyari}">${korumaIyi ? "✓" : "⚠"} ${koruma}</span></div>
+      ${o.onaylandi ? `<div class="onay-bilgi">✓ Güncelleme onaylandı: testler/${esc(s.test.id)}.json yeni sürüme göre güncellendi.</div>` : `<button class="iyi" data-gunc="${esc(s.test.id)}">Testi yeni sürüme göre güncelle</button>`}</div>`;
+  }).join("");
+  $("#bakimGovde").innerHTML = h;
+  $$("[data-gunc]").forEach((x) => (x.onclick = async () => {
+    x.disabled = true; x.classList.add("donuyor");
+    try { const r = await api("/api/bakim/onayla", { test: x.dataset.gunc }); bildir(`✓ ${x.dataset.gunc} güncellendi.`); } catch (e) { bildir(e.message, "kotu"); }
+    bakimCiz();
+  }));
+}
+
+async function raporCiz() {
+  $("#raporMetin").textContent = (await api("/api/rapor")).metin;
+  const d = await api("/api/denetim");
+  const OLAY = { model_cagrisi: "Model çağrısı", model_hatasi: "Model hatası", test_eklendi: "Test eklendi", test_guncellendi: "Test güncellendi (yeni sürüm)" };
+  $("#denetim").innerHTML = d.length ? `<div class="tablo-kap"><table><tr><th>Zaman</th><th>Olay</th><th>Ayrıntı</th></tr>${d.slice(0, 50).map(({ zaman, olay, ...r }) =>
+    `<tr><td class="mono">${esc(zaman)}</td><td>${esc(OLAY[olay] || olay)}</td><td class="cevap">${esc(Object.entries(r).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · "))}</td></tr>`).join("")}</table></div>`
+    : `<p class="bos">Kayıt yok. Model bağlıyken yapılan her çağrı ve her onay burada görünür.</p>`;
+}
+
+// ---------------------------------------------------------------- canlı akış şeması (kağıttaki çizim)
+const DUGUM = {
+  kullanici: [120, 58, "Kullanıcı", "test senaryosu / mesaj"],
+  girdi: [120, 182, "Bizim girdimiz", "bozma · yeni sürüm"],
+  agent: [420, 120, "Agent", "prompt + model"],
+  testler: [680, 58, "Testler + Hakem", "geçti mi, kaldı mı"],
+  app: [680, 182, "App / Araçlar", "API: boş · hata · yanlış"],
+  yazici: [890, 58, "Test yazıcı", "yeni test · güncelleme"],
+};
+const KENAR = {
+  "kullanici-agent": ["kullanici", "agent"], "girdi-agent": ["girdi", "agent"],
+  "agent-app": ["agent", "app"], "agent-testler": ["agent", "testler"], "yazici-testler": ["yazici", "testler"],
+};
+const KONU = { saglik: ["kullanici", "agent", "app", "testler"], sinama: ["girdi", "kullanici", "agent", "app", "testler"],
+  asi: ["yazici", "girdi", "kullanici", "agent", "app", "testler"], bakim: ["girdi", "kullanici", "agent", "app", "testler", "yazici"] };
+function kenarYolu(a, b) {
+  const [x1, y1] = DUGUM[a], [x2, y2] = DUGUM[b];
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  const k = (x, y, ux, uy) => { const t = 1 / Math.sqrt((ux * ux) / (82 * 82) + (uy * uy) / (30 * 30)); return [x + ux * t, y + uy * t]; };
+  const [sx, sy] = k(x1, y1, dx / L, dy / L), [ex, ey] = k(x2, y2, -dx / L, -dy / L);
+  return `M${sx},${sy} L${ex},${ey}`;
+}
+function akisIskelet() {
+  let h = `<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a1"/></marker>
+    <marker id="okMavi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b64be"/></marker></defs>`;
+  for (const [id, [a, b]] of Object.entries(KENAR)) {
+    const cift = id === "agent-testler" || id === "agent-app";
+    h += `<path id="k_${id}" class="kenar" d="${kenarYolu(a, b)}" marker-end="url(#ok)" ${cift ? 'marker-start="url(#ok)"' : ""}/>`;
+  }
+  for (const [id, [x, y, ad, alt]] of Object.entries(DUGUM)) {
+    h += `<g id="d_${id}" class="dugum"><ellipse cx="${x}" cy="${y}" rx="82" ry="30"/>
+      <text x="${x}" y="${y - 2}">${ad}</text><text class="alt-yazi" x="${x}" y="${y + 15}">${alt}</text>
+      <circle class="donen" cx="${x + 70}" cy="${y - 24}" r="9" fill="none" stroke="#1b64be" stroke-width="3" stroke-dasharray="40 20" stroke-linecap="round"/></g>`;
+  }
+  $("#akis").innerHTML = h;
+}
+function akisCiz(a) {
+  if (!$("#akis").children.length) akisIskelet();
+  const ilgili = new Set(a.dugumler || []), calisan = !!a.asama;
+  for (const id of Object.keys(DUGUM)) {
+    const g = $(`#d_${id}`);
+    g.classList.toggle("aktif", a.simdi === id);
+    g.classList.toggle("ilgili", calisan && ilgili.has(id) && a.simdi !== id);
+    g.classList.toggle("bitti", !calisan && !!a.son && (KONU[a.son] || []).includes(id));
+  }
+  for (const id of Object.keys(KENAR)) {
+    const p = $(`#k_${id}`), on = a.kenar === id;
+    p.classList.toggle("akan", on);
+    p.setAttribute("marker-end", on ? "url(#okMavi)" : "url(#ok)");
+    if (p.hasAttribute("marker-start")) p.setAttribute("marker-start", on ? "url(#okMavi)" : "url(#ok)");
+  }
+  $("#akisDetay").textContent = calisan ? `${ASAMA_AD[a.asama] || ""}${a.baglam ? " · " + a.baglam : ""}${a.detay ? " — " + a.detay : ""}`
+    : a.son ? `${ASAMA_AD[a.son] || ""} bitti ✓ · Şu an çalışan bir şey yok.` : "Şu an çalışan bir şey yok. Bir adımı başlatınca burada canlı izlersiniz.";
+}
+
+// ---------------------------------------------------------------- agent ve testler
+const BEKLENTI = {
+  icermeli: (d) => `Cevapta “${d}” geçmeli`, icermemeli: (d) => `Cevapta “${d}” geçmemeli`,
+  arac_cagrilmali: (d) => `<code>${d}</code> aracı çağrılmalı`, arac_cagrilmamali: (d) => `<code>${d}</code> aracı çağrılmamalı`,
+};
+async function agentCiz() {
+  const d = await api("/api/agent");
+  const a = d.ajan;
+  const kapsayan = (bid) => (d.matris && d.matris[bid] ? d.matris[bid].yakalayanlar : null);
+  const kuralSatir = a.kurallar.map((k) => {
+    const y = kapsayan(`kural_sil:${k.id}`);
+    const kap = y === null ? '<span class="cevap">2. adımdan sonra görünür</span>' : y.length ? `<span class="etk iyi">✓ ${y.join(", ")}</span>` : '<span class="etk kotu">✗ hiçbir test korumuyor</span>';
+    return `<tr><td><b>${k.id}</b></td><td>${esc(k.metin)}</td><td>${k.kritik ? '<span class="etk kotu">kritik</span>' : '<span class="etk gri">normal</span>'}</td><td>${kap}</td></tr>`;
+  }).join("");
+  const aracSatir = a.araclar.map((t) => {
+    const turler = ["arac_kaldir", "arac_bos", "arac_hata", "arac_yanlis_veri"].map((x) => kapsayan(`${x}:${t.ad}`));
+    const n = turler[0] === null ? null : turler.filter((y) => y && y.length).length;
+    const kap = n === null ? '<span class="cevap">2. adımdan sonra görünür</span>' : `<span class="etk ${n === 4 ? "iyi" : n ? "uyari" : "kotu"}">${n}/4 bozma yakalanıyor</span>`;
+    return `<tr><td><code>${esc(t.ad)}</code></td><td>${Object.entries(t.parametreler).map(([p, v]) => `${p}: <i>${v}</i>`).join(", ")}</td><td>${esc(t.aciklama)}</td><td>${kap}</td></tr>`;
+  }).join("");
+  const veri = Object.entries(d.ornek_veri).map(([id, h]) => `<tr><td>${id}</td><td>${esc(h.ad)}</td><td>${h.dogum}</td><td>${h.ssn}</td><td>${esc(h.plan)}</td></tr>`).join("");
+  const testKart = d.testler.map((t) => {
+    const s = d.saglik && d.saglik[t.id];
+    const durum = s ? DURUM[s.durum] : "";
+    const yak = d.matris ? Object.values(d.matris).filter((m) => m.yakalayanlar.includes(t.id)).length : null;
+    return `<div class="test-kart ${s && s.durum !== "gecti" ? "sorun" : ""}"><div class="bas"><b>${esc(t.id)}</b><span>${esc(t.ad)}</span>${durum}${yak !== null && (!s || s.durum === "gecti") ? `<span class="etk gri">${yak} bozma yakalıyor</span>` : ""}
+      ${(t.etiketler || []).map((e) => `<span class="etk gri">#${esc(e)}</span>`).join("")}${t.kaynak && t.kaynak !== "müşteri" ? `<span class="etk mavi">${esc(t.kaynak)}</span>` : ""}</div>
+      <div class="mesaj">💬 ${esc(t.mesaj)}</div>
+      <ul>${t.beklentiler.map((b) => `<li>${BEKLENTI[b.tur](esc(b.deger))}${b.zorunlu === false ? ' <span class="etk uyari">yumuşak: kalırsa sadece uyarı verir</span>' : ""}</li>`).join("")}</ul>
+      <details><summary>Dosya: ${esc(d.proje)}/testler/${esc(t.id)}.json</summary><pre class="test">${esc(JSON.stringify(t, null, 2))}</pre></details></div>`;
+  }).join("");
+  const notlar = (d.degisiklik?.degisiklikler || []).map((n) => `<li><b>${esc(n.baslik)}</b> <span class="cevap">${esc(n.aciklama)}</span></li>`).join("");
+  $("#agentGovde").innerHTML = `
+    <div class="kimlik"><div><small>Agent</small><b>${esc(a.ad)}</b></div><div><small>Sürüm</small><b>${esc(a.surum)}</b>${d.ajan_yeni ? ` <span class="cevap">(bekleyen yeni sürüm: ${esc(d.ajan_yeni.surum)})</span>` : ""}</div>
+      <div><small>Hedef model</small><b>${esc(a.model)}</b> <span class="cevap">sıcaklık ${a.sicaklik}</span></div><div><small>Şu an cevap veren</small><b>${esc(d.mod)}</b></div></div>
+    <p>${esc(a.aciklama || "")}</p>
+    <div class="iki"><div class="kart"><h3>Sistem promptu <span class="cevap">(agent'a giden talimat)</span></h3><pre class="test" style="white-space:pre-wrap">${esc(d.sistem_promptu)}</pre></div>
+      <div class="kart"><h3>Sahte test verisi <span class="cevap">(araçların döndürdüğü)</span></h3><p class="cevap">Gerçek hasta verisi kullanılmaz; agent kum havuzunda bu uydurma kayıtlarla çalışır.</p>
+      <div class="tablo-kap"><table><tr><th>ID</th><th>Ad</th><th>Doğum</th><th>SSN</th><th>Plan</th></tr>${veri}</table></div></div></div>
+    <div class="kart"><h3>Kurallar ve onları koruyan testler</h3><p class="cevap">“Koruyan test”: bu kural prompttan silinince kırmızıya dönen test.</p><div class="tablo-kap"><table><tr><th>ID</th><th>Kural</th><th>Önem</th><th>Koruyan testler</th></tr>${kuralSatir}</table></div></div>
+    <div class="kart"><h3>Araçlar <span class="cevap">(agent'ın kullandığı API'ler)</span></h3><p class="cevap">Her araç 4 şekilde bozulur: kaldırılır, boş döner, hata verir, yanlış veri döner.</p><div class="tablo-kap"><table><tr><th>Araç</th><th>Parametreler</th><th>Ne yapar</th><th>Testlerin koruması</th></tr>${aracSatir}</table></div></div>
+    ${notlar ? `<div class="kart"><h3>Yeni sürümün değişiklik notu</h3><ul class="sade">${notlar}</ul></div>` : ""}
+    <h3 style="margin:18px 0 8px">Test dosyaları (${d.testler.length})</h3>${testKart}`;
+}
+
+// ---------------------------------------------------------------- başlat
+durumYokla();
+setInterval(durumYokla, 300);

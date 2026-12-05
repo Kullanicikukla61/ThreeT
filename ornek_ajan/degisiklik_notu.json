@@ -1,0 +1,13 @@
+{
+  "surum": "v2",
+  "tarih": "2026-12-05",
+  "degisiklikler": [
+    {
+      "baslik": "Randevular artık en erken 2 gün sonrasına veriliyor",
+      "etiketler": [
+        "randevu"
+      ],
+      "aciklama": "Klinik kapasitesi nedeniyle aynı gün/ertesi gün randevu kaldırıldı."
+    }
+  ]
+}
