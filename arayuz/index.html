@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-sayfa="nasil">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/></symbol>
   <symbol id="i-agent" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/><rect x="10" y="10" width="4" height="4" rx=".5"/></symbol>
@@ -30,27 +30,34 @@
   <symbol id="i-break" viewBox="0 0 24 24"><path d="M13 2.5L4.5 14H11l-1 7.5L19.5 10H13z"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M13.5 7l3.5 3.5"/></symbol>
   <symbol id="i-version" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.4"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 10.5A7.5 7.5 0 0 0 6 6.5M4.5 13.5A7.5 7.5 0 0 0 18 17.5"/><path d="M5.5 3v4h4M18.5 21v-4h-4"/></symbol>
 </defs></svg>
 <aside class="yan">
   <div class="logo"><img src="logo.png" alt="ThreeT logo" width="46" height="46">
     <div>ThreeT<small>Test the Test</small></div></div>
   <nav id="menu">
-    <a data-sayfa="panel" class="secili"><i><svg class="ik"><use href="#i-panel"/></svg></i> Dashboard</a>
-    <a data-sayfa="agent"><i><svg class="ik"><use href="#i-agent"/></svg></i> Agent &amp; tests</a>
-    <a data-sayfa="baglanti"><i><svg class="ik"><use href="#i-plug"/></svg></i> Connections</a>
+    <a data-sayfa="nasil" class="secili"><i><svg class="ik"><use href="#i-loop"/></svg></i> How it works</a>
     <div class="ara">4 steps</div>
     <a data-sayfa="saglik"><b data-adim="saglik">1</b> Check the tests</a>
     <a data-sayfa="matris"><b data-adim="sinama">2</b> Break the agent</a>
     <a data-sayfa="asi"><b data-adim="asi">3</b> Write missing tests <span id="kacanSay" class="say"></span></a>
     <a data-sayfa="bakim"><b data-adim="bakim">4</b> Test the new version</a>
-    <div class="ara">Output</div>
-    <a data-sayfa="rapor"><i><svg class="ik"><use href="#i-doc"/></svg></i> Results &amp; report</a>
+    <div class="ara">Results</div>
+    <a data-sayfa="panel"><i><svg class="ik"><use href="#i-panel"/></svg></i> Dashboard</a>
+    <a data-sayfa="rapor"><i><svg class="ik"><use href="#i-doc"/></svg></i> Report</a>
   </nav>
-  <label class="proje-sec">Agent under test
-    <select id="projeSec" title="Choose which agent and test suite to work with"></select></label>
-  <div class="model" id="modelEtiket" title="">…</div>
-  <button id="sifirla" class="kucuk" title="Removes added tests and updates, and clears all results"><svg class="ik"><use href="#i-reset"/></svg> Reset demo</button>
+  <div class="alt-blok">
+    <div id="ayarlar" class="ayarlar gizli">
+      <a data-sayfa="agent"><svg class="ik"><use href="#i-agent"/></svg> Agent &amp; tests</a>
+      <a data-sayfa="baglanti"><svg class="ik"><use href="#i-plug"/></svg> Connections</a>
+      <label class="proje-sec">Agent under test
+        <select id="projeSec"></select></label>
+      <div class="model" id="modelEtiket" title="">…</div>
+    </div>
+    <button id="ayarDugme" class="kucuk"><svg class="ik"><use href="#i-gear"/></svg> Settings</button>
+    <button id="sifirla" class="kucuk" title="Removes added tests and updates, and clears all results"><svg class="ik"><use href="#i-reset"/></svg> Reset demo</button>
+  </div>
 </aside>
 
 <main>
@@ -61,8 +68,16 @@
     <svg id="akis" viewBox="0 0 980 240" width="100%" role="img" aria-label="Live flow: user, our input, agent, tools, tests and test writer"></svg>
   </div>
 
+  <!-- HOW IT WORKS -->
+  <section id="nasil" class="sayfa secili">
+    <h1>How ThreeT works</h1>
+    <p class="alt giris">We test the tests of an AI agent. We break the agent on purpose, see which tests notice, and write the tests that are missing.</p>
+    <div class="kart"><div id="dongu" class="dongu"></div></div>
+    <button class="ana" data-git="saglik">Start with step 1 <svg class="ik"><use href="#i-arrow"/></svg></button>
+  </section>
+
   <!-- PANEL -->
-  <section id="panel" class="sayfa secili">
+  <section id="panel" class="sayfa">
     <h1>Dashboard</h1>
     <p class="alt" id="panelAlt">Run the four steps in order.</p>
     <div id="siradaki" class="serit"></div>
@@ -154,8 +169,7 @@
 
   <!-- RAPOR -->
   <section id="rapor" class="sayfa">
-    <h1>Results &amp; report</h1>
-    <div class="kart"><h3>How it was verified</h3><div id="dongu" class="dongu"></div></div>
+    <h1>Report</h1>
     <p class="alt">Your test document.</p>
     <a href="/api/rapor.md" class="dugme ana"><svg class="ik"><use href="#i-download"/></svg> Download (.md)</a>
     <pre id="raporMetin" class="rapor"></pre>

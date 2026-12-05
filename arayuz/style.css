@@ -293,3 +293,15 @@ details summary { cursor: pointer; color: var(--yazi2); font-size: 12px; margin-
 .d-muhur.bekliyor .ik { color: #d9a300; }
 .d-muhur small { display: block; color: #a4aeb7; }
 .d-dongu svg { width: 100%; height: auto; display: block; }
+
+/* landing + settings */
+body[data-sayfa="nasil"] .akis-kart { display: none; }
+.alt.giris { font-size: 16px; max-width: 760px; color: var(--yazi); }
+#nasil .kart { margin-bottom: 18px; }
+.alt-blok { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.ayarlar { display: flex; flex-direction: column; gap: 4px; padding: 10px 6px; border-top: 1px solid var(--siyah-cizgi); }
+.ayarlar.gizli { display: none; }
+.ayarlar a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 4px; color: #c3cbd2; cursor: pointer; font-size: 13.5px; }
+.ayarlar a:hover { background: var(--siyah2); color: #fff; }
+.ayarlar a.secili { background: var(--siyah2); color: #fff; box-shadow: inset 3px 0 0 var(--turkuaz); }
+.ayarlar .model { margin-top: 6px; }

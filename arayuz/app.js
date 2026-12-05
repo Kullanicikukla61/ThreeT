@@ -11,7 +11,7 @@ const DURUM = {
 };
 const DURUM_KISA = { kararsiz: "flaky", olu: "never fails", kaldi: "always fails" };
 const ASAMA_AD = { saglik: "1 · Check the tests", sinama: "2 · Break the agent", asi: "3 · Write missing tests", bakim: "4 · Test the new version" };
-let sayfa = "panel", calisiyordu = false, son = null, sonOzetJson = "";
+let sayfa = "nasil", calisiyordu = false, son = null, sonOzetJson = "";
 
 async function api(yol, govde) {
   const r = await fetch(yol, govde ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde) } : {});
@@ -32,12 +32,14 @@ const yuzde = (x) => (x === undefined || x === null ? "—" : `${x}%`);
 // ---------------------------------------------------------------- gezinme
 function git(ad) {
   sayfa = ad;
-  $$("#menu a").forEach((a) => a.classList.toggle("secili", a.dataset.sayfa === ad));
+  $$("#menu a, #ayarlar a").forEach((a) => a.classList.toggle("secili", a.dataset.sayfa === ad));
+  document.body.dataset.sayfa = ad;
   $$(".sayfa").forEach((s) => s.classList.toggle("secili", s.id === ad));
   window.scrollTo({ top: 0 });
   ciz();
 }
-$$("#menu a").forEach((a) => (a.onclick = () => git(a.dataset.sayfa)));
+$$("#menu a, #ayarlar a").forEach((a) => (a.onclick = () => git(a.dataset.sayfa)));
+$("#ayarDugme").onclick = () => $("#ayarlar").classList.toggle("gizli");
 
 async function adimCalistir(ad) {
   try {
@@ -60,7 +62,7 @@ async function projeleriCiz() {
 $("#projeSec").onchange = async (e) => {
   try { await api("/api/proje", { ad: e.target.value }); karneImza = ""; bildir("Agent switched."); }
   catch (h) { bildir(h.message, "kotu"); }
-  await durumYokla(); git("panel");
+  await durumYokla(); git("nasil");
 };
 projeleriCiz();
 
@@ -79,7 +81,7 @@ async function durumYokla() {
   akisCiz(d.akis);
   gunlukCiz(d.gunluk);
   const oj = JSON.stringify([d.ozet, d.is.calisiyor, d.is.asama]);
-  if (oj !== sonOzetJson) { sonOzetJson = oj; panelCiz(d); }
+  if (oj !== sonOzetJson) { sonOzetJson = oj; panelCiz(d); donguCiz(d.ozet); }
   const is = d.is, cubuk = $("#isCubugu");
   if (is.calisiyor) {
     cubuk.classList.remove("gizli");
@@ -285,6 +287,7 @@ function gunlukCiz(g) {
 // ---------------------------------------------------------------- sayfalar
 async function ciz() {
   try {
+    if (sayfa === "nasil") return son && donguCiz(son.ozet);
     if (sayfa === "panel" && son) return panelCiz(son);
     if (sayfa === "baglanti") return await baglantiCiz();
     if (sayfa === "agent") return await agentCiz();
@@ -478,7 +481,7 @@ function donguCiz(o) {
     `<div class="d-muhur ${dogrulandi ? "" : "bekliyor"}">${ik(dogrulandi ? "shield" : "clock")}<div><b>${dogrulandi ? "System verified" : "Verification in progress"}</b>
       <small>${dogrulandi ? "Every fault is caught by a test." : "Finish steps 1 to 3."}</small></div></div>`;
   const t = "#14c4ba", c = "#9aa5ae";
-  const sag = `<svg viewBox="-30 0 500 330" role="img" aria-label="Loop from agent to tests and from tests back to the agent">
+  const sag = `<svg viewBox="-50 0 540 330" role="img" aria-label="Loop from agent to tests and from tests back to the agent">
     <defs><marker id="dOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${t}"/></marker></defs>
     <path d="M284 47 C 390 55, 390 275, 294 283" fill="none" stroke="${t}" stroke-width="3.5" marker-end="url(#dOk)"/>
     <path d="M156 283 C 50 275, 50 55, 146 47" fill="none" stroke="${t}" stroke-width="3.5" marker-end="url(#dOk)"/>
@@ -496,7 +499,6 @@ function donguCiz(o) {
 }
 
 async function raporCiz() {
-  if (son) donguCiz(son.ozet);
   $("#raporMetin").textContent = (await api("/api/rapor")).metin;
   const d = await api("/api/denetim");
   const OLAY = { model_cagrisi: "Model call", model_hatasi: "Model error", test_eklendi: "Test added", test_guncellendi: "Test updated (new version)" };
