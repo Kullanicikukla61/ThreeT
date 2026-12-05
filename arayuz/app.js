@@ -466,8 +466,8 @@ function donguCiz(o) {
   const sorunlu = (o.kararsiz || 0) + (o.olu || 0) + (o.kalan || 0) + (o.etkisiz?.length || 0);
   const eksik = o.ilk ? o.ilk.kacan : o.kacan;
   const yeni = (o.karne?.testler || []).filter((t) => t.karne === "yeni").length;
-  const kutu = (no, tamam, baslik, alt) => `<div class="d-kutu ${tamam ? "tamam" : ""}"><span class="d-no">${tamam ? ik("check") : no}</span><div><b>${baslik}</b><small>${alt}</small></div></div>`;
-  const ok = `<div class="d-ok"><svg viewBox="0 0 16 30"><path d="M8 2v24M3 21l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+  const kutu = (no, tamam, baslik, alt) => `<div class="d-kutu ${tamam ? "tamam" : ""}"><div><b>${baslik}</b><small>${alt}</small></div></div>`;
+  const ok = `<div class="d-ok"><svg viewBox="0 0 26 46"><path d="M13 3v38M4 31l9 10 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
   const dogrulandi = a.sinama && a.asi;
   const sol = kutu(1, a.saglik, "Bad tests found",
       a.saglik ? `${o.ilk ? o.ilk.test : o.test} tests run · ${pl(sorunlu, "problem test")} flagged` : "Step 1 has not run yet") + ok +
@@ -478,16 +478,16 @@ function donguCiz(o) {
     `<div class="d-muhur ${dogrulandi ? "" : "bekliyor"}">${ik(dogrulandi ? "shield" : "clock")}<div><b>${dogrulandi ? "System verified" : "Verification in progress"}</b>
       <small>${dogrulandi ? "Every fault is caught by a test." : "Finish steps 1 to 3."}</small></div></div>`;
   const t = "#14c4ba", c = "#9aa5ae";
-  const sag = `<svg viewBox="0 0 440 330" role="img" aria-label="Loop from agent to tests and from tests back to the agent">
-    <defs><marker id="dOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${t}"/></marker></defs>
-    <path d="M272 62 C 368 92, 368 238, 272 268" fill="none" stroke="${t}" stroke-width="3" marker-end="url(#dOk)"/>
-    <path d="M168 268 C 72 238, 72 92, 168 62" fill="none" stroke="${t}" stroke-width="3" marker-end="url(#dOk)"/>
+  const sag = `<svg viewBox="-30 0 500 330" role="img" aria-label="Loop from agent to tests and from tests back to the agent">
+    <defs><marker id="dOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${t}"/></marker></defs>
+    <path d="M284 47 C 390 55, 390 275, 294 283" fill="none" stroke="${t}" stroke-width="3.5" marker-end="url(#dOk)"/>
+    <path d="M156 283 C 50 275, 50 55, 146 47" fill="none" stroke="${t}" stroke-width="3.5" marker-end="url(#dOk)"/>
     <g><rect x="160" y="22" width="120" height="50" rx="5" fill="#16191c" stroke="${c}" stroke-width="1.5"/>
       <text x="220" y="53" fill="#fff" font-size="16" font-weight="650" text-anchor="middle">Agent</text></g>
     <g><rect x="160" y="258" width="120" height="50" rx="5" fill="#16191c" stroke="${c}" stroke-width="1.5"/>
       <text x="220" y="289" fill="#fff" font-size="16" font-weight="650" text-anchor="middle">Tests</text></g>
-    <text x="354" y="160" font-size="12.5" fill="#535c65">tests are built</text><text x="354" y="177" font-size="12.5" fill="#535c65">from the agent</text>
-    <text x="86" y="160" font-size="12.5" fill="#535c65" text-anchor="end">agent tested</text><text x="86" y="177" font-size="12.5" fill="#535c65" text-anchor="end">by the tests</text>
+    <text x="384" y="160" font-size="14" fill="#535c65">tests are built</text><text x="384" y="177" font-size="14" fill="#535c65">from the agent</text>
+    <text x="56" y="160" font-size="14" fill="#535c65" text-anchor="end">agent tested</text><text x="56" y="177" font-size="14" fill="#535c65" text-anchor="end">by the tests</text>
     <circle cx="220" cy="165" r="44" fill="${dogrulandi ? "#e1f6f4" : "#eef1f3"}" stroke="${dogrulandi ? t : c}" stroke-width="2"/>
     ${dogrulandi ? `<path d="M201 166l13 13 26-26" fill="none" stroke="#087a74" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
       : `<path d="M220 140v26l14 9" fill="none" stroke="#7d8892" stroke-width="4" stroke-linecap="round"/>`}
