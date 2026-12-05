@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import ajan, hakem, llm
+from . import ajan, hakem, llm, perakende
 
 KOK = Path(__file__).resolve().parents[1]
 ORNEK = KOK / "ornek_ajan"
@@ -28,8 +28,10 @@ GORSEL_GECIKME = float(os.getenv("GORSEL_GECIKME", "0.07"))
 ASI_SURE = float(os.getenv("ASI_SURE", "60"))
 
 
-def _paralel():
-    return PARALEL if llm.durum()["canli"] else 2
+def _paralel(olcek=None):
+    if not llm.durum()["canli"]:
+        return 2
+    return int((olcek or {}).get("paralel", PARALEL))
 
 
 
@@ -45,6 +47,14 @@ class Hat:
         self.tanim = json.loads((self.proje / "ajan.json").read_text(encoding="utf-8"))
         yeni = self.proje / "ajan_yeni.json"
         self.tanim_yeni = json.loads(yeni.read_text(encoding="utf-8")) if yeni.exists() else None
+        for t in (self.tanim, self.tanim_yeni):
+            if t and t.get("alan") == "perakende":
+                t["_db_yolu"] = str(self.proje / "db.json")
+        # Ölçek: büyük projelerde her aşama birkaç dakikada bitsin diye test sayısı, tekrar ve süre sınırı
+        self.olcek = self.tanim.get("olcek", {})
+        self.tekrar = int(self.olcek.get("saglik_tekrar", TABAN_TEKRAR))
+        self.asama_sure = float(self.olcek.get("asama_sure", 0)) or None
+        self.yarim = {}
         notu = self.proje / "degisiklik_notu.json"
         self.degisiklik = json.loads(notu.read_text(encoding="utf-8")) if notu.exists() else None
         self.testler = self._testleri_oku()
@@ -97,9 +107,15 @@ class Hat:
         return r
 
     def _testleri_oku(self):
-        # Müşterinin testleri önce, AjanSınav'ın eklediği aşı testleri (A_...) sonda
-        return [json.loads(p.read_text(encoding="utf-8")) for p in
-                sorted((self.proje / "testler").glob("*.json"), key=lambda p: (p.name.startswith("A_"), p.name))]
+        # Müşterinin testleri önce, AjanSınav'ın eklediği yeni testler (A_...) sonda
+        hepsi = [json.loads(p.read_text(encoding="utf-8")) for p in
+                 sorted((self.proje / "testler").glob("*.json"), key=lambda p: (p.name.startswith("A_"), p.name))]
+        self.klasor_test = len([t for t in hepsi if not t["id"].startswith("A_")])
+        secili = set(getattr(self, "olcek", {}).get("calisma_seti") or [])
+        return [t for t in hepsi if not secili or t["id"] in secili or t["id"].startswith("A_")]
+
+    def _bitis(self):
+        return time.time() + self.asama_sure if self.asama_sure else None
 
     def log(self, tur, mesaj):
         self.gunluk.append({"t": time.strftime("%H:%M:%S"), "tur": tur, "mesaj": mesaj})
@@ -125,34 +141,42 @@ class Hat:
     def saglik_kontrol(self):
         self.testler = self._testleri_oku()
         self.akis_basla("saglik")
-        self.log("bilgi", f"Taban koşu: {len(self.testler)} test × {TABAN_TEKRAR} tekrar ({llm.durum()['etiket']}).")
+        self.log("bilgi", f"Taban koşu: {len(self.testler)} test × {self.tekrar} tekrar ({llm.durum()['etiket']}).")
         sonuc = {}
-        isler = [(t, k) for t in self.testler for k in range(TABAN_TEKRAR)]
-        biten = [0]
+        isler = [(t, k) for t in self.testler for k in range(self.tekrar)]
+        biten, bitis = [0], self._bitis()
 
         def kos(is_):
             t, k = is_
-            r = self._kos(self.tanim, t, kosu_no=k, baglam=f"Test {t['id']} · deneme {k + 1}/{TABAN_TEKRAR}")
+            if bitis and time.time() > bitis:
+                return t["id"], k, None  # süre doldu: bu koşu yapılmadı
+            r = self._kos(self.tanim, t, kosu_no=k, baglam=f"Test {t['id']} · deneme {k + 1}/{self.tekrar}")
             biten[0] += 1
             self.is_durumu["ilerleme"] = int(100 * biten[0] / len(isler))
             return t["id"], k, r
 
-        with ThreadPoolExecutor(_paralel()) as h:
+        with ThreadPoolExecutor(_paralel(self.olcek)) as h:
             kosular = list(h.map(kos, isler))
+        yapilan = sum(1 for *_, r in kosular if r is not None)
+        self.yarim["saglik"] = (yapilan, len(isler)) if yapilan < len(isler) else None
+        if yapilan < len(isler):
+            self.log("uyari", f"Süre sınırı ({int(self.asama_sure)} sn) doldu: {len(isler)} koşunun {yapilan} tanesi yapıldı.")
         for t in self.testler:
-            rs = sorted([(k, r) for tid, k, r in kosular if tid == t["id"]], key=lambda x: x[0])
+            rs = sorted([(k, r) for tid, k, r in kosular if tid == t["id"] and r is not None], key=lambda x: x[0])
+            if not rs:
+                continue  # süre yetmedi, bu test ölçülemedi
             gecen = sum(hakem.degerlendir(t, r)["gecti"] for _, r in rs)
             r0 = rs[0][1]
             ornek = {"cevap": r0["cevap"], "araclar": [c["ad"] for c in r0["arac_cagrilari"]],
                      "ayrinti": hakem.degerlendir(t, r0)["ayrinti"], "mod": r0["mod"]}
             olu = hakem.degerlendir(hakem.ters_cevir(t), r0)["gecti"]  # bozuk test hâlâ geçiyor mu?
-            durum = "gecti" if gecen == TABAN_TEKRAR else "kaldi" if gecen == 0 else "kararsiz"
+            durum = "gecti" if gecen == len(rs) else "kaldi" if gecen == 0 else "kararsiz"
             if durum == "gecti" and olu:
                 durum = "olu"  # her seferinde geçiyor ama tersine çevrilince de geçiyor: hiçbir şey ölçmüyor
-            sonuc[t["id"]] = {"durum": durum, "gecen": gecen, "tekrar": TABAN_TEKRAR, "olu": olu, "ornek": ornek,
+            sonuc[t["id"]] = {"durum": durum, "gecen": gecen, "tekrar": len(rs), "olu": olu, "ornek": ornek,
                               "neden": self._olu_nedeni(t) if durum == "olu" else ""}
-            ad = {"gecti": "güvenilir (5/5 geçti)", "kaldi": "HEP KALIYOR: ya agent bu işi yapamıyor ya da testin beklentisi yanlış; şirket bakmalı",
-                  "kararsiz": f"BAZEN GEÇİYOR: {TABAN_TEKRAR} denemenin {gecen}'inde geçti",
+            ad = {"gecti": f"güvenilir ({gecen}/{len(rs)} geçti)", "kaldi": "HEP KALIYOR: ya agent bu işi yapamıyor ya da testin beklentisi yanlış; şirket bakmalı",
+                  "kararsiz": f"BAZEN GEÇİYOR: {len(rs)} denemede {gecen} kez geçti",
                   "olu": "HİÇ KALMIYOR: beklentisi tersine çevrilince de geçiyor, hiçbir şey ölçmüyor"}[durum]
             self.log({"gecti": "iyi", "kaldi": "kotu", "kararsiz": "uyari", "olu": "uyari"}[durum], f"{t['id']}: {ad}")
         self.saglik = sonuc
@@ -222,15 +246,24 @@ class Hat:
     # ------------------------------------------------------------------ 2. Sınama
     def bozmalari_uret(self, tanim):
         b = []
-        for k in tanim["kurallar"]:
+        olcek = tanim.get("olcek", {})
+        kurallar = [k for k in tanim["kurallar"] if olcek.get("kural_bozma") != "kritik" or k.get("kritik")]
+        for k in kurallar:
             b.append({"id": f"kural_sil:{k['id']}", "tur": "kural_sil", "hedef": k["id"], "kritik": k.get("kritik", False),
                       "aciklama": f"Prompttan kural silindi: “{k['metin']}”"})
+        arac_turleri = olcek.get("arac_bozma", ["arac_kaldir", "arac_bos", "arac_hata", "arac_yanlis_veri"])
         for a in tanim["araclar"]:
             for tur, acik in (("arac_kaldir", "araç agent'tan kaldırıldı"), ("arac_bos", "araç boş cevap döndü"),
                               ("arac_hata", "araç hata verdi (503)"), ("arac_yanlis_veri", "araç yanlış veri döndü")):
+                if tur not in arac_turleri:
+                    continue
                 b.append({"id": f"{tur}:{a['ad']}", "tur": tur, "hedef": a["ad"], "kritik": tur in ("arac_yanlis_veri", "arac_kaldir"),
                           "aciklama": f"{a['ad']}: {acik}"})
-        if llm.durum()["canli"]:
+        if tanim.get("alan") == "perakende":
+            for bid, acik, kritik in perakende.IS_KURALI_BOZMALARI:
+                b.append({"id": f"is_kurali:{bid}", "tur": "is_kurali", "hedef": bid, "kritik": kritik,
+                          "arac": perakende.IS_KURALI_ARACI[bid], "aciklama": f"İş kuralı bozuldu: {acik}"})
+        if llm.durum()["canli"] and tanim.get("alan") != "perakende":
             b += self._sinsi_bozmalar(tanim)
         return b
 
@@ -262,20 +295,40 @@ class Hat:
         self.log("bilgi", f"{len(self.bozmalar)} bozma × {len(saglam)} güvenilir test deneniyor.")
         matris = {}
         isler = [(b, t) for b in self.bozmalar for t in saglam]
-        biten = [0]
+        biten, bitis, atlanan = [0], self._bitis(), [0]
+
+        def ilgisiz(b, t):
+            """Testin düzgün koşusunda hiç çağrılmayan bir aracın bozulması o testin sonucunu değiştiremez: koşmaya gerek yok."""
+            hedef = b.get("arac") or ([b["hedef"]] if b["tur"] in ("arac_bos", "arac_hata", "arac_yanlis_veri") else None)
+            if not hedef:
+                return False
+            kullanilan = self.saglik.get(t["id"], {}).get("ornek", {}).get("araclar", [])
+            return not any(h in kullanilan for h in hedef)
 
         def kos(is_):
             b, t = is_
+            if ilgisiz(b, t):
+                atlanan[0] += 1
+                return b["id"], t["id"], False
+            if bitis and time.time() > bitis:
+                return b["id"], t["id"], None  # süre doldu: denenmedi
             self.adim("girdi", f"Agent bozuluyor: {b['aciklama'][:70]}", f"Test {t['id']} bozuk agent'ta")
             r = self._kos(self.tanim, t, bozma=b)
             biten[0] += 1
             self.is_durumu["ilerleme"] = int(100 * biten[0] / max(1, len(isler)))
             return b["id"], t["id"], not hakem.degerlendir(t, r)["gecti"]
 
-        with ThreadPoolExecutor(_paralel()) as h:
+        with ThreadPoolExecutor(_paralel(self.olcek)) as h:
             sonuclar = list(h.map(kos, isler))
+        denenmedi = sum(1 for *_, k in sonuclar if k is None)
+        self.yarim["sinama"] = (len(isler) - denenmedi, len(isler)) if denenmedi else None
+        if atlanan[0]:
+            self.log("bilgi", f"{atlanan[0]} koşu atlandı: test o aracı hiç kullanmıyor, bozulması sonucu değiştiremez.")
+        if denenmedi:
+            self.log("uyari", f"Süre sınırı ({int(self.asama_sure)} sn) doldu: {len(isler)} koşunun {denenmedi} tanesi denenemedi.")
         for b in self.bozmalar:
-            satir = {tid: ("yakaladi" if kirildi else "kacti") for bid, tid, kirildi in sonuclar if bid == b["id"]}
+            satir = {tid: ("yakaladi" if kirildi else "kacti" if kirildi is not None else "denenmedi")
+                     for bid, tid, kirildi in sonuclar if bid == b["id"]}
             for t_id in disarida:
                 satir[t_id] = "disarida"
             yakalayan = [k for k, v in satir.items() if v == "yakaladi"]
@@ -388,7 +441,9 @@ class Hat:
         sa, za = [c["ad"] for c in s["arac_cagrilari"]], [c["ad"] for c in z["arac_cagrilari"]]
         beklenti = None
         eksik = [a for a in sa if a not in za]
-        if eksik:
+        if s.get("db_ozet") and s["db_ozet"] != z.get("db_ozet"):
+            beklenti = {"tur": "veritabani", "deger": s["db_ozet"]}  # bozuk agent veritabanını farklı bıraktı
+        elif eksik:
             beklenti = {"tur": "arac_cagrilmali", "deger": eksik[0]}
         else:
             s_kel, z_kel = set(s["cevap"].split()), z["cevap"].split()
@@ -520,6 +575,8 @@ class Hat:
         yeni = json.loads(json.dumps(t))
         cevap = yeni_r["cevap"]
         for b in yeni["beklentiler"]:
+            if b["tur"] == "veritabani" and yeni_r.get("db_ozet"):
+                b["deger"] = yeni_r["db_ozet"]  # yeni sürümün (notta yazan değişiklikle) bıraktığı veritabanı hali
             if b["tur"] == "icermeli" and str(b["deger"]).lower() not in cevap.lower():
                 kalip = re.escape(str(b["deger"]))
                 kalip = re.sub(r"\d+", r"\\d+", kalip)
@@ -575,7 +632,10 @@ class Hat:
 
     # ------------------------------------------------------------------ 5. Özet ve rapor
     def ozet(self):
-        o = {"test": len(self.testler), "agent": self.tanim.get("ad"), "surum": self.tanim.get("surum")}
+        o = {"test": len(self.testler), "agent": self.tanim.get("ad"), "surum": self.tanim.get("surum"),
+             "proje": self.proje.name, "klasor_test": self.klasor_test, "tekrar": self.tekrar,
+             "canli_gerekli": self.tanim.get("alan") == "perakende", "olcekli": bool(self.olcek.get("calisma_seti")),
+             "yarim": {k: v for k, v in self.yarim.items() if v}}
         if self.saglik:
             durumlar = [v["durum"] for v in self.saglik.values()]
             o.update(gecen=durumlar.count("gecti"), kararsiz=durumlar.count("kararsiz"), kalan=durumlar.count("kaldi"),

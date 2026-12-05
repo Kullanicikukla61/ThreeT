@@ -1,0 +1,138 @@
+{
+  "id": "P023",
+  "ad": "Değişim + Ürün değiştirme: I want to exchange the helmet for a medium sized, red, high…",
+  "etiketler": [
+    "degisim",
+    "urun_degistirme"
+  ],
+  "mesaj": "I am Sofia Hernandez, and I live in Seattle, WA, 98193. I want to exchange the helmet for a medium sized, red, high ventilation type, and I want to exchange the luggage set (in another order) to a two-piece black one with soft material. Lastly, I want to modify the grill I just ordered to the same type as the one I already received. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "86c1186c8d8c8158"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 23",
+  "tau2_id": "23",
+  "altin_eylemler": [
+    {
+      "action_id": "23_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Sofia",
+        "last_name": "Hernandez",
+        "zip": "98193"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "sofia_hernandez_5364"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3561391"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W6876713"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9609649"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_5",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3947049"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_6",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "7765186836"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_7",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W3947049",
+        "item_ids": [
+          "3358616356"
+        ],
+        "new_item_ids": [
+          "8573379326"
+        ],
+        "payment_method_id": "credit_card_7901829"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_8",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "5426915165"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_9",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W6876713",
+        "item_ids": [
+          "6301799585"
+        ],
+        "new_item_ids": [
+          "8926329222"
+        ],
+        "payment_method_id": "credit_card_7901829"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_10",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "6819683148"
+      },
+      "info": null
+    },
+    {
+      "action_id": "23_11",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W3561391",
+        "item_ids": [
+          "5946177616"
+        ],
+        "new_item_ids": [
+          "7082455361"
+        ],
+        "payment_method_id": "credit_card_7901829"
+      },
+      "info": null
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "P085",
+  "ad": "Ürün değiştirme: I want to exchange my Fleece Jacket for a large red Fleece…",
+  "etiketler": [
+    "urun_degistirme"
+  ],
+  "mesaj": "I name is Yusuf Hernandez and my email is yusuf.hernandez8836@example.com. I want to exchange my Fleece Jacket for a large red Fleece Jacket with a half zipper Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "f5b2dd9e9dad494a"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 85",
+  "tau2_id": "85",
+  "altin_eylemler": [
+    {
+      "action_id": "85_0",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W2466703",
+        "item_ids": [
+          "9385662952"
+        ],
+        "new_item_ids": [
+          "8733974883"
+        ],
+        "payment_method_id": "paypal_7529813"
+      },
+      "info": null
+    }
+  ]
+}

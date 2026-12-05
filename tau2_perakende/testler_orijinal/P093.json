@@ -1,0 +1,33 @@
+{
+  "id": "P093",
+  "ad": "Değişim: I received a laptop and I want to exchange it to i7…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I name is Lei Wilson and my zip code is 32255. I received a laptop and I want to exchange it to i7 processor, 8GB, 1TB SSD. If the agent asks for which laptop, it is 15-inch, 32GB. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "c048fa3e2cbf36f1"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 93",
+  "tau2_id": "93",
+  "altin_eylemler": [
+    {
+      "action_id": "93_0",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W4073673",
+        "item_ids": [
+          "2216662955"
+        ],
+        "new_item_ids": [
+          "9844888101"
+        ],
+        "payment_method_id": "credit_card_3677959"
+      },
+      "info": null
+    }
+  ]
+}

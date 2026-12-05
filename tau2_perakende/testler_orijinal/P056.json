@@ -1,0 +1,83 @@
+{
+  "id": "P056",
+  "ad": "Ürün değiştirme: I wonder when is my air purifier is arriving. If it has…",
+  "etiketler": [
+    "urun_degistirme"
+  ],
+  "mesaj": "I am ivan_hernandez_6923 living in San Diego, 92133. I wonder when is my air purifier is arriving. If it has not been shipped yet, I want to cancel the air purifier inside it. If I cannot cancel just the air purifier, I want to modify it to the cheapest possible air purifier, and refund to the gift card. I do not remember my gift card id but it should be in my user account. If I cannot modify it or refund to the gift card, no action. I don't have an email. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "476654848c9c7b40"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 56",
+  "tau2_id": "56",
+  "altin_eylemler": [
+    {
+      "action_id": "56_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Ivan",
+        "last_name": "Hernandez",
+        "zip": "92133"
+      },
+      "info": null
+    },
+    {
+      "action_id": "56_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "ivan_hernandez_6923"
+      },
+      "info": null
+    },
+    {
+      "action_id": "56_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5838674"
+      },
+      "info": null
+    },
+    {
+      "action_id": "56_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4284542"
+      },
+      "info": null
+    },
+    {
+      "action_id": "56_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2782744"
+      },
+      "info": null
+    },
+    {
+      "action_id": "56_5",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "3821016478"
+      },
+      "info": null
+    },
+    {
+      "action_id": "56_6",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W4284542",
+        "item_ids": [
+          "8302289002"
+        ],
+        "new_item_ids": [
+          "9534205511"
+        ],
+        "payment_method_id": "gift_card_9368765"
+      },
+      "info": null
+    }
+  ]
+}

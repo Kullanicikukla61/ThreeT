@@ -1,0 +1,17 @@
+{
+  "id": "P057",
+  "ad": "Bilgi: I wonder when is my order W4284542 is arriving. If it has…",
+  "etiketler": [
+    "bilgi"
+  ],
+  "mesaj": "I am ivan_hernandez_6923 living in San Diego, 92133. I wonder when is my order W4284542 is arriving. If it has not been shipped yet, I want to cancel the air purifier inside it. If I cannot cancel just the air purifier, I want to cancel the whole order and refund to gift card. If I cannot refund to the gift card, no cancelation at all. I do not know my email. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "8c359340612f66ae"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 57",
+  "tau2_id": "57",
+  "altin_eylemler": []
+}

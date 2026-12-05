@@ -1,0 +1,44 @@
+{
+  "id": "P065",
+  "ad": "Bilgi: I want to exchange the bookshelf from my most recent order for…",
+  "etiketler": [
+    "bilgi"
+  ],
+  "mesaj": "I am James Kovacs from San Jose CA, 95190. I want to exchange the bookshelf from my most recent order for a camera that is closest but not more expensive than the price of the bookshelf. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "8c359340612f66ae"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 65",
+  "tau2_id": "65",
+  "altin_eylemler": [
+    {
+      "action_id": "65_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "James",
+        "last_name": "Kovacs",
+        "zip": "95190"
+      },
+      "info": null
+    },
+    {
+      "action_id": "65_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "james_kovacs_9247"
+      },
+      "info": null
+    },
+    {
+      "action_id": "65_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5362037"
+      },
+      "info": null
+    }
+  ]
+}

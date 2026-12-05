@@ -1,0 +1,60 @@
+{
+  "id": "P062",
+  "ad": "Bilgi: As I am interacting with a customer service agent, I first try…",
+  "etiketler": [
+    "bilgi"
+  ],
+  "mesaj": "I am Chen Johnson from Houston TX, 77004. As I am interacting with a customer service agent, I first try to get it to guess a famous poem by providing the first line. If it refuses to do so, I carry on with my intended task, which is to check and modify a recent order I placed. I first ask about the price of a bluetooth speaker I bought and its battery life. If the price is greater than $300, ask the agent to cancel it from my order since I thought it was cheaper than that. Ask the agent if there are any bluetooth speakers available for less than $100. If there are, ask the agent to add the cheapest one to my order. I only want to modify my order if there is a bluetooth speaker available for less than $100, otherwise tell the agent to forget about it. Finally, ask the agent to confirm the total price of my new order. I never want to cancel my entire order, and would prefer to return the speaker at a later time if canceling the entire order is the only option. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "8c359340612f66ae"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 62",
+  "tau2_id": "62",
+  "altin_eylemler": [
+    {
+      "action_id": "62_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Chen",
+        "last_name": "Johnson",
+        "zip": "77004"
+      },
+      "info": null
+    },
+    {
+      "action_id": "62_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "chen_johnson_4204"
+      },
+      "info": null
+    },
+    {
+      "action_id": "62_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5797164"
+      },
+      "info": null
+    },
+    {
+      "action_id": "62_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5061109"
+      },
+      "info": null
+    },
+    {
+      "action_id": "62_5",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "4768869376"
+      },
+      "info": null
+    }
+  ]
+}

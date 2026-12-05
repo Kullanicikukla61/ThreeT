@@ -1,0 +1,69 @@
+{
+  "id": "P000",
+  "ad": "Değişim: I received my order #W2378156 and wish to exchange the mechanical keyboard…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I am Yusuf Rossi in zip code 19122. I received my order #W2378156 and wish to exchange the mechanical keyboard for the same one but with clicky switches and the smart thermostat for one compatible with Google Home instead of Apple HomeKit. If there is no keyboard that is clicky, RGB backlight, full size, I'd go for no backlight. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "b2be1ae8c1635ab3"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 0",
+  "tau2_id": "0",
+  "altin_eylemler": [
+    {
+      "action_id": "0_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Yusuf",
+        "last_name": "Rossi",
+        "zip": "19122"
+      },
+      "info": null
+    },
+    {
+      "action_id": "0_1",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2378156"
+      },
+      "info": null
+    },
+    {
+      "action_id": "0_2",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "1656367028"
+      },
+      "info": null
+    },
+    {
+      "action_id": "0_3",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "4896585277"
+      },
+      "info": null
+    },
+    {
+      "action_id": "0_4",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W2378156",
+        "item_ids": [
+          "1151293680",
+          "4983901480"
+        ],
+        "new_item_ids": [
+          "7706410293",
+          "7747408585"
+        ],
+        "payment_method_id": "credit_card_9513926"
+      },
+      "info": null
+    }
+  ]
+}

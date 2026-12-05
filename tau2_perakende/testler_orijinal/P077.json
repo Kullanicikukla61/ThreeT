@@ -1,0 +1,33 @@
+{
+  "id": "P077",
+  "ad": "Değişim: I ordered a perfume and I just tried a little bit and…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I name is Ivan Johnson and my zip code is 94183. I ordered a perfume and I just tried a little bit and I like it a lot. I want to get the maximum size available for it. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "6be96b6b070fc646"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 77",
+  "tau2_id": "77",
+  "altin_eylemler": [
+    {
+      "action_id": "77_0",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W1671835",
+        "item_ids": [
+          "5081446110"
+        ],
+        "new_item_ids": [
+          "3399869890"
+        ],
+        "payment_method_id": "paypal_6918118"
+      },
+      "info": null
+    }
+  ]
+}

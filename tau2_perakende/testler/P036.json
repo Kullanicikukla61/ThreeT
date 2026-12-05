@@ -1,0 +1,37 @@
+{
+  "id": "P036",
+  "ad": "Ürün değiştirme: I just placed an order but I realize that my card has…",
+  "etiketler": [
+    "urun_degistirme"
+  ],
+  "mesaj": "My name is Daiki Sanchez, and I live in 46236, my email is daikisanchez1479@example.com. I just placed an order but I realize that my card has only $1131 credit left, but the order total is more than $1160. I wonder if the agent can help split the payment with another card. If not, I wonder what the most expensive item and its price, and if I can just cancel that item. If not, I wonder if I can switch all items to their cheapest options and bring the cost down to $1131. If so, do it. If not, I wonder if the agent can just cancel the order so that I can order again. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "f73c60258fae7c0f"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 36",
+  "tau2_id": "36",
+  "altin_eylemler": [
+    {
+      "action_id": "36_9",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W9348897",
+        "item_ids": [
+          "6117189161",
+          "7453605304",
+          "3799046073"
+        ],
+        "new_item_ids": [
+          "6700049080",
+          "5320792178",
+          "3234800602"
+        ],
+        "payment_method_id": "credit_card_8853416"
+      },
+      "info": null
+    }
+  ]
+}

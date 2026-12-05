@@ -12,7 +12,9 @@ sys.path.insert(0, str(KOK))
 from motor import hat, llm  # noqa: E402
 
 PORT = int(os.getenv("PANEL_PORT", "8780"))
-H = hat.Hat()
+PROJELER = {"ornek_ajan": "Sağlık asistanı (örnek, çevrimdışı çalışır)",
+            "tau2_perakende": "Perakende agent'ı · τ²-bench (gerçek model ister)"}
+H = hat.Hat(KOK / os.getenv("AJANSINAV_PROJE", "ornek_ajan"))
 
 
 def baglantilar():
@@ -64,6 +66,9 @@ class Isleyici(SimpleHTTPRequestHandler):
         u = urlparse(self.path).path
         if u == "/api/durum":
             return self._json({"is": H.is_durumu, "ozet": H.ozet(), "model": {**llm.durum(), "hata": llm.HATA_SAYISI, "son_hata": llm.SON_HATA}, "gunluk": H.gunluk[-80:][::-1], "akis": H.akis})
+        if u == "/api/projeler":
+            return self._json({"liste": [{"ad": a, "baslik": b, "secili": H.proje.name == a}
+                                         for a, b in PROJELER.items() if (KOK / a / "ajan.json").exists()]})
         if u == "/api/baglantilar":
             return self._json({"liste": baglantilar(), "ajan": H.tanim, "testler": H.testler})
         if u == "/api/agent":
@@ -114,6 +119,12 @@ class Isleyici(SimpleHTTPRequestHandler):
                 return self._json(H.guncelleme_onayla(g["test"]))
             elif u == "/api/model_dene":
                 return self._json(model_dene())
+            elif u == "/api/proje":
+                if g.get("ad") not in PROJELER:
+                    raise ValueError("Bilinmeyen proje")
+                if H.is_durumu["calisiyor"]:
+                    raise RuntimeError("Bir adım çalışıyor, bitmesini bekleyin.")
+                H.yukle(KOK / g["ad"])
             elif u == "/api/sifirla":
                 H.sifirla()
             else:

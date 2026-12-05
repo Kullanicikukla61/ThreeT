@@ -1,0 +1,48 @@
+{
+  "id": "P086",
+  "ad": "Ürün değiştirme + Adres: I want to exchange my Fleece Jacket to red color and half…",
+  "etiketler": [
+    "adres",
+    "urun_degistirme"
+  ],
+  "mesaj": "I name is Yusuf Hernandez and my email is yusuf.hernandez8836@example.com. I want to exchange my Fleece Jacket to red color and half zipper. I also want to want to change my default address to my Washington DC address (which I do not want to reveal but is in one of the orders). Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "86e5c2b3479ffb74"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 86",
+  "tau2_id": "86",
+  "altin_eylemler": [
+    {
+      "action_id": "86_0",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W2466703",
+        "item_ids": [
+          "9385662952"
+        ],
+        "new_item_ids": [
+          "8733974883"
+        ],
+        "payment_method_id": "paypal_7529813"
+      },
+      "info": null
+    },
+    {
+      "action_id": "86_1",
+      "name": "modify_user_address",
+      "arguments": {
+        "user_id": "yusuf_hernandez_6785",
+        "address1": "565 Maple Drive",
+        "address2": "Suite 501",
+        "city": "Washington",
+        "country": "USA",
+        "state": "DC",
+        "zip": "20307"
+      },
+      "info": null
+    }
+  ]
+}

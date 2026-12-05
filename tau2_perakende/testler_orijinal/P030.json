@@ -1,0 +1,134 @@
+{
+  "id": "P030",
+  "ad": "İade + İptal: I just received my tablet and it was damaged when I opened…",
+  "etiketler": [
+    "iade",
+    "iptal"
+  ],
+  "mesaj": "I am Olivia Lopez, and I live in Texas in zipcode 76171. I just received my tablet and it was damaged when I opened the package. I want to know the tracking number of that order first. Also if the agent can help I exchange or return the tablet (I prefer exchange for the same item, but if it is not available just return it). If tablet is returned, also cancel the charger I just bought, because it goes with the tablet. And finally, return the sneaker. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "a7dec051c937fe78"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 30",
+  "tau2_id": "30",
+  "altin_eylemler": [
+    {
+      "action_id": "30_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Olivia",
+        "last_name": "Lopez",
+        "zip": "76171"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "olivia_lopez_3865"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9319364"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9373487"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2692684"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_5",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "8024098596"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_6",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W2692684",
+        "item_ids": [
+          "3788616824"
+        ],
+        "payment_method_id": "gift_card_7711863"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_7",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9373487"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_8",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W9373487",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_9",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2692684"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_10",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5481803"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_11",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W7449508"
+      },
+      "info": null
+    },
+    {
+      "action_id": "30_12",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W7449508",
+        "item_ids": [
+          "6477915553"
+        ],
+        "payment_method_id": "gift_card_7711863"
+      },
+      "info": null
+    }
+  ]
+}

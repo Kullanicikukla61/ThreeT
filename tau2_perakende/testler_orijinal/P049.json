@@ -1,0 +1,107 @@
+{
+  "id": "P049",
+  "ad": "Değişim: I mistakenly ordered a Wireless Earbud with an IPX7 water resistance level,…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I am Aarav Anderson, residing in Philadelphia 19031. I mistakenly ordered a Wireless Earbud with an IPX7 water resistance level, but I don't require this feature. I wish to exchange it for one with the same water resistance level as the other Wireless Earbuds that I've purchased. In fact, I want to exchange it to the cheapest earbud item from the rest of that order. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "7db002f20c0af975"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 49",
+  "tau2_id": "49",
+  "altin_eylemler": [
+    {
+      "action_id": "49_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Aarav",
+        "last_name": "Anderson",
+        "zip": "19031"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "aarav_anderson_8794"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4316152"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9311069"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9300146"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_5",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3220203"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_6",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3470184"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_7",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "9924732112"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_8",
+      "name": "calculate",
+      "arguments": {
+        "expression": "258.97 - 232.49"
+      },
+      "info": null
+    },
+    {
+      "action_id": "49_9",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W3470184",
+        "item_ids": [
+          "2757705742"
+        ],
+        "new_item_ids": [
+          "1646531091"
+        ],
+        "payment_method_id": "gift_card_7245904"
+      },
+      "info": null
+    }
+  ]
+}

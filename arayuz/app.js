@@ -50,6 +50,18 @@ document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-git]");
   if (g) git(g.dataset.git);
 });
+const TEKRAR = () => son?.ozet?.tekrar || 5;
+async function projeleriCiz() {
+  const d = await api("/api/projeler");
+  $("#projeSec").innerHTML = d.liste.map((p) => `<option value="${esc(p.ad)}" ${p.secili ? "selected" : ""}>${esc(p.baslik)}</option>`).join("");
+}
+$("#projeSec").onchange = async (e) => {
+  try { await api("/api/proje", { ad: e.target.value }); karneImza = ""; bildir("Agent değişti. 1. adımdan başlayabilirsiniz."); }
+  catch (h) { bildir(h.message, "kotu"); }
+  await durumYokla(); git("panel");
+};
+projeleriCiz();
+
 $("#sifirla").onclick = async () => {
   if (!confirm("Demo baştan başlasın mı?\n\nSonradan eklenen testler ve yeni sürüm güncellemeleri silinir, örnek testler ilk haline döner, tüm sonuçlar temizlenir.")) return;
   try { await api("/api/sifirla", {}); bildir("Demo sıfırlandı. 1. adımdan başlayabilirsiniz."); } catch (h) { bildir(h.message, "kotu"); }
@@ -70,7 +82,7 @@ async function durumYokla() {
   if (is.calisiyor) {
     cubuk.classList.remove("gizli");
     $("#isDolgu").style.width = is.ilerleme + "%";
-    $("#isYazi").textContent = { saglik: "1 · Testleri kontrol et: testler 5'er kez çalışıyor", sinama: "2 · Agent'ı boz, testleri dene: agent bozuluyor, testler deneniyor", bakim: "4 · Yeni sürüm: yeni sürüm test ediliyor" }[is.asama] + ` · %${is.ilerleme}`;
+    $("#isYazi").textContent = { saglik: `1 · Testleri kontrol et: testler ${TEKRAR()}'er kez çalışıyor`, sinama: "2 · Agent'ı boz, testleri dene: agent bozuluyor, testler deneniyor", bakim: "4 · Yeni sürüm: yeni sürüm test ediliyor" }[is.asama] + ` · %${is.ilerleme}`;
     $$("[data-calistir]").forEach((b) => { b.disabled = true; b.classList.toggle("donuyor", b.dataset.calistir === is.asama); });
     calisiyordu = true;
   } else {
@@ -104,7 +116,7 @@ function modelEtiket(m) {
 function siradakiAdim(o, is) {
   const a = o.adimlar || {};
   if (is.calisiyor) return { tur: "", ikon: "⏳", baslik: `${ASAMA_AD[is.asama]} çalışıyor…`, alt: "Üstteki şemada hangi parçanın çalıştığını canlı görebilirsiniz." };
-  if (!a.saglik) return { adim: "saglik", ikon: "👉", baslik: "Sıradaki: 1 · Testleri kontrol et", alt: "Önce testlerin kendisine güvenebilir miyiz, ona bakalım.", dugme: ["Her testi 5 kez çalıştır", "saglik"] };
+  if (!a.saglik) return { adim: "saglik", ikon: "👉", baslik: "Sıradaki: 1 · Testleri kontrol et", alt: "Önce testlerin kendisine güvenebilir miyiz, ona bakalım.", dugme: [`Her testi ${TEKRAR()} kez çalıştır`, "saglik"] };
   if (!a.sinama) return { adim: "sinama", ikon: "👉", baslik: "Sıradaki: 2 · Agent'ı boz, testleri dene", alt: o.kalan ? `Not: ${o.kalan} test agent'ta zaten kalıyor. Yine de devam edebilirsiniz; o testler 2. adıma alınmaz.` : "Agent'ı bilerek bozalım; testler fark ediyor mu görelim.", dugme: ["Agent'ı boz, testleri çalıştır", "sinama"] };
   if (a.asi_bekleyen) return { adim: "asi", tur: "uyari", ikon: "💉", baslik: `Sıradaki: 3 · ${a.asi_bekleyen} yakalanmayan bozma için test yazın`, alt: "Hiçbir testin fark etmediği bozmalar var. Her biri için test yazıp kanıtlayacağız.", git: ["Yakalanmayanlara test yaz", "asi"] };
   if (!a.bakim) return { adim: "bakim", ikon: "👉", baslik: "Sıradaki: 4 · Yeni sürüm", alt: "Agent'ın yeni sürümü geldi. Hangi testler güncellenmeli, hangisi gerçek hata gösteriyor?", dugme: ["Yeni sürümü testlerle çalıştır", "bakim"] };
@@ -113,7 +125,9 @@ function siradakiAdim(o, is) {
 
 function panelCiz(d) {
   const o = d.ozet, a = o.adimlar || {}, is = d.is;
-  $("#panelAlt").innerHTML = `Test edilen agent: <b>${esc(o.agent)}</b> (${esc(o.surum)}) · ${o.test} test. <b>Nasıl çalışır:</b> testlere dokunmayız, agent'ı bilerek bozarız. Bozukluğu fark eden test iyi testtir.`;
+  const testYazi = o.olcekli ? `${o.test} test (klasördeki ${o.klasor_test} testten, her aşama birkaç dakikada bitsin diye seçilmiş sabit set)` : `${o.test} test`;
+  $("#panelAlt").innerHTML = `Test edilen agent: <b>${esc(o.agent)}</b> (${esc(o.surum)}) · ${testYazi}.` +
+    (o.canli_gerekli && !son?.model?.canli ? ` <b style="color:var(--kotu)">Bu agent gerçek model ister: önce Bağlantı sayfasından modeli bağlayın.</b>` : "") + ` <b>Nasıl çalışır:</b> testlere dokunmayız, agent'ı bilerek bozarız. Bozukluğu fark eden test iyi testtir.`;
   const s = siradakiAdim(o, is);
   $("#siradaki").className = "serit " + (s.tur || "");
   $("#siradaki").innerHTML = `<span class="ikon">${s.ikon}</span><div><b>${esc(s.baslik)}</b><small>${esc(s.alt)}</small></div>` +
@@ -124,7 +138,7 @@ function panelCiz(d) {
   const sonucAsi = !a.sinama ? "" : a.asi_bekleyen ? `${a.asi_bekleyen} bozma için test yazılmalı` : "Yakalanmayan bozma kalmadı";
   const sonucBakim = a.bakim ? `${o.bakim_beklenen} güncellenecek · ${o.bakim_regresyon} gerçek hata` : "";
   const kartlar = [
-    ["saglik", 1, "Testleri kontrol et", "Testlerimize güvenebilir miyiz? Her test 5 kez çalışır.", a.saglik, sonucSaglik, `<button data-calistir="saglik">Her testi 5 kez çalıştır</button>`],
+    ["saglik", 1, "Testleri kontrol et", `Testlerimize güvenebilir miyiz? Her test ${TEKRAR()} kez çalışır.`, a.saglik, sonucSaglik, `<button data-calistir="saglik">Her testi ${TEKRAR()} kez çalıştır</button>`],
     ["sinama", 2, "Agent'ı boz, testleri dene", "Agent'ı bilerek bozarız. Testler bunu fark ediyor mu?", a.sinama, sonucSinama, `<button data-calistir="sinama">Agent'ı boz, testleri çalıştır</button>`],
     ["asi", 3, "Yakalanmayanlara test yaz", "Hiçbir testin fark etmediği bozmalara yeni test yazılır.", a.asi, sonucAsi, `<button data-git="asi">Listeyi aç</button>`],
     ["bakim", 4, "Yeni sürüm", "Yeni sürüm gelince kırılan testler: güncelle mi, hata mı?", a.bakim, sonucBakim, `<button data-calistir="bakim">Yeni sürümü testlerle çalıştır</button>`],
@@ -213,6 +227,8 @@ function kisacaCiz(o) {
   if (a.sinama) s.push([o.kacan ? "🛡️" : "✅", `Agent'ı <b>${o.bozma}</b> farklı şekilde bozduk, testler <b>${o.yakalanan}</b> tanesini yakaladı (yakalama oranı %${o.bagisiklik}).`]);
   if (a.sinama && o.kacan) s.push(["❗", `<b>${o.kacan}</b> bozmayı hiçbir test fark etmedi. 3. adımda bunlara yeni test yazılır.`]);
   if (a.sinama && !o.kacan) s.push(["✅", "Yakalanmayan bozma kalmadı."]);
+  for (const [asama, [yapilan, toplam]] of Object.entries(o.yarim || {}))
+    s.push(["⏱", `${asama === "saglik" ? "1. adımda" : "2. adımda"} süre sınırı doldu: ${toplam} koşunun <b>${yapilan}</b> tanesi yapıldı. Sonuçlar bu kadarına göre.`]);
   if (a.sinama && o.etkisiz?.length) s.push(["⚠️", `<b>${o.etkisiz.join(", ")}</b> her seferinde geçiyor ama agent'ın hiçbir bozulmasını yakalamadı. Beklentisi çok gevşek; silinmedi, raporda uyarı olarak duruyor.`]);
   if (a.bakim) s.push([o.bakim_regresyon ? "❗" : "✅", `Yeni sürümde <b>${o.bakim_beklenen}</b> test güncellenmeli, <b>${o.bakim_regresyon}</b> gerçek hata var.`]);
   $("#kisaca").innerHTML = s.map(([i, m]) => `<li><span class="i">${i}</span><span>${m}</span></li>`).join("");
@@ -225,7 +241,7 @@ $("#detayDugme").onclick = () => {
 function kpiCiz(o) {
   const sorunlu = (o.kararsiz || 0) + (o.olu || 0) + (o.kalan || 0);
   const k = [
-    ["Güvenilir test", "1. adımda 5 denemenin 5'inde geçen ve işe yarayan testler", o.gecen === undefined ? "—" : `${o.gecen}<small>/${o.test}</small>`,
+    ["Güvenilir test", "1. adımda her denemede geçen testler", o.gecen === undefined ? "—" : `${o.gecen}<small>/${o.test}</small>`,
       o.gecen === undefined ? "1. adımdan sonra" : "2. adıma bunlar girer", o.gecen === undefined ? "" : o.gecen === o.test ? "iyi" : ""],
     ["Sorunlu test", "Bazen geçen + hiç kalmayan + hep kalan testler", o.gecen === undefined ? "—" : sorunlu,
       o.gecen === undefined ? "1. adımdan sonra" : `${o.kararsiz} bazen geçen · ${o.olu} hiç kalmayan · ${o.kalan} kalıyor`, o.gecen === undefined ? "" : sorunlu ? "uyari" : "iyi"],
@@ -298,7 +314,7 @@ $("#modelDene").onclick = async (e) => {
 
 async function saglikCiz() {
   const d = await api("/api/saglik");
-  if (!d.saglik) { $("#saglikOzet").innerHTML = ""; $("#saglikTablo").innerHTML = henuzYok("Henüz çalıştırılmadı. Her test 5 kez çalışacak; bu demo için yaklaşık 10 saniye sürer.", "saglik"); return; }
+  if (!d.saglik) { $("#saglikOzet").innerHTML = ""; $("#saglikTablo").innerHTML = henuzYok(`Henüz çalıştırılmadı. Her test ${TEKRAR()} kez çalışacak.`, "saglik"); return; }
   const say = (x) => Object.values(d.saglik).filter((s) => s.durum === x).length;
   const rozet = (x) => DURUM[x].replace("</span>", `: ${say(x)}</span>`);
   $("#saglikOzet").innerHTML = `<div class="ozet-satir">${rozet("gecti")} ${rozet("kararsiz")} ${rozet("olu")} ${rozet("kaldi")}
@@ -308,7 +324,7 @@ async function saglikCiz() {
     olu: "Beklentileri ters çevirdik, test yine geçti. Bu test hiçbir şeyi kontrol etmiyor; zorunlu bir beklenti eklenmeli.",
     kaldi: "Agent bu testi hiç geçemiyor. Önce agent düzeltilmeli (ya da test yanlış yazılmış).",
   };
-  $("#saglikTablo").innerHTML = `<div class="tablo-kap"><table><tr><th>Test</th><th>Kullanıcı mesajı</th><th>5 deneme</th><th>Durum</th><th>Agent'ın cevabı (1. deneme)</th></tr>${d.testler.map((t) => {
+  $("#saglikTablo").innerHTML = `<div class="tablo-kap"><table><tr><th>Test</th><th>Kullanıcı mesajı</th><th>Denemeler</th><th>Durum</th><th>Agent'ın cevabı (1. deneme)</th></tr>${d.testler.map((t) => {
     const s = d.saglik[t.id];
     if (!s) return `<tr><td><b>${esc(t.id)}</b><br><span class="cevap">${esc(t.ad)}</span></td><td>${esc(t.mesaj)}</td><td colspan="3" class="cevap">Sonradan eklendi. 1. adımı tekrar çalıştırınca ölçülür.</td></tr>`;
     const noktalar = Array.from({ length: s.tekrar }, (_, i) => `<span class="nokta" style="background:${i < s.gecen ? RENK.iyi : RENK.kotu}" title="${i + 1}. deneme"></span>`).join("");

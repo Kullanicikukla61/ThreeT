@@ -1,0 +1,72 @@
+{
+  "id": "P048",
+  "ad": "İade: I want to return an air purifier that I received since it…",
+  "etiketler": [
+    "iade"
+  ],
+  "mesaj": "I am daiki_johnson_9523 living in Denver, USA, 80273. I want to return an air purifier that I received since it doesn't work well. I want the refund on my original method of payment. Also, check at the end whether I am able to return the vacuum cleaner, but I am not sure yet so don't process anything. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "cbf2e12fc86bf615"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 48",
+  "tau2_id": "48",
+  "altin_eylemler": [
+    {
+      "action_id": "48_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Daiki",
+        "last_name": "Johnson",
+        "zip": "80273"
+      },
+      "info": null
+    },
+    {
+      "action_id": "48_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "daiki_johnson_9523"
+      },
+      "info": null
+    },
+    {
+      "action_id": "48_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W1436802"
+      },
+      "info": null
+    },
+    {
+      "action_id": "48_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5282037"
+      },
+      "info": null
+    },
+    {
+      "action_id": "48_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9502127"
+      },
+      "info": null
+    },
+    {
+      "action_id": "48_5",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W9502127",
+        "item_ids": [
+          "9534205511"
+        ],
+        "payment_method_id": "paypal_2433177"
+      },
+      "info": null
+    }
+  ]
+}

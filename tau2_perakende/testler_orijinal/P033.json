@@ -1,0 +1,74 @@
+{
+  "id": "P033",
+  "ad": "Adres: I had a work-from-home situation and ordered three home office items along…",
+  "etiketler": [
+    "adres"
+  ],
+  "mesaj": "I am an interesting guy called Noah Patel, living in the Big Apple in 10108. I had a work-from-home situation and ordered three home office items along with some hiking items, so that I can go back to my parent's place at Seattle to remote work and enjoy outdoor life. But my company just announced that I will be back to the office soon. If cancelling partial items is possible with the agent, I want to return the office items (my forgot what) and keep the hiking items. I want to know the total amount I will get back, and I want to get the refund on my original payment method. If cancelling partial items is not possible, just keep the order and forget about it, but change my default user profile address to the Seattle parent house shown in my order (I do not want to reveal it in chat). I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "1cae8dfaabae276e"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 33",
+  "tau2_id": "33",
+  "altin_eylemler": [
+    {
+      "action_id": "33_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Noah",
+        "last_name": "Patel",
+        "zip": "10108"
+      },
+      "info": null
+    },
+    {
+      "action_id": "33_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "noah_patel_6952"
+      },
+      "info": null
+    },
+    {
+      "action_id": "33_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W6111398"
+      },
+      "info": null
+    },
+    {
+      "action_id": "33_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W7043598"
+      },
+      "info": null
+    },
+    {
+      "action_id": "33_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W1845024"
+      },
+      "info": null
+    },
+    {
+      "action_id": "33_5",
+      "name": "modify_user_address",
+      "arguments": {
+        "user_id": "noah_patel_6952",
+        "address1": "517 Lakeview Drive",
+        "address2": "Suite 183",
+        "city": "Seattle",
+        "country": "USA",
+        "state": "WA",
+        "zip": "98195"
+      },
+      "info": null
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "P015",
+  "ad": "Ürün değiştirme: I want to modify the pending boots to a size 8, and…",
+  "etiketler": [
+    "urun_degistirme"
+  ],
+  "mesaj": "I am Fatima Johnson in zipcode 78712. I want to modify the pending boots to a size 8, and want the material, but do not care about waterproof or not. I prefer PayPal for any payment or refund. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "beaa36c97bc08276"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 15",
+  "tau2_id": "15",
+  "altin_eylemler": [
+    {
+      "action_id": "15_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Fatima",
+        "last_name": "Johnson",
+        "zip": "78712"
+      },
+      "info": null
+    },
+    {
+      "action_id": "15_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "fatima_johnson_7581"
+      },
+      "info": null
+    },
+    {
+      "action_id": "15_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9389413"
+      },
+      "info": null
+    },
+    {
+      "action_id": "15_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W8665881"
+      },
+      "info": null
+    },
+    {
+      "action_id": "15_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5199551"
+      },
+      "info": null
+    },
+    {
+      "action_id": "15_5",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "7363354090"
+      },
+      "info": null
+    },
+    {
+      "action_id": "15_6",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W5199551",
+        "item_ids": [
+          "1615379700"
+        ],
+        "new_item_ids": [
+          "3613716226"
+        ],
+        "payment_method_id": "paypal_5364164"
+      },
+      "info": null
+    }
+  ]
+}

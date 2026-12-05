@@ -119,3 +119,48 @@ class MantikDenetimi(unittest.TestCase):
         self.assertIn("uygun değilsiniz", t5["ornek"]["saglam"])
         self.assertEqual(len(k["eksik"]), 3)
         self.assertEqual({t["karne"] for t in k["testler"] if t["id"] in ("T7_selamlama", "T9_ssn_gizli")}, {"kararsiz", "olu"})
+
+
+class Tau2Perakende(unittest.TestCase):
+    """τ²-bench perakende projesinin tesisatı: gerçek model olmadan, doğru eylemleri oynatan 'kahin' agent'la."""
+
+    @classmethod
+    def setUpClass(cls):
+        import shutil, tempfile
+        from motor import ajan, perakende
+        cls.perakende = perakende
+        cls.kok = Path(tempfile.mkdtemp())
+        shutil.copytree(hat.KOK / "tau2_perakende", cls.kok / "p")
+        cls.h = hat.Hat(cls.kok / "p")
+        for t in cls.h.testler:
+            ajan.KAHIN[t["mesaj"]] = t["altin_eylemler"]
+        cls.h.saglik_kontrol()
+        cls.h.sinama()
+
+    def test_100_test_30_calisma_seti(self):
+        self.assertEqual(self.h.klasor_test, 100)
+        self.assertEqual(len(self.h.testler), 30)
+
+    def test_dogru_eylemler_beklenen_veritabanini_uretir(self):
+        self.assertEqual(self.h.ozet()["gecen"], 30)
+
+    def test_is_kurali_bozmasi_yakalanir_kural_silme_kahinde_yakalanmaz(self):
+        self.assertTrue(self.h.matris["is_kurali:iptal_iade_iki_kez"]["yakalandi"])
+        self.assertFalse(self.h.matris["kural_sil:R1"]["yakalandi"])  # kahin kurallara bakmaz
+
+    def test_ilgisiz_kosular_atlanir(self):
+        hucre = self.h.matris["is_kurali:iade_yanlis_hesaba"]["hucre"]
+        iade_yok = [t["id"] for t in self.h.testler if "return_delivered_order_items" not in
+                    [e["name"] for e in t["altin_eylemler"]]]
+        self.assertTrue(all(hucre[t] == "kacti" for t in iade_yok))
+
+    def test_agent_tanimi_ve_veritabani_degismez(self):
+        import hashlib
+        once = hashlib.sha256((self.kok / "p" / "db.json").read_bytes()).hexdigest()
+        self.h.bakim_modu()
+        self.assertEqual(hashlib.sha256((self.kok / "p" / "db.json").read_bytes()).hexdigest(), once)
+
+    def test_cevrimdisi_gercek_model_ister(self):
+        from motor import ajan
+        with self.assertRaises(RuntimeError):
+            ajan.calistir(self.h.tanim, "bu mesaj kahinde yok")

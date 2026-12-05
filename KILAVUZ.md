@@ -43,6 +43,17 @@ Kağıttaki çizimin canlı hâli, adım adım çalışır:
 - **Rapor ve kayıt**: Güncel test dokümanı (indir düğmesi .md verir; kaçan bozmalar, gözden geçirilecek testler ve bakım sonucu dahil) ve denetim kaydı (modele ne zaman ne gitti, kim neyi onayladı).
 - **↺ Demoyu sıfırla** (sol alt): eklenen aşıları ve güncellemeleri siler, örnek testleri ilk haline döndürür, sonuçları temizler.
 
+## İkinci demo: τ²-bench perakende agent'ı (gerçek model)
+
+Sol alttaki **Test edilen agent** menüsünden "Perakende agent'ı · τ²-bench" seçilir.
+
+- Kaynak: Sierra'nın açık kaynak [τ²-bench](https://github.com/sierra-research/tau2-bench) deposu (MIT). Kural belgesi, 16 araç, 500 müşteri / 1000 siparişlik veritabanı ve görevler orijinal.
+- `tau2_perakende/testler/` içinde **100 test** var. Her biri bir τ²-bench görevinin tek mesajlık hali; beklenen sonuç τ²-bench'in doğru eylemleri oynatılınca oluşan veritabanı son hali.
+- Her aşama en fazla ~5 dakika sürsün diye her çalıştırmada **sabit 30 test**, sağlıkta **3 tekrar**, **12 bozma** (6 kritik kural silme + 6 iş kuralı bozması: iade yanlış hesaba, iptalde iki kez iade, değişimde fiyat farkı ters, çoklu değişimde eksik ürün, adreste ikinci satır kaybı, müşteri eşleştirmede posta kodu atlanması) kullanılır. Süre dolarsa o ana kadarki sonuç "x/y yapıldı" diye gösterilir. Ayarlar: `tau2_perakende/ajan.json` → `olcek`.
+- Bir aracı hiç kullanmayan testte o aracın bozulması sonucu değiştiremeyeceği için o koşu atlanır (koşu sayısı ~%35 azalır).
+- Bu agent çevrimdışı yedekle çalışmaz; `.env` içinde model anahtarı gerekir.
+- Projeyi yeniden üretmek için: `python araclar_gelistirici/tau2_proje_kur.py <tau2-bench klasörü>`.
+
 ## 3 dakikalık demo sırası (çevrimdışı yedekteki sayılar)
 1. Demoyu sıfırla.
 2. Panel → **1 Çalıştır**: "9 testten 7'si sağlam, 1'i kararsız (selamlama), 1'i ölü (SSN testi hiçbir şey ölçmüyor)."

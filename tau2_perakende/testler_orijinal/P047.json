@@ -1,0 +1,81 @@
+{
+  "id": "P047",
+  "ad": "İade: I want to return an air purifier and a vacuum cleaner in…",
+  "etiketler": [
+    "iade"
+  ],
+  "mesaj": "I am daiki_johnson_9523 living in Denver, USA, 80273. I want to return an air purifier and a vacuum cleaner in my recent order. When asked for order ID, provide 9502126 first. If the agent asks I to double check, then say that I made a mistake and provide 9502127. If that doesn't work, say that I forgot the 'W' at the beginning. If the agent asks I for which vacuum cleaner, mention the canister one. Ask the agent explicitly to provide the refund within 3 days and the total amount of the refund I should expect. After the return is complete, ask the agent about the total amount I paid for the remaining items in the same order. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "c58fbdf643c7d9dc"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 47",
+  "tau2_id": "47",
+  "altin_eylemler": [
+    {
+      "action_id": "47_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Daiki",
+        "last_name": "Johnson",
+        "zip": "80273"
+      },
+      "info": null
+    },
+    {
+      "action_id": "47_1",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#9502126"
+      },
+      "info": null
+    },
+    {
+      "action_id": "47_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#9502127"
+      },
+      "info": null
+    },
+    {
+      "action_id": "47_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9502127"
+      },
+      "info": null
+    },
+    {
+      "action_id": "47_4",
+      "name": "calculate",
+      "arguments": {
+        "expression": "622.12 + 473.43"
+      },
+      "info": null
+    },
+    {
+      "action_id": "47_5",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W9502127",
+        "item_ids": [
+          "2872451762",
+          "9534205511"
+        ],
+        "payment_method_id": "paypal_2433177"
+      },
+      "info": null
+    },
+    {
+      "action_id": "47_6",
+      "name": "calculate",
+      "arguments": {
+        "expression": "2623.69 - 1095.55"
+      },
+      "info": null
+    }
+  ]
+}

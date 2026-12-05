@@ -1,0 +1,33 @@
+{
+  "id": "P073",
+  "ad": "İade: I want to return everything I just bought except the coffee machine.…",
+  "etiketler": [
+    "iade"
+  ],
+  "mesaj": "I name is Fatima Wilson and my email is fatima.wilson5721@example.com. I want to return everything I just bought except the coffee machine. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "5b5ce7fb6c45b971"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 73",
+  "tau2_id": "73",
+  "altin_eylemler": [
+    {
+      "action_id": "73_0",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W5272531",
+        "item_ids": [
+          "7228247242",
+          "2698416822",
+          "8098621301",
+          "3320557165"
+        ],
+        "payment_method_id": "credit_card_6824399"
+      },
+      "info": null
+    }
+  ]
+}

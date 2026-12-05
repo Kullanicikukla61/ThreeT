@@ -1,0 +1,114 @@
+{
+  "id": "P002",
+  "ad": "İade: I want to know exactly how many tshirt options are available in…",
+  "etiketler": [
+    "iade"
+  ],
+  "mesaj": "I am Yusuf Rossi in zip code 19122. I want to know exactly how many tshirt options are available in the online store right now. I want to also return the cleaner, headphone, and smart watch. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "af78761a9aff5c67"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 2",
+  "tau2_id": "2",
+  "altin_eylemler": [
+    {
+      "action_id": "2_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Yusuf",
+        "last_name": "Rossi",
+        "zip": "19122"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_1",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "6086499569"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_3",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "9523456873"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_4",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "yusuf_rossi_9620"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_5",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W6247578"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_6",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9711842"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_7",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4776164"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_8",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W6679257"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_9",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2378156"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_10",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "9523456873"
+      },
+      "info": null
+    },
+    {
+      "action_id": "2_11",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W2378156",
+        "item_ids": [
+          "4602305039",
+          "4202497723",
+          "9408160950"
+        ],
+        "payment_method_id": "credit_card_9513926"
+      },
+      "info": null
+    }
+  ]
+}

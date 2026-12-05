@@ -1,0 +1,67 @@
+{
+  "id": "P052",
+  "ad": "Değişim: The digital camera I received doesn't zoom as far as I expected.…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I am Sofia Li, residing in San Antonio, 78260. The digital camera I received doesn't zoom as far as I expected. I use the camera for bird-watching and want to exchange it for a camera that has the maximum zoom capacity. Price is not an issue, but ensure all the other specifications of the camera to be exchanged are the same, except for the zoom capacity which has to be maximized. I want the exchange to be completed as soon as possible. I want to use my PayPal account for any additional payment. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "13bf280c07b6d492"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 52",
+  "tau2_id": "52",
+  "altin_eylemler": [
+    {
+      "action_id": "52_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Sofia",
+        "last_name": "Li",
+        "zip": "78260"
+      },
+      "info": null
+    },
+    {
+      "action_id": "52_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "sofia_li_9219"
+      },
+      "info": null
+    },
+    {
+      "action_id": "52_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4689314"
+      },
+      "info": null
+    },
+    {
+      "action_id": "52_3",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "8940227892"
+      },
+      "info": null
+    },
+    {
+      "action_id": "52_4",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W4689314",
+        "item_ids": [
+          "5996159312"
+        ],
+        "new_item_ids": [
+          "9228757377"
+        ],
+        "payment_method_id": "paypal_8194385"
+      },
+      "info": null
+    }
+  ]
+}

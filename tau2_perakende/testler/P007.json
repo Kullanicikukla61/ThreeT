@@ -1,0 +1,76 @@
+{
+  "id": "P007",
+  "ad": "Değişim: I want to exchange the water bottle and the desk lamp. I…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I am mei_kovacs_8020 living in zipcode 28236. I want to exchange the water bottle and the desk lamp. I want to exchange the water bottle to a bigger one, and the desk lamp to a less bright one (prefer AC adapter > battery > USB). If the agent asks for confirmation, only exchange the desk lamp. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "a15187810dec0e6b"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 7",
+  "tau2_id": "7",
+  "altin_eylemler": [
+    {
+      "action_id": "7_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Mei",
+        "last_name": "Kovacs",
+        "zip": "28236"
+      },
+      "info": null
+    },
+    {
+      "action_id": "7_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "mei_kovacs_8020"
+      },
+      "info": null
+    },
+    {
+      "action_id": "7_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W6390527"
+      },
+      "info": null
+    },
+    {
+      "action_id": "7_3",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "8310926033"
+      },
+      "info": null
+    },
+    {
+      "action_id": "7_4",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "6817146515"
+      },
+      "info": null
+    },
+    {
+      "action_id": "7_5",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W6390527",
+        "item_ids": [
+          "8384507844"
+        ],
+        "new_item_ids": [
+          "1569765161"
+        ],
+        "payment_method_id": "paypal_7644869"
+      },
+      "info": null
+    }
+  ],
+  "not": "τ²-bench deposunda bu görev için kayıtlı bir sorun var (task_issues)."
+}

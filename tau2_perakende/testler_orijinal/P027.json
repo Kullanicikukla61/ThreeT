@@ -1,0 +1,75 @@
+{
+  "id": "P027",
+  "ad": "Değişim: From a recent order, I want to return the hose, backpack, and…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I am Isabella Johansson, and I live in zipcode 32286. From a recent order, I want to return the hose, backpack, and exchange the hiking boots to the exact same item but a waterproof variant. Make sure I mention the two requests at the same time, and if the agent says they can only do one, I prefer to do the exchange. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "d8c3f38641d870a5"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 27",
+  "tau2_id": "27",
+  "altin_eylemler": [
+    {
+      "action_id": "27_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Isabella",
+        "last_name": "Johansson",
+        "zip": "32286"
+      },
+      "info": null
+    },
+    {
+      "action_id": "27_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "isabella_johansson_2152"
+      },
+      "info": null
+    },
+    {
+      "action_id": "27_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3792453"
+      },
+      "info": null
+    },
+    {
+      "action_id": "27_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W7181492"
+      },
+      "info": null
+    },
+    {
+      "action_id": "27_4",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "7363354090"
+      },
+      "info": null
+    },
+    {
+      "action_id": "27_5",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W7181492",
+        "item_ids": [
+          "8118291112"
+        ],
+        "new_item_ids": [
+          "8277474082"
+        ],
+        "payment_method_id": "paypal_3024827"
+      },
+      "info": null
+    }
+  ]
+}

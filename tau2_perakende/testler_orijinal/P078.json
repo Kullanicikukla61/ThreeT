@@ -1,0 +1,58 @@
+{
+  "id": "P078",
+  "ad": "Adres + Ürün değiştirme + İptal: I have a couple requests. For order #W5056519, I want to change…",
+  "etiketler": [
+    "adres",
+    "iptal",
+    "urun_degistirme"
+  ],
+  "mesaj": "My name is Yara Muller and my email is yara.muller9246@example.com. I have a couple requests. For order #W5056519, I want to change the address to be the same as order #W8277957. For order #W5056519, I want to exchange Makeup Kit {'skin tone': 'light', 'kit size': 'professional', 'brand': 'Brand B'} to {'skin tone': 'dark', 'brand': 'Brand A'}. Finally, I want to cancel order #W5995614 because I ordered by mistake. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "c861ae45dcd8b010"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 78",
+  "tau2_id": "78",
+  "altin_eylemler": [
+    {
+      "action_id": "78_0",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W5056519",
+        "address1": "380 Maple Drive",
+        "address2": "Suite 960",
+        "city": "San Diego",
+        "country": "USA",
+        "state": "CA",
+        "zip": "92101"
+      },
+      "info": null
+    },
+    {
+      "action_id": "78_1",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W5056519",
+        "item_ids": [
+          "7902309762"
+        ],
+        "new_item_ids": [
+          "1573035764"
+        ],
+        "payment_method_id": "credit_card_3095586"
+      },
+      "info": null
+    },
+    {
+      "action_id": "78_2",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W5995614",
+        "reason": "ordered by mistake"
+      },
+      "info": null
+    }
+  ]
+}

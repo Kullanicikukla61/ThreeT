@@ -1,0 +1,43 @@
+{
+  "id": "P074",
+  "ad": "İptal + Ürün değiştirme: I recently bought a laptop, but I want to exchange it to…",
+  "etiketler": [
+    "iptal",
+    "urun_degistirme"
+  ],
+  "mesaj": "I name is Lei Li and my zip code is 85033. I recently bought a laptop, but I want to exchange it to i9 CPU. If multiple storage options are available, I prefer 256GB SSD. If multiple colors are available, I prefer silver. I also have a pending order with five items (I don't remember order ID), and I want to cancel it because I no longer need them. I don't have an email. If the agent asks for payment method for the order modification, say I want to use my credit card. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "710c4469f99518bd"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 74",
+  "tau2_id": "74",
+  "altin_eylemler": [
+    {
+      "action_id": "74_0",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W3189752",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "74_1",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W5166363",
+        "item_ids": [
+          "3334537816"
+        ],
+        "new_item_ids": [
+          "3265035808"
+        ],
+        "payment_method_id": "credit_card_4466831"
+      },
+      "info": null
+    }
+  ]
+}

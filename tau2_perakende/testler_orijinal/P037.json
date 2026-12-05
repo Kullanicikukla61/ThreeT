@@ -1,0 +1,63 @@
+{
+  "id": "P037",
+  "ad": "Ürün değiştirme: I just placed an order but I realize that my card has…",
+  "etiketler": [
+    "urun_degistirme"
+  ],
+  "mesaj": "My name is Daiki Sanchez, and I live in 46236, my email is daikisanchez1479@example.com. I just placed an order but I realize that my card has only $1150 credit left, but the order total is more than $1160. I wonder if the agent can help split the payment with another card. If that is not possible, I ask the agent what the most expensive item and its price, and whether I can just cancel that item. If that is not possible, I ask if I can switch all items to their cheapest options and bring the cost down to $1150. If that is possible, confirm and ask the agent to do it. If that is not possible, I ask the agent to just cancel the order so that I can order again. . Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "f73c60258fae7c0f"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 37",
+  "tau2_id": "37",
+  "altin_eylemler": [
+    {
+      "action_id": "37_0",
+      "name": "find_user_id_by_email",
+      "arguments": {
+        "email": "daikisanchez1479@example.com"
+      },
+      "info": null
+    },
+    {
+      "action_id": "37_1",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Daiki",
+        "last_name": "Sanchez",
+        "zip": "46236"
+      },
+      "info": null
+    },
+    {
+      "action_id": "37_2",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "daiki_sanchez_3253"
+      },
+      "info": null
+    },
+    {
+      "action_id": "37_9",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W9348897",
+        "item_ids": [
+          "6117189161",
+          "7453605304",
+          "3799046073"
+        ],
+        "new_item_ids": [
+          "6700049080",
+          "5320792178",
+          "3234800602"
+        ],
+        "payment_method_id": "credit_card_8853416"
+      },
+      "info": null
+    }
+  ]
+}

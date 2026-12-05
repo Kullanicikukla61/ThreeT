@@ -1,0 +1,74 @@
+{
+  "id": "P087",
+  "ad": "Adres: I want to modify all my pending order address to the Washington…",
+  "etiketler": [
+    "adres"
+  ],
+  "mesaj": "I name is Yusuf Hernandez and my email is yusuf.hernandez8836@example.com. I want to modify all my pending order address to the Washington DC address (which I do not want to reveal but is in one of the orders), along with my user default address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "bf13c6cc2d8a58c0"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 87",
+  "tau2_id": "87",
+  "altin_eylemler": [
+    {
+      "action_id": "87_0",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W2166301",
+        "address1": "565 Maple Drive",
+        "address2": "Suite 501",
+        "city": "Washington",
+        "country": "USA",
+        "state": "DC",
+        "zip": "20307"
+      },
+      "info": null
+    },
+    {
+      "action_id": "87_1",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W2466703",
+        "address1": "565 Maple Drive",
+        "address2": "Suite 501",
+        "city": "Washington",
+        "country": "USA",
+        "state": "DC",
+        "zip": "20307"
+      },
+      "info": null
+    },
+    {
+      "action_id": "87_2",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W6832752",
+        "address1": "565 Maple Drive",
+        "address2": "Suite 501",
+        "city": "Washington",
+        "country": "USA",
+        "state": "DC",
+        "zip": "20307"
+      },
+      "info": null
+    },
+    {
+      "action_id": "87_3",
+      "name": "modify_user_address",
+      "arguments": {
+        "user_id": "yusuf_hernandez_6785",
+        "address1": "565 Maple Drive",
+        "address2": "Suite 501",
+        "city": "Washington",
+        "country": "USA",
+        "state": "DC",
+        "zip": "20307"
+      },
+      "info": null
+    }
+  ]
+}

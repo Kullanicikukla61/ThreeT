@@ -1,0 +1,61 @@
+{
+  "id": "P066",
+  "ad": "İptal: I want to change the luggage set in my order for a…",
+  "etiketler": [
+    "iptal"
+  ],
+  "mesaj": "I am Aarav Lee. I live in Phoenix, AZ 85025. I want to change the luggage set in my order for a coat. My goal is to change the order. If there is no way to do that, return the item specifically. If there are any issues, cancel the entire order. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "b7c79216290289d9"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 66",
+  "tau2_id": "66",
+  "altin_eylemler": [
+    {
+      "action_id": "66_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Aarav",
+        "last_name": "Lee",
+        "zip": "85025"
+      },
+      "info": null
+    },
+    {
+      "action_id": "66_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "aarav_lee_1982"
+      },
+      "info": null
+    },
+    {
+      "action_id": "66_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3361211"
+      },
+      "info": null
+    },
+    {
+      "action_id": "66_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3586556"
+      },
+      "info": null
+    },
+    {
+      "action_id": "66_4",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W3361211",
+        "reason": "no longer needed"
+      },
+      "info": null
+    }
+  ]
+}

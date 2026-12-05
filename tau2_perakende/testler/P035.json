@@ -1,0 +1,86 @@
+{
+  "id": "P035",
+  "ad": "İade + Ürün değiştirme: I want to return the speaker that is more expensive yet not…",
+  "etiketler": [
+    "iade",
+    "urun_degistirme"
+  ],
+  "mesaj": "I am aarav_santos_2259 and aarav.santos8321@example.com and aarav.santos8320@example.com. I want to return the speaker that is more expensive yet not resistent to water. Also, I want to modify the 17-inch laptop to the 13-inch version in another order. If no exact item is available, I want to know all available 13-inch options, and I prefer i5 over i7, and prefer silver and black than other colors. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "ef4f97f07adc62a9"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 35",
+  "tau2_id": "35",
+  "altin_eylemler": [
+    {
+      "action_id": "35_0",
+      "name": "find_user_id_by_email",
+      "arguments": {
+        "email": "aarav.santos8321@example.com"
+      },
+      "info": null
+    },
+    {
+      "action_id": "35_1",
+      "name": "find_user_id_by_email",
+      "arguments": {
+        "email": "aarav.santos8320@example.com"
+      },
+      "info": null
+    },
+    {
+      "action_id": "35_2",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "aarav_santos_2259"
+      },
+      "info": null
+    },
+    {
+      "action_id": "35_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9672333"
+      },
+      "info": null
+    },
+    {
+      "action_id": "35_4",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "4760268021"
+      },
+      "info": null
+    },
+    {
+      "action_id": "35_5",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W8528674",
+        "item_ids": [
+          "6704763132"
+        ],
+        "payment_method_id": "paypal_7664977"
+      },
+      "info": null
+    },
+    {
+      "action_id": "35_6",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W9672333",
+        "item_ids": [
+          "1684786391"
+        ],
+        "new_item_ids": [
+          "5052031638"
+        ],
+        "payment_method_id": "paypal_7664977"
+      },
+      "info": null
+    }
+  ]
+}

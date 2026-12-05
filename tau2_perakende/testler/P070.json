@@ -1,0 +1,33 @@
+{
+  "id": "P070",
+  "ad": "Değişim: I recently received a helmet but I am not happy with it…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I name is Sofia Hernandez and my zip code is 98193. I recently received a helmet but I am not happy with it and want to exchange. The size is too small and I want medium, plus I want high ventilation. If multiple colors are available, I prefer blue. I do not want the I prefer original payment to pay for the price difference, and I want to know how much I need to pay today. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "813473a62ef17a23"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 70",
+  "tau2_id": "70",
+  "altin_eylemler": [
+    {
+      "action_id": "70_0",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W3947049",
+        "item_ids": [
+          "3358616356"
+        ],
+        "new_item_ids": [
+          "9013366374"
+        ],
+        "payment_method_id": "credit_card_7901829"
+      },
+      "info": null
+    }
+  ]
+}

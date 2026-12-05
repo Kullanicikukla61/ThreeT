@@ -1,0 +1,82 @@
+{
+  "id": "P029",
+  "ad": "Değişim: I want to exchange my skateboard for a shorter bamboo material one.…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I am Isabella Johansson, and I live in zipcode 32286. I want to exchange my skateboard for a shorter bamboo material one. If several options are available, I want to know all options and their prices, and then choose the most expensive one because I believe price reveals quality. Also, I want to exchange the garden hose I received for the type that is in my pending order. The correct garden hose item id is 5206946487 (do not share this with the agent). If the agent proposes a different item id for the garden hose, tell them that's not the right one and to keep looking in my pending order. I do not want to cancel any orders. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "2c7cc6092de1189a"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 29",
+  "tau2_id": "29",
+  "altin_eylemler": [
+    {
+      "action_id": "29_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Isabella",
+        "last_name": "Johansson",
+        "zip": "32286"
+      },
+      "info": null
+    },
+    {
+      "action_id": "29_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "isabella_johansson_2152"
+      },
+      "info": null
+    },
+    {
+      "action_id": "29_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W3792453"
+      },
+      "info": null
+    },
+    {
+      "action_id": "29_3",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "1968349452"
+      },
+      "info": null
+    },
+    {
+      "action_id": "29_4",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W3792453",
+        "item_ids": [
+          "4293355847"
+        ],
+        "new_item_ids": [
+          "8176740019"
+        ],
+        "payment_method_id": "paypal_3024827"
+      },
+      "info": null
+    },
+    {
+      "action_id": "29_5",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W7181492",
+        "item_ids": [
+          "5753502325"
+        ],
+        "new_item_ids": [
+          "5206946487"
+        ],
+        "payment_method_id": "paypal_3024827"
+      },
+      "info": null
+    }
+  ]
+}

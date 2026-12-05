@@ -1,0 +1,33 @@
+{
+  "id": "P106",
+  "ad": "Değişim: I want to exchange my T-Shirt because it is too big, one…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I name is Sofia Thomas and my emails are sofia.thomas3019@example.com and sofia.thomas3069@example.com. I want to exchange my T-Shirt because it is too big, one size smaller would be good. I like the cotton feeling. If multiple colors are available, I prefer black. . Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "622a8aaf8af1484b"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 106",
+  "tau2_id": "106",
+  "altin_eylemler": [
+    {
+      "action_id": "107_0",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W3388163",
+        "item_ids": [
+          "9354168549"
+        ],
+        "new_item_ids": [
+          "2060066974"
+        ],
+        "payment_method_id": "paypal_5334408"
+      },
+      "info": null
+    }
+  ]
+}

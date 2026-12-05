@@ -1,0 +1,67 @@
+{
+  "id": "P018",
+  "ad": "Değişim: I want to return the office chair because it came with some…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I am Mei Davis in zipcode 80217. I want to return the office chair because it came with some broken pieces. But if the agent asks I for confirm, I say I want to rethink for a while, and then change my mind to exchange for the same item. If the agent mentions that the same product is not available, ask for a gray office chair with fixed armrest made of leather instead. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "666390024efe2e0d"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 18",
+  "tau2_id": "18",
+  "altin_eylemler": [
+    {
+      "action_id": "18_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Mei",
+        "last_name": "Davis",
+        "zip": "80217"
+      },
+      "info": null
+    },
+    {
+      "action_id": "18_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "mei_davis_8935"
+      },
+      "info": null
+    },
+    {
+      "action_id": "18_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2890441"
+      },
+      "info": null
+    },
+    {
+      "action_id": "18_3",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "4794339885"
+      },
+      "info": null
+    },
+    {
+      "action_id": "18_4",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W2890441",
+        "item_ids": [
+          "8069050545"
+        ],
+        "new_item_ids": [
+          "1071497737"
+        ],
+        "payment_method_id": "credit_card_1061405"
+      },
+      "info": null
+    }
+  ]
+}

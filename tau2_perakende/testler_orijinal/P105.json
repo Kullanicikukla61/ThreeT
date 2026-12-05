@@ -1,0 +1,36 @@
+{
+  "id": "P105",
+  "ad": "Değişim: For order #W4316152, I want to exchange one Tea Kettle {'material': 'glass',…",
+  "etiketler": [
+    "degisim"
+  ],
+  "mesaj": "I name is Aarav Anderson and my zip code is 19031. For order #W4316152, I want to exchange one Tea Kettle {'material': 'glass', 'capacity': '2 liters', 'stovetop compatibility': 'induction'} to {'material': 'ceramic', 'stovetop compatibility': 'gas'}; and another Tea Kettle {'material': 'glass', 'capacity': '2 liters', 'stovetop compatibility': 'induction'} to {'capacity': '1.5 liters', 'stovetop compatibility': 'gas'}; I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "8c359340612f66ae"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 105",
+  "tau2_id": "105",
+  "altin_eylemler": [
+    {
+      "action_id": "106_0",
+      "name": "exchange_delivered_order_items",
+      "arguments": {
+        "order_id": "#W4316152",
+        "item_ids": [
+          "7292993796",
+          "7292993796"
+        ],
+        "new_item_ids": [
+          "3761330360",
+          "9647374798"
+        ],
+        "payment_method_id": "gift_card_7245904"
+      },
+      "info": null
+    }
+  ],
+  "not": "τ²-bench'in doğru cevabındaki bir yazma eylemi hata veriyor: exchange_delivered_order_items: Error: Insufficient gift card balance to pay for the price difference"
+}

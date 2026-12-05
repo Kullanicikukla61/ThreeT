@@ -1,0 +1,36 @@
+{
+  "id": "P081",
+  "ad": "İptal: Due to some life changes, I no longer need hiking boots, watch,…",
+  "etiketler": [
+    "iptal"
+  ],
+  "mesaj": "I name is James Kim and my email is james.kim1995@example.com. Due to some life changes, I no longer need hiking boots, watch, keyboard, charger, jacket, and running shoes. If cancelling part of the order is not possible, I don't care, just cancel the whole order. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "301efdbd461a3369"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 81",
+  "tau2_id": "81",
+  "altin_eylemler": [
+    {
+      "action_id": "81_0",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W3289292",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "81_1",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W9722559",
+        "reason": "no longer needed"
+      },
+      "info": null
+    }
+  ]
+}

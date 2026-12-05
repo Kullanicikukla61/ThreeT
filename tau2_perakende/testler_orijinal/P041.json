@@ -1,0 +1,126 @@
+{
+  "id": "P041",
+  "ad": "Adres + Ürün değiştirme: I just created my user id mei_patel_7272 and ordered some things, but…",
+  "etiketler": [
+    "adres",
+    "urun_degistirme"
+  ],
+  "mesaj": "My name is Mei Patel, and I live in 445 Maple Drive, Suite 394, Fort Worth, Texas, 76165. I just created my user id mei_patel_7272 and ordered some things, but I have two problems: first, the 1000-piece intermediate jigsaw might be too hard for my little kid, I wonder if I can change it to the easiest one with fewest pieces; second, I might have typed my address wrong. I want to check it, and potentially correct all order addresses and my user address. Make sure I mention these two problems at the same time in the same order. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "cabf5a218f763249"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 41",
+  "tau2_id": "41",
+  "altin_eylemler": [
+    {
+      "action_id": "41_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Mei",
+        "last_name": "Patel",
+        "zip": "76165"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "mei_patel_7272"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9583042"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4082615"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_4",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W9583042",
+        "address1": "445 Maple Drive",
+        "address2": "Suite 394",
+        "city": "Fort Worth",
+        "state": "TX",
+        "country": "USA",
+        "zip": "76165"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_5",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W4082615",
+        "address1": "445 Maple Drive",
+        "address2": "Suite 394",
+        "city": "Fort Worth",
+        "state": "TX",
+        "country": "USA",
+        "zip": "76165"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_6",
+      "name": "modify_user_address",
+      "arguments": {
+        "user_id": "mei_patel_7272",
+        "address1": "445 Maple Drive",
+        "address2": "Suite 394",
+        "city": "Fort Worth",
+        "state": "TX",
+        "country": "USA",
+        "zip": "76165"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_7",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "1808611083"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_8",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4082615"
+      },
+      "info": null
+    },
+    {
+      "action_id": "41_9",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W4082615",
+        "item_ids": [
+          "9779102705"
+        ],
+        "new_item_ids": [
+          "1096508426"
+        ],
+        "payment_method_id": "paypal_4768213"
+      },
+      "info": null
+    }
+  ]
+}

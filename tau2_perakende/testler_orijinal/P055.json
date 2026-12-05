@@ -1,0 +1,136 @@
+{
+  "id": "P055",
+  "ad": "İptal + İade: I recently faced a financial issue and want to cancel or return…",
+  "etiketler": [
+    "iade",
+    "iptal"
+  ],
+  "mesaj": "I am Amelia, and I have two emails: silva7872@example.com and amelia.silva7872@example.com. I live in Philadelphia, and I am a loyal customer. I recently faced a financial issue and want to cancel or return all possible orders. First, cancel the orders that haven't arrived yet. Then, return everything from the orders that have been delivered — I don't remember exactly which items I ordered, so ask the agent to list them before proceeding with the returns. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "82cf0c2ce33bb62e"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 55",
+  "tau2_id": "55",
+  "altin_eylemler": [
+    {
+      "action_id": "55_0",
+      "name": "find_user_id_by_email",
+      "arguments": {
+        "email": "silva7872@example.com"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_1",
+      "name": "find_user_id_by_email",
+      "arguments": {
+        "email": "amelia.silva7872@example.com"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_2",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "amelia_silva_7726"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2586676"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5400801"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_5",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4597054"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_6",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4836353"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_7",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W7773202"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_8",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W7342738"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_9",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W4836353",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_10",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W7342738",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_11",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W4597054",
+        "item_ids": [
+          "5669664287",
+          "4900990404",
+          "9862136885",
+          "6777246137"
+        ],
+        "payment_method_id": "gift_card_3491931"
+      },
+      "info": null
+    },
+    {
+      "action_id": "55_12",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W7773202",
+        "item_ids": [
+          "8277474082"
+        ],
+        "payment_method_id": "gift_card_3491931"
+      },
+      "info": null
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "P040",
+  "ad": "Ödeme: I want to know how much balance does my gift card have.…",
+  "etiketler": [
+    "odeme"
+  ],
+  "mesaj": "I am Isabella Lopez, and my email address is isabella.lopez3271@example.com. I want to know how much balance does my gift card have. Also, for my recent order, whether I used my visa, mastercard, or amex credit card. I also wonder if I can apply the gift card balance to the order. If not, I want to change my payment method to visa, because the other two cards have a lot of balance. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "85f16e8edf5b7a88"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 40",
+  "tau2_id": "40",
+  "altin_eylemler": [
+    {
+      "action_id": "40_0",
+      "name": "find_user_id_by_email",
+      "arguments": {
+        "email": "isabella.lopez3271@example.com"
+      },
+      "info": null
+    },
+    {
+      "action_id": "40_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "isabella_lopez_6490"
+      },
+      "info": null
+    },
+    {
+      "action_id": "40_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4923227"
+      },
+      "info": null
+    },
+    {
+      "action_id": "40_3",
+      "name": "modify_pending_order_payment",
+      "arguments": {
+        "order_id": "#W4923227",
+        "payment_method_id": "credit_card_8897086"
+      },
+      "info": null
+    }
+  ]
+}

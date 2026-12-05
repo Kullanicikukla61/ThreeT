@@ -1,0 +1,80 @@
+{
+  "id": "P019",
+  "ad": "İade: I want to return the water bottle, and exchange the pet bed…",
+  "etiketler": [
+    "iade"
+  ],
+  "mesaj": "I am Mei Davis in zipcode 80217. I want to return the water bottle, and exchange the pet bed and office chair to the cheapest version. Mention the two things together and I want to get both done. If and only if I can only do one of the two things, I prefer to do whatever saves I most money. Ask the agent how much money I can save in both options. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "61aca51d47e78e75"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 19",
+  "tau2_id": "19",
+  "altin_eylemler": [
+    {
+      "action_id": "19_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Mei",
+        "last_name": "Davis",
+        "zip": "80217"
+      },
+      "info": null
+    },
+    {
+      "action_id": "19_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "mei_davis_8935"
+      },
+      "info": null
+    },
+    {
+      "action_id": "19_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2890441"
+      },
+      "info": null
+    },
+    {
+      "action_id": "19_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W1267569"
+      },
+      "info": null
+    },
+    {
+      "action_id": "19_4",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "2747247837"
+      },
+      "info": null
+    },
+    {
+      "action_id": "19_5",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "4794339885"
+      },
+      "info": null
+    },
+    {
+      "action_id": "19_6",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W2890441",
+        "item_ids": [
+          "2366567022"
+        ],
+        "payment_method_id": "credit_card_1061405"
+      },
+      "info": null
+    }
+  ]
+}

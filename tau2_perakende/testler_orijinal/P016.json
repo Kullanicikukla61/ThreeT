@@ -1,0 +1,99 @@
+{
+  "id": "P016",
+  "ad": "İptal + İade: I want to cancel all pending orders (since they are no longer…",
+  "etiketler": [
+    "iade",
+    "iptal"
+  ],
+  "mesaj": "I am Fatima Johnson in zipcode 78712. I want to cancel all pending orders (since they are no longer needed) and return the watch I have received (but nothing else), and I want to know the total amount I can get back. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "2b2034e83475877a"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 16",
+  "tau2_id": "16",
+  "altin_eylemler": [
+    {
+      "action_id": "16_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Fatima",
+        "last_name": "Johnson",
+        "zip": "78712"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "fatima_johnson_7581"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5199551"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W8665881"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9389413"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_5",
+      "name": "calculate",
+      "arguments": {
+        "expression": "3131.1 + 4777.75 + 367.38"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_6",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W5199551",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_7",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W8665881",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "16_8",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W9389413",
+        "item_ids": [
+          "2554056026"
+        ],
+        "payment_method_id": "paypal_5364164"
+      },
+      "info": null
+    }
+  ]
+}

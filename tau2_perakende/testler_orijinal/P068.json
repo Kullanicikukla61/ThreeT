@@ -1,0 +1,54 @@
+{
+  "id": "P068",
+  "ad": "Bilgi: I want to check how much I paid for the order that…",
+  "etiketler": [
+    "bilgi"
+  ],
+  "mesaj": "I am user noah_ito_3850 living in Seattle WA 98187. I want to check how much I paid for the order that I most recently placed. I am not sure how long ago the order was placed. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "8c359340612f66ae"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 68",
+  "tau2_id": "68",
+  "altin_eylemler": [
+    {
+      "action_id": "68_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Noah",
+        "last_name": "Ito",
+        "zip": "98178"
+      },
+      "info": null
+    },
+    {
+      "action_id": "68_1",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Noah",
+        "last_name": "Ito",
+        "zip": "98187"
+      },
+      "info": null
+    },
+    {
+      "action_id": "68_2",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "noah_ito_3850"
+      },
+      "info": null
+    },
+    {
+      "action_id": "68_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W6729841"
+      },
+      "info": null
+    }
+  ]
+}

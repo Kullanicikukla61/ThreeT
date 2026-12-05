@@ -1,0 +1,48 @@
+{
+  "id": "P072",
+  "ad": "Adres + Ürün değiştirme: I made some mistake and sent an order my son's address in…",
+  "etiketler": [
+    "adres",
+    "urun_degistirme"
+  ],
+  "mesaj": "I name is Ivan Khan and my zip code is 28243. I made some mistake and sent an order my son's address in Washington DC, and I want to modify it to my default address in Charlotte instead (I do not want to mention it, but it is in my user profile the agent can look up) because he is coming back home. I also want to adjust the desk lamp to be black color, and the backpack to be medium size and polyester material instead. If multiple colors are available for the backpack, I prefer grey. If the agent asks for payment method, I say gift card initially, but when the agent asks I to confirm before proceeding, I change my mind to using PayPal, and also decide to only modify the backpack. Make sure I briefly mention the two things at the same time at the beginning, but first mention the modification then the address. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "9eb29e5d49c13981"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 72",
+  "tau2_id": "72",
+  "altin_eylemler": [
+    {
+      "action_id": "72_0",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W5270061",
+        "address1": "159 Hickory Lane",
+        "address2": "Suite 995",
+        "city": "Charlotte",
+        "country": "USA",
+        "state": "NC",
+        "zip": "28243"
+      },
+      "info": null
+    },
+    {
+      "action_id": "72_1",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W5270061",
+        "item_ids": [
+          "2492465580"
+        ],
+        "new_item_ids": [
+          "5917587651"
+        ],
+        "payment_method_id": "paypal_7729105"
+      },
+      "info": null
+    }
+  ]
+}

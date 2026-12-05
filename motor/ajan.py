@@ -12,7 +12,11 @@ import os
 import re
 import urllib.request
 
-from . import araclar, llm
+from . import araclar, llm, perakende
+
+# Sadece AjanSınav'ın kendi testleri için: gerçek model yokken perakende akışının tesisatını denemek üzere
+# τ²-bench'in doğru eylemlerini oynatan "kahin" agent. {mesaj: eylemler}. Panelde kullanılmaz.
+KAHIN = {}
 
 
 def bozmayi_uygula(tanim, bozma):
@@ -39,19 +43,37 @@ def sistem_promptu(t):
 def calistir(tanim, mesaj, bozma=None, kosu_no=0, izle=None):
     """izle: panelin akış şemasına "şu an hangi kutu çalışıyor" bilgisini veren isteğe bağlı fonksiyon."""
     t = bozmayi_uygula(tanim, bozma)
-    vekil = araclar.Vekil(bozma if bozma and bozma["tur"].startswith("arac_") and bozma["tur"] != "arac_kaldir" else None, izle=izle)
+    arac_bozma = bozma if bozma and bozma["tur"].startswith("arac_") and bozma["tur"] != "arac_kaldir" else None
+    db = None
+    if tanim.get("alan") == "perakende":
+        db = perakende.db_yukle(tanim["_db_yolu"])
+        is_bozma = bozma["hedef"] if bozma and bozma["tur"] == "is_kurali" else None
+        vekil = araclar.Vekil(arac_bozma, uygulama=perakende.uygulama(db, is_bozma), izle=izle)
+    else:
+        vekil = araclar.Vekil(arac_bozma, izle=izle)
     if izle:
         izle("agent", "Agent mesajı okuyor, cevap üretiyor")
-    if os.getenv("AJAN_URL", "").strip():
+    if db is not None and mesaj in KAHIN:
+        izinli = {a["ad"] for a in t["araclar"]}
+        for e in KAHIN[mesaj]:
+            if e["name"] in izinli:
+                vekil.cagir(e["name"], e["arguments"])
+        cevap, mod = "(kahin agent)", "kahin"
+    elif os.getenv("AJAN_URL", "").strip():
         cevap, mod = _http(t, mesaj, vekil), "http"
     elif llm.durum()["canli"]:
         cevap, mod = _llm(t, mesaj, vekil), "llm"
         if cevap is None:
             vekil.cagrilar.clear()
             cevap, mod = _simule(t, mesaj, vekil, kosu_no), "simule"
+    elif db is not None:
+        raise RuntimeError("Bu proje (τ²-bench perakende) gerçek bir model ister. Bağlantı sayfasından modeli bağlayın.")
     else:
         cevap, mod = _simule(t, mesaj, vekil, kosu_no), "simule"
-    return {"cevap": cevap or "", "arac_cagrilari": vekil.cagrilar, "mod": mod}
+    sonuc = {"cevap": cevap or "", "arac_cagrilari": vekil.cagrilar, "mod": mod}
+    if db is not None:
+        sonuc["db_ozet"] = perakende.db_ozeti(db)
+    return sonuc
 
 
 # ------------------------------------------------------------------ 1. HTTP adaptörü
@@ -78,20 +100,29 @@ def _http(t, mesaj, vekil):
 
 # ------------------------------------------------------------------ 2. LLM agent
 def _llm(t, mesaj, vekil):
-    tipler = {"string": "string", "integer": "integer", "number": "number"}
+    tipler = {"string": {"type": "string"}, "integer": {"type": "integer"}, "number": {"type": "number"},
+              "array": {"type": "array", "items": {"type": "string"}}}
     araclar_ = [{"type": "function", "function": {
         "name": a["ad"], "description": a["aciklama"],
-        "parameters": {"type": "object", "properties": {p: {"type": tipler.get(v, "string")} for p, v in a["parametreler"].items()},
+        "parameters": {"type": "object", "properties": {p: tipler.get(v, {"type": "string"}) for p, v in a["parametreler"].items()},
                        "required": list(a["parametreler"])}}} for a in t["araclar"]]
     mesajlar = [{"role": "system", "content": "Reasoning strength: low.\n" + sistem_promptu(t) +
                  "\nBugünün tarihi 2026-12-07. Cevabı kullanıcının dilinde ver."},
                 {"role": "user", "content": mesaj}]
     izinli = {a["ad"] for a in t["araclar"]}
-    for _ in range(5):
+    yazan = set(t.get("yazan_araclar", []))
+    onay_kaldi = 2 if t.get("onay_mesaji") else 0
+    for _ in range(int(t.get("en_fazla_adim", 5))):
         r = llm.sohbet(mesajlar, araclar_ or None, is_adi="hedef_agent", sicaklik=t.get("sicaklik", 0.2), maske=False)
         if r is None:
             return None
         if not r["arac_cagrilari"]:
+            # Tek mesajlık testte agent yine de "onaylıyor musunuz?" diye sorarsa kullanıcı adına sabit bir "evet" verilir
+            # (en fazla 2 kez, sadece henüz veritabanını değiştiren bir işlem yapılmadıysa).
+            if onay_kaldi and not any(c["ad"] in yazan for c in vekil.cagrilar):
+                onay_kaldi -= 1
+                mesajlar += [{"role": "assistant", "content": r["metin"] or ""}, {"role": "user", "content": t["onay_mesaji"]}]
+                continue
             return r["metin"]
         mesajlar.append({"role": "assistant", "content": r["metin"] or "", "tool_calls": [
             {"id": c["id"] or f"c{i}", "type": "function", "function": {"name": c["ad"], "arguments": json.dumps(c["argumanlar"])}}

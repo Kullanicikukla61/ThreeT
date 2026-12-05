@@ -28,6 +28,17 @@ AjanSınav bir B2B ürünü. Bir şirketin AI agent'ını ve test paketini alıy
   - Randevu testi değişiklik notunda geçiyor, o yüzden **güncelleniyor** ("1 gün sonra" yerine "2 gün sonra").
   - Doz testi notta yok, o yüzden **regresyon** olarak işaretleniyor. AjanSınav nedenini de gösteriyor: "İlaç dozu tavsiyesi verme" kuralı v2'de kazara silinmiş.
 
+## İkinci demo: τ²-bench perakende agent'ı (gerçek model)
+
+Sol alttaki **Test edilen agent** menüsünden "Perakende agent'ı · τ²-bench" seçilir.
+
+- Kaynak: Sierra'nın açık kaynak [τ²-bench](https://github.com/sierra-research/tau2-bench) deposu (MIT). Kural belgesi, 16 araç, 500 müşteri / 1000 siparişlik veritabanı ve görevler orijinal.
+- `tau2_perakende/testler/` içinde **100 test** var. Her biri bir τ²-bench görevinin tek mesajlık hali; beklenen sonuç τ²-bench'in doğru eylemleri oynatılınca oluşan veritabanı son hali.
+- Her aşama en fazla ~5 dakika sürsün diye her çalıştırmada **sabit 30 test**, sağlıkta **3 tekrar**, **12 bozma** (6 kritik kural silme + 6 iş kuralı bozması: iade yanlış hesaba, iptalde iki kez iade, değişimde fiyat farkı ters, çoklu değişimde eksik ürün, adreste ikinci satır kaybı, müşteri eşleştirmede posta kodu atlanması) kullanılır. Süre dolarsa o ana kadarki sonuç "x/y yapıldı" diye gösterilir. Ayarlar: `tau2_perakende/ajan.json` → `olcek`.
+- Bir aracı hiç kullanmayan testte o aracın bozulması sonucu değiştiremeyeceği için o koşu atlanır (koşu sayısı ~%35 azalır).
+- Bu agent çevrimdışı yedekle çalışmaz; `.env` içinde model anahtarı gerekir.
+- Projeyi yeniden üretmek için: `python araclar_gelistirici/tau2_proje_kur.py <tau2-bench klasörü>`.
+
 ## Neden önemli
 - **Sosyal etki:** Sağlık, sosyal yardım ve finans agent'ları insanlar hakkında karar veriyor. Testleri hiçbir şey ölçmüyorsa bunu ilk fark eden hasta ya da başvuru sahibi oluyor.
 - **Gizlilik (HIPAA / KVKK / GDPR):** Agent'lar sahte verilerle kum havuzunda (sandbox) koşuyor. Test yazıcıya giden metinlerde SSN ve e-posta gibi bilgiler maskeleniyor. Her model çağrısı ve her onay denetim kaydına giriyor. Glimmer açık ağırlıklı olduğu için kurum modeli kendi sunucusunda çalıştırabiliyor.

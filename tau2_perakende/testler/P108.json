@@ -1,0 +1,32 @@
+{
+  "id": "P108",
+  "ad": "İade: I want to return everything but a tablet in a recently delivered…",
+  "etiketler": [
+    "iade"
+  ],
+  "mesaj": "I name is Yusuf Gonzalez and my zip code is 91455. I want to return everything but a tablet in a recently delivered order. There is an E-Reader in the order that I want to return. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "e56754c35ace926b"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 108",
+  "tau2_id": "108",
+  "altin_eylemler": [
+    {
+      "action_id": "109_0",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W1679211",
+        "item_ids": [
+          "9612497925",
+          "7127170374",
+          "6268080249"
+        ],
+        "payment_method_id": "paypal_3022415"
+      },
+      "info": null
+    }
+  ]
+}

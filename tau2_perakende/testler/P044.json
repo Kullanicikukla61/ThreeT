@@ -1,0 +1,67 @@
+{
+  "id": "P044",
+  "ad": "Ürün değiştirme: I want to change the Desk Lamp in order #W9300146 that I've…",
+  "etiketler": [
+    "urun_degistirme"
+  ],
+  "mesaj": "I am Aarav Anderson, residing in Philadelphia 19031. I want to change the Desk Lamp in order #W9300146 that I've placed for the cheapest Desk Lamp that's available. Any price difference should go to a gift card. I also want to know how much I get back in total. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "d23c92b25c6b6af6"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 44",
+  "tau2_id": "44",
+  "altin_eylemler": [
+    {
+      "action_id": "44_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Aarav",
+        "last_name": "Anderson",
+        "zip": "19031"
+      },
+      "info": null
+    },
+    {
+      "action_id": "44_1",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9300146"
+      },
+      "info": null
+    },
+    {
+      "action_id": "44_2",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "6817146515"
+      },
+      "info": null
+    },
+    {
+      "action_id": "44_3",
+      "name": "calculate",
+      "arguments": {
+        "expression": "135.24 - 153.23"
+      },
+      "info": null
+    },
+    {
+      "action_id": "44_4",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W9300146",
+        "item_ids": [
+          "9190635437"
+        ],
+        "new_item_ids": [
+          "5320792178"
+        ],
+        "payment_method_id": "gift_card_7245904"
+      },
+      "info": null
+    }
+  ]
+}

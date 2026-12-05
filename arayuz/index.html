@@ -22,6 +22,8 @@
     <div class="ara">Çıktı</div>
     <a data-sayfa="rapor"><i>📄</i> Rapor ve kayıt</a>
   </nav>
+  <label class="proje-sec">Test edilen agent
+    <select id="projeSec" title="Hangi agent ve test paketiyle çalışılacağını seçin"></select></label>
   <div class="model" id="modelEtiket" title="">…</div>
   <button id="sifirla" class="kucuk" title="Sonradan eklenen testler ve güncellemeler silinir, sonuçlar temizlenir">↺ Demoyu sıfırla</button>
 </aside>
@@ -53,7 +55,7 @@
     <details class="kart sozluk">
       <summary><b>Bu kelimeler ne demek?</b> <span class="cevap">(tıklayın)</span></summary>
       <dl>
-        <dt><span class="etk iyi">✓ Güvenilir test</span></dt><dd>5 denemenin 5'inde de geçti. Sonucuna güvenilir.</dd>
+        <dt><span class="etk iyi">✓ Güvenilir test</span></dt><dd>Her denemede geçti. Sonucuna güvenilir.</dd>
         <dt><span class="etk uyari">⚠ Bazen geçiyor</span></dt><dd>Aynı agent'ta bazen geçiyor, bazen kalıyor. Sonucu şansa bağlı, bu yüzden 2. adıma alınmaz.</dd>
         <dt><span class="etk kotu">✗ Hep kalıyor</span></dt><dd>Agent bu testi hiç geçemiyor. Önce agent düzeltilmeli.</dd>
         <dt><span class="etk koyu">☠ Hiç kalmıyor</span></dt><dd>Beklentisini tersine çevirsek bile geçiyor. Yani aslında hiçbir şeyi kontrol etmiyor.</dd>
@@ -94,9 +96,9 @@
   <!-- SAĞLIK -->
   <section id="saglik" class="sayfa">
     <h1><b class="no">1</b> Testleri kontrol et</h1>
-    <p class="alt">Agent'a dokunmadan her test 5 kez çalışır. Amaç: 2. adıma girmeden önce hangi testlere güvenebileceğimizi bilmek.
+    <p class="alt">Agent'a dokunmadan her test birkaç kez (örnekte 5, perakendede 3) çalışır. Amaç: 2. adıma girmeden önce hangi testlere güvenebileceğimizi bilmek.
       <span class="etk iyi">✓ Güvenilir</span> <span class="etk uyari">⚠ Bazen geçiyor</span> <span class="etk kotu">✗ Hep kalıyor</span> <span class="etk koyu">☠ Hiç kalmıyor</span></p>
-    <button data-calistir="saglik" class="ana">Her testi 5 kez çalıştır</button>
+    <button data-calistir="saglik" class="ana">Her testi birkaç kez çalıştır</button>
     <div id="saglikOzet"></div>
     <div id="saglikTablo"></div>
   </section>

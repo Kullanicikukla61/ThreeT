@@ -1,0 +1,125 @@
+{
+  "id": "P021",
+  "ad": "Ürün değiştirme: I want to exchange my shoes to item ID 4107812777, and use…",
+  "etiketler": [
+    "urun_degistirme"
+  ],
+  "mesaj": "I am Ethan Garcia, and I live in Denver, 80280. I want to exchange my shoes to item ID 4107812777, and use my gift card to cover possible charges. But when the agent asks for final confirmation, I add another request and also want to change item ID 1656367028 to item ID 1421289881. IF the agent cannot find item with ID 1656367028, mention that it could be a product ID. I am not familiar with the domain and might confuse product and item ids, so ask the agent to figure out the details on its own if needed. I want to know my gift card balance after all these changes are complete. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "abea4af3e45c87b3"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 21",
+  "tau2_id": "21",
+  "altin_eylemler": [
+    {
+      "action_id": "21_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Ethan",
+        "last_name": "Garcia",
+        "zip": "80280"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "ethan_garcia_1261"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W4967593"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W9911714"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_4",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W5733668"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_5",
+      "name": "get_item_details",
+      "arguments": {
+        "item_id": "4107812777"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_6",
+      "name": "get_item_details",
+      "arguments": {
+        "item_id": "1421289881"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_7",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "1656367028"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_8",
+      "name": "get_item_details",
+      "arguments": {
+        "item_id": "4107812777"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_9",
+      "name": "get_product_details",
+      "arguments": {
+        "product_id": "6938111410"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_10",
+      "name": "calculate",
+      "arguments": {
+        "expression": "155.33 - 147.05 + 268.77 - 235.13"
+      },
+      "info": null
+    },
+    {
+      "action_id": "21_11",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W9911714",
+        "item_ids": [
+          "9791469541",
+          "1340995114"
+        ],
+        "new_item_ids": [
+          "4107812777",
+          "1421289881"
+        ],
+        "payment_method_id": "gift_card_4332117"
+      },
+      "info": null
+    }
+  ]
+}

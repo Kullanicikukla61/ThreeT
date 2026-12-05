@@ -1,0 +1,66 @@
+{
+  "id": "P043",
+  "ad": "Adres: I ordered some things for my daughter but she has not received…",
+  "etiketler": [
+    "adres"
+  ],
+  "mesaj": "I am Lucas (lucas_santos_6600), I live in Denver CO 80239, and my daughter lives in Chicago. I ordered some things for my daughter but she has not received them, so I want to know which address the order was sent to, the tracking number, and if the order is still in transit. I also want to check if the storage of the tablet I ordered. Lastly, I want to change my default address to my daughter's address so that I don't have to change it every time I order something for her. I do not remember my email address Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "c1e892179841411a"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 43",
+  "tau2_id": "43",
+  "altin_eylemler": [
+    {
+      "action_id": "43_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Lucas",
+        "last_name": "Santos",
+        "zip": "80239"
+      },
+      "info": null
+    },
+    {
+      "action_id": "43_1",
+      "name": "get_user_details",
+      "arguments": {
+        "user_id": "lucas_santos_6600"
+      },
+      "info": null
+    },
+    {
+      "action_id": "43_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W1588712"
+      },
+      "info": null
+    },
+    {
+      "action_id": "43_3",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W7895761"
+      },
+      "info": null
+    },
+    {
+      "action_id": "43_4",
+      "name": "modify_user_address",
+      "arguments": {
+        "user_id": "lucas_santos_6600",
+        "address1": "943 Maple Drive",
+        "address2": "Suite 356",
+        "city": "Chicago",
+        "state": "IL",
+        "country": "USA",
+        "zip": "60621"
+      },
+      "info": null
+    }
+  ]
+}

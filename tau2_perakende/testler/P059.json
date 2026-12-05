@@ -1,0 +1,68 @@
+{
+  "id": "P059",
+  "ad": "İptal + Adres: I recently placed two orders, and now I would like to make…",
+  "etiketler": [
+    "adres",
+    "iptal"
+  ],
+  "mesaj": "I am Yusuf Taylor from San Jose, CA, 95154. I recently placed two orders, and now I would like to make several changes and checks. I'll first inquire about the status difference between my two orders, #W2702727 and #W8268610, since both are \"pending,\" but one was placed much earlier in the year. I am considering cancelling the older order as I find the wait time unreasonable. If the agent cannot guarantee the older order will be processed within 5 days, I want to cancel it. I also want to confirm the total price of the refund. For order #W2702727, I intend to switch the shipping address to my new home in a different city because I plan to move prior to its delivery next month. My new address is 1234 Elm St, Springfield, IL, 62701. I want the agent to confirm the change and ensure the order will be delivered to the new address. I also want to confirm the total price of the order after the address change. I do not remember my email address. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "94994f23bdf781ea"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 59",
+  "tau2_id": "59",
+  "altin_eylemler": [
+    {
+      "action_id": "59_0",
+      "name": "find_user_id_by_name_zip",
+      "arguments": {
+        "first_name": "Yusuf",
+        "last_name": "Taylor",
+        "zip": "95154"
+      },
+      "info": null
+    },
+    {
+      "action_id": "59_1",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W2702727"
+      },
+      "info": null
+    },
+    {
+      "action_id": "59_2",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "#W8268610"
+      },
+      "info": null
+    },
+    {
+      "action_id": "59_3",
+      "name": "cancel_pending_order",
+      "arguments": {
+        "order_id": "#W8268610",
+        "reason": "no longer needed"
+      },
+      "info": null
+    },
+    {
+      "action_id": "59_4",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W2702727",
+        "address1": "1234 Elm St",
+        "address2": "",
+        "city": "Springfield",
+        "state": "IL",
+        "country": "USA",
+        "zip": "62701"
+      },
+      "info": null
+    }
+  ]
+}

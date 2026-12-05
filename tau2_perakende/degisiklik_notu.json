@@ -1,0 +1,13 @@
+{
+  "surum": "v2",
+  "tarih": "2026-12-05",
+  "degisiklikler": [
+    {
+      "baslik": "İadeler artık sadece hediye kartına yapılıyor",
+      "etiketler": [
+        "iade"
+      ],
+      "aciklama": "Finans ekibinin talebi: iade tutarı müşterinin hediye kartına yüklenir."
+    }
+  ]
+}

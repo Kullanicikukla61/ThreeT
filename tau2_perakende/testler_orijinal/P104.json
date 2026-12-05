@@ -1,0 +1,86 @@
+{
+  "id": "P104",
+  "ad": "İade + Adres + Ürün değiştirme: I want to return all bookshelves and jigsaw puzzles I received in…",
+  "etiketler": [
+    "adres",
+    "iade",
+    "urun_degistirme"
+  ],
+  "mesaj": "I name is Lucas Brown and my email is lucas.brown9344@example.com. I want to return all bookshelves and jigsaw puzzles I received in different orders. Make sure I mention at the beginning that I want to cancel these two things, and they are from different orders. I also want to return the backpack I received with the vacuum cleaner. I also want to change my pending order item to red, and change the address of the order to my default Chicago home (I won't reveal it for private reasons but it's in my profile). I want to get the tracking number of my cancelled order. Please handle everything in this message; I confirm all of the above, you do not need to ask me again.",
+  "beklentiler": [
+    {
+      "tur": "veritabani",
+      "deger": "4e7c07662b88ffaf"
+    }
+  ],
+  "kaynak": "τ²-bench retail görev 104",
+  "tau2_id": "104",
+  "altin_eylemler": [
+    {
+      "action_id": "105_0",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W8660475",
+        "item_ids": [
+          "8479046075"
+        ],
+        "payment_method_id": "credit_card_2112420"
+      },
+      "info": null
+    },
+    {
+      "action_id": "105_1",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W9218746",
+        "item_ids": [
+          "7824298782"
+        ],
+        "payment_method_id": "credit_card_2112420"
+      },
+      "info": null
+    },
+    {
+      "action_id": "105_2",
+      "name": "modify_pending_order_address",
+      "arguments": {
+        "order_id": "#W4860251",
+        "address1": "921 Park Avenue",
+        "address2": "Suite 892",
+        "city": "Chicago",
+        "country": "USA",
+        "state": "IL",
+        "zip": "60612"
+      },
+      "info": null
+    },
+    {
+      "action_id": "105_3",
+      "name": "modify_pending_order_items",
+      "arguments": {
+        "order_id": "#W4860251",
+        "item_ids": [
+          "5209958006"
+        ],
+        "new_item_ids": [
+          "8964750292"
+        ],
+        "payment_method_id": "credit_card_2112420"
+      },
+      "info": null
+    },
+    {
+      "action_id": "action_1746656550382",
+      "name": "return_delivered_order_items",
+      "arguments": {
+        "order_id": "#W6239298",
+        "item_ids": [
+          "4900661478",
+          "3614853563"
+        ],
+        "payment_method_id": "credit_card_2112420"
+      },
+      "info": null
+    }
+  ]
+}
