@@ -661,13 +661,30 @@ class Hat:
                  ", ".join(f"{f['id']} {f['tur']}" for f in kural_farki))
         sonuclar, olcmeyen = [], []
         self.akis_basla("bakim")
-        for i, t in enumerate(self.testler):
-            self.is_durumu["ilerleme"] = int(100 * i / len(self.testler))
-            self.adim("girdi", f"Loading the agent's new version ({self.tanim_yeni.get('surum')})", f"Test {t['id']} ({i + 1}/{len(self.testler)}) on the new version")
-            gecen = sum(hakem.degerlendir(t, self._kos(self.tanim_yeni, t) if k == 0 else
-                                          ajan.calistir(self.tanim_yeni, t["mesaj"], kosu_no=k))["gecti"] for k in range(3))
+        # Hız: tüm testler yeni sürümde PARALEL ve önce BİR kez koşar (adım 1'de zaten 5'er kez koştular).
+        # Yalnızca kalan testler 2 kez daha koşar (kararsız mı, gerçekten mi kırıldı?).
+        havuz = ThreadPoolExecutor(max(4, _paralel()))
+        try:
+            ilk = {t["id"]: havuz.submit(self._kos if i == 0 else (lambda tn, tt: ajan.calistir(tn, tt["mesaj"])), self.tanim_yeni, t)
+                   for i, t in enumerate(self.testler)}
+            gecen_say = {}
+            for i, t in enumerate(self.testler):
+                self.is_durumu["ilerleme"] = int(70 * i / len(self.testler))
+                self.adim("girdi", f"Loading the agent's new version ({self.tanim_yeni.get('surum')})",
+                          f"Tests run in parallel on the new version ({i + 1}/{len(self.testler)})")
+                r = ilk[t["id"]].result()
+                gecen_say[t["id"]] = (1 if hakem.degerlendir(t, r)["gecti"] else 0, r)
+            kalan = [t for t in self.testler if gecen_say[t["id"]][0] == 0]
+            ek = {t["id"]: [havuz.submit(ajan.calistir, self.tanim_yeni, t["mesaj"], None, k) for k in (1, 2)] for t in kalan}
+            for t in kalan:
+                gecen_say[t["id"]] = (sum(hakem.degerlendir(t, f.result())["gecti"] for f in ek[t["id"]]), gecen_say[t["id"]][1])
+        finally:
+            havuz.shutdown(wait=False)
+        self.is_durumu["ilerleme"] = 80
+        for t in self.testler:
+            gecen, yeni_r = gecen_say[t["id"]]
             onceki = (self.saglik or {}).get(t["id"], {}).get("durum")
-            if gecen == 3:
+            if t not in kalan:
                 if onceki == "olu":
                     olcmeyen.append(t["id"])  # geçti ama bu test zaten hiçbir şeyi ölçmüyor: geçmesi kanıt değil
                 continue
@@ -678,8 +695,10 @@ class Hat:
             if gecen > 0:
                 sonuclar.append({"test": t, "sinif": "kararsiz", "neden": f"Passed {gecen}/3 on the new version."})
                 continue
-            yeni_r = ajan.calistir(self.tanim_yeni, t["mesaj"])
-            eski_r = ajan.calistir(self.tanim, t["mesaj"])
+            # Eski sürümün cevabı adım 1'den biliniyor: yeniden koşmaya gerek yok
+            eski_ornek = (self.saglik or {}).get(t["id"], {}).get("ornek", {})
+            eski_r = ({"cevap": eski_ornek["cevap"]} if eski_ornek.get("cevap") and not eski_ornek["cevap"].startswith("(")
+                      else ajan.calistir(self.tanim, t["mesaj"]))
             ortak = sorted(set(t.get("etiketler", [])) & degisen)
             if ortak:
                 self.adim("yazici", "The test writer updates the test for the new behaviour and verifies it")
@@ -733,16 +752,21 @@ class Hat:
                     yeni["beklentiler"] = aday
         yeni["kaynak"] = (t.get("kaynak") or "") + " · updated by ThreeT"
         yeni["guncelleme"] = f"updated for {self.tanim_yeni.get('surum')}"
-        gecti = all(hakem.degerlendir(yeni, ajan.calistir(self.tanim_yeni, yeni["mesaj"], kosu_no=k))["gecti"] for k in range(3))
-        # koruma gücü: yeni test yeni sürümün bozmalarını hâlâ yakalıyor mu?
-        bozmalar = [b for b in self.bozmalari_uret(self.tanim_yeni) if not b["tur"].startswith("kural_degistir")]
-        yakalanan = [b["id"] for b in bozmalar
-                     if not hakem.degerlendir(yeni, ajan.calistir(self.tanim_yeni, yeni["mesaj"], bozma=b))["gecti"]]
+        # Hız: doğrulama koşuları paralel; koruma gücü için yalnızca bu testin adım 2'de yakaladığı bozmalar
+        # (yeni sürümde hâlâ uygulanabilenler) yeniden denenir, tüm bozma listesi baştan koşmaz.
         eski_ids = [b for b, v in (self.matris or {}).items() if t["id"] in v["yakalayanlar"]]
         eski = len(eski_ids) if self.matris else None
+        yeni_kural = {k["id"] for k in self.tanim_yeni["kurallar"]}
+        yeni_arac = {a["ad"] for a in self.tanim_yeni["araclar"]}
+        bozmalar = [b for b in (self.bozmalar or []) if b["id"] in eski_ids and not b["tur"].startswith("kural_degistir")
+                    and (b["hedef"] in yeni_kural if b["tur"] == "kural_sil" else b["hedef"] in yeni_arac if b["tur"].startswith("arac_") else True)]
+        with ThreadPoolExecutor(max(4, _paralel())) as h:
+            dog = [h.submit(ajan.calistir, self.tanim_yeni, yeni["mesaj"], None, k) for k in range(3)]
+            bz = [(b, h.submit(ajan.calistir, self.tanim_yeni, yeni["mesaj"], b)) for b in bozmalar]
+            gecti = all(hakem.degerlendir(yeni, f.result())["gecti"] for f in dog)
+            yakalanan = [b["id"] for b, f in bz if not hakem.degerlendir(yeni, f.result())["gecti"]]
         # Eskiden yakaladığı, yeni sürümde de var olan bir bozmayı artık yakalamıyorsa test zayıflamıştır
-        var_olan = {b["id"] for b in bozmalar}
-        kaybedilen = [b for b in eski_ids if b in var_olan and b not in yakalanan]
+        kaybedilen = [b["id"] for b in bozmalar if b["id"] not in yakalanan]
         return {"test": yeni, "yeni_surumde_gecti": gecti, "yakaladigi_bozmalar": yakalanan, "eski_yakalanan": eski,
                 "kaybedilen": kaybedilen, "onaylandi": False}
 
