@@ -56,6 +56,15 @@ Then open **http://localhost:8780** and follow the 4 steps from the left menu. *
 
 **Live model (Muse Glimmer):** copy `.env.example` to `.env` and set `LLM_API_KEY` (OpenRouter key). Defaults: `LLM_BASE_URL=https://openrouter.ai/api/v1`, `LLM_MODEL=meta/muse-glimmer-30b`. Without a key, or with `CEVRIMDISI=1`, ThreeT runs an offline stand-in agent so the demo works without internet.
 
+**Command line (no panel, for CI):**
+
+```bash
+python threet.py --offline                       # all 4 steps on the sample agent
+python threet.py --min-catch-rate 90 --json r.json   # exit code 1 if the catch rate is below 90%
+```
+
+It prints each step's result, suggests verified tests for missed faults (it never writes to your test folder), and returns a non-zero exit code when the suite is too weak, so it can gate a release in CI.
+
 **Tests:** `python -m pytest tests`
 
 ## Testing your own agent
@@ -90,6 +99,7 @@ The judge itself is **code, not a model**: expectations are checked deterministi
 
 ```
 sunucu.py            web panel + JSON API (Python standard library only)
+threet.py            command line: run the steps without the panel, CI exit code
 motor/hat.py         the four steps: health, faults, new tests, maintenance
 motor/ajan.py        runs the agent under test (HTTP / live model / offline)
 motor/araclar.py     sample tools and the fault-injecting tool proxy
