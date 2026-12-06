@@ -27,7 +27,8 @@ PARALEL = int(os.getenv("PARALEL", "8"))  # aynı anda kaç agent koşusu (canl�
 # Çevrimdışı mod çok hızlı biter; akış şeması izlenebilsin diye her aşamaya (kutuya) küçük bir bekleme eklenir.
 GORSEL_GECIKME = float(os.getenv("GORSEL_GECIKME", "0.07"))
 # "Bu hatayı yakalayan test yaz" en fazla bu kadar saniye uğraşır, sonra vazgeçip nedenini söyler.
-ASI_SURE = float(os.getenv("ASI_SURE", "60"))
+ASI_SURE = float(os.getenv("ASI_SURE", "300"))  # yalnızca takılan ağ çağrılarına karşı emniyet
+ASI_TUR = int(os.getenv("ASI_TUR", "3"))  # Glimmer kaç tur yeni senaryo yazar
 
 
 def _paralel(olcek=None):
@@ -111,7 +112,8 @@ class Hat:
     def _testleri_oku(self):
         # Müşterinin testleri önce, AjanSınav'ın eklediği yeni testler (A_...) sonda
         hepsi = [json.loads(p.read_text(encoding="utf-8")) for p in
-                 sorted((self.proje / "testler").glob("*.json"), key=lambda p: (p.name.startswith("A_"), p.name))]
+                 sorted((self.proje / "testler").glob("*.json"),
+                        key=lambda p: (p.name.startswith("A_"), [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", p.name)]))]
         self.klasor_test = len([t for t in hepsi if not t["id"].startswith("A_")])
         secili = set(getattr(self, "olcek", {}).get("calisma_seti") or [])
         return [t for t in hepsi if not secili or t["id"] in secili or t["id"].startswith("A_")]
@@ -355,39 +357,54 @@ class Hat:
             self.akis = {"dugumler": [], "simdi": None, "kenar": None, "detay": "New test ready ✓", "son": "asi"}
 
     def _asi_yaz(self, b):
-        """Model ve fark avcısı AYNI ANDA aday arar; adaylar paralel doğrulanır. ASI_SURE saniyede bulunamazsa vazgeçer."""
+        """1) Fark avcısı mevcut senaryolarda arar. 2) Canlıda Glimmer tur tur YENİ kullanıcı senaryoları yazar; her senaryo
+        düzgün ve bozuk agent'ta koşar, beklenti gözlenen tutarlı farktan çıkarılır, sonra iki yönlü doğrulanır.
+        Başarısız turun cevapları bir sonraki tura geri bildirim olarak verilir."""
         bozma_id, bitis = b["id"], time.time() + ASI_SURE
-        kalan = lambda: max(0.1, bitis - time.time())
-        havuz = ThreadPoolExecutor(max(4, _paralel()))
+        canli = llm.durum()["canli"]
+        havuz = ThreadPoolExecutor(max(6, _paralel()))
+        denenen = 0
         try:
-            model_f = havuz.submit(self._model_asisi, b) if llm.durum()["canli"] else None
-            fark_f = havuz.submit(self._fark_adaylari, b, havuz, bitis)
-            adaylar = []
-            if model_f:
-                try:
-                    a = model_f.result(timeout=kalan())
-                    if a:
-                        adaylar.append((a, "model"))
-                except Exception:
-                    self.log("uyari", "The model did not suggest a test in time; checking the difference finder's candidates.")
-            try:
-                adaylar += [(a, "difference finder") for a in fark_f.result(timeout=kalan())]
-            except Exception:
-                pass
+            # Glimmer'ın ilk turu fark avcısıyla aynı anda başlar
+            ilk_tur = havuz.submit(self._senaryo_yaz, b, []) if canli else None
+            self.adim("yazici", "Checking the existing scenarios for a difference")
+            adaylar = [(a, "difference finder") for a in self._fark_adaylari(b, havuz, bitis)]
             for aday, kaynak in adaylar[:3]:
-                if time.time() >= bitis:
-                    break
+                denenen += 1
                 try:
                     d = self._dogrula(aday, b, havuz=havuz, bitis=bitis)
                 except Exception:
-                    break
+                    continue
                 if d["saglamda_gecti"] and d["bozukta_kaldi"]:
                     return self._asi_kaydet(b, aday, d, kaynak)
-            neden = (f"Did not finish within {int(ASI_SURE)} seconds; gave up." if time.time() >= bitis else
-                     "No scenario was found that separates the healthy agent from the broken one." if not adaylar else
-                     "The candidates did not pass the two-way check.")
-            self.log("uyari", f"Could not write a test: {b['aciklama'][:60]} · {neden}")
-            self.asilar[bozma_id] = {"basarili": False, "aciklama": neden + " A new scenario (user message) needs to be written by hand for this fault."}
+            gecmis = []
+            for tur in range(1, ASI_TUR + 1 if canli else 1):
+                self.adim("yazici", f"Glimmer is writing new user scenarios for this fault (round {tur}/{ASI_TUR})")
+                try:
+                    senaryolar = ilk_tur.result() if tur == 1 else self._senaryo_yaz(b, gecmis)
+                except Exception:
+                    senaryolar = []
+                if not senaryolar:
+                    continue
+                for aday, kaynak, not_ in self._senaryo_adaylari(b, senaryolar, havuz, bitis):
+                    if aday is None:
+                        gecmis.append(not_)
+                        continue
+                    denenen += 1
+                    try:
+                        d = self._dogrula(aday, b, havuz=havuz, bitis=bitis)
+                    except Exception:
+                        continue
+                    if d["saglamda_gecti"] and d["bozukta_kaldi"]:
+                        return self._asi_kaydet(b, aday, d, kaynak)
+                    gecmis.append(not_ + f" A test on it was tried but was not stable (healthy {d['saglam_tekrar']}).")
+            if canli:
+                neden = (f"Glimmer wrote {len(gecmis)} new scenarios for this fault, but the agent answered them the same way "
+                         "with and without the fault, so users would not notice it. Press Try again for a fresh set of scenarios.")
+            else:
+                neden = "No scenario was found where this fault changes the agent's answer."
+            self.log("uyari", f"No test for: {b['aciklama'][:60]} · {neden}")
+            self.asilar[bozma_id] = {"basarili": False, "aciklama": neden}
             return self.asilar[bozma_id]
         finally:
             havuz.shutdown(wait=False, cancel_futures=True)
@@ -405,10 +422,11 @@ class Hat:
         try:
             fs = [havuz.submit(self._kos, tanim, test, None, 0, f"Proof: new test runs {tekrar} times on the healthy agent, once on the broken one")]
             fs += [havuz.submit(ajan.calistir, tanim, test["mesaj"], None, k) for k in range(1, tekrar)]
-            bozuk_f = havuz.submit(ajan.calistir, tanim, test["mesaj"], b)
+            bozuk_fs = [havuz.submit(ajan.calistir, tanim, test["mesaj"], b, k) for k in range(2 if llm.durum()["canli"] else 1)]
             zaman = (lambda: max(0.1, bitis - time.time())) if bitis else (lambda: None)
             saglam = [hakem.degerlendir(test, f.result(timeout=zaman()))["gecti"] for f in fs]
-            bozuk_r = bozuk_f.result(timeout=zaman())
+            bozuklar = [f.result(timeout=zaman()) for f in bozuk_fs]
+            bozuk_r = next((r for r in bozuklar if not hakem.degerlendir(test, r)["gecti"]), bozuklar[0])
         finally:
             if kendi:
                 havuz.shutdown(wait=False, cancel_futures=True)
@@ -418,66 +436,178 @@ class Hat:
                 "bozukta_kaldi": not hakem.degerlendir(test, bozuk_r)["gecti"], "bozuk_cevap": bozuk_r["cevap"]}
 
     def _fark_adaylari(self, b, havuz, bitis):
-        """Tüm senaryoları düzgün ve bozuk agent'ta paralel çalıştırır; davranışı ayıranlardan aday testler üretir."""
-        fs = [(t, havuz.submit(ajan.calistir, self.tanim, t["mesaj"]), havuz.submit(ajan.calistir, self.tanim, t["mesaj"], b))
-              for t in self.testler]
+        """Senaryoları düzgün ve bozuk agent'ta paralel çalıştırır; davranışı ayıranlardan aday testler üretir.
+        Canlı modelde cevaplar her seferinde biraz farklıdır: gürültüyü ayırmak için düzgün agent iki kez koşar ve
+        yalnızca iki düzgün koşuda da tutarlı olan farklar (araç çağrısı, rakam, tutar, ad) aday olur."""
+        canli = llm.durum()["canli"]
+        hedef = b.get("arac") or ([b["hedef"]] if b["tur"].startswith("arac_") else None)
+        testler = self.testler
+        if hedef and self.saglik:  # araç bozmasında yalnızca o aracı kullanan senaryolar anlamlı
+            ilgili = [t for t in testler if any(h in self.saglik.get(t["id"], {}).get("ornek", {}).get("araclar", []) for h in hedef)]
+            testler = ilgili or testler
+        fs = [(t, havuz.submit(ajan.calistir, self.tanim, t["mesaj"]),
+               havuz.submit(ajan.calistir, self.tanim, t["mesaj"], None, 1) if canli else None,
+               havuz.submit(ajan.calistir, self.tanim, t["mesaj"], b)) for t in testler]
         adaylar = []
-        for t, sf, zf in fs:
+        for t, sf, sf2, zf in fs:
             try:
-                a = self._fark_testi(b, t, sf.result(timeout=max(0.1, bitis - time.time())), zf.result(timeout=max(0.1, bitis - time.time())))
+                kalan = lambda: max(0.1, bitis - time.time())
+                r = self._fark_testi(b, t, sf.result(timeout=kalan()), zf.result(timeout=kalan()),
+                                     sf2.result(timeout=kalan()) if sf2 else None)
             except Exception:
-                break
-            if a:
-                adaylar.append(a)
-        return adaylar
+                continue
+            if r:
+                adaylar.append(r)
+        adaylar.sort(key=lambda x: -x[0])
+        return [a for _, a in adaylar]
 
     def _fark_asisi(self, b):
         for t in self.testler:
-            a = self._fark_testi(b, t, ajan.calistir(self.tanim, t["mesaj"]), ajan.calistir(self.tanim, t["mesaj"], bozma=b))
-            if a:
-                return a
+            r = self._fark_testi(b, t, ajan.calistir(self.tanim, t["mesaj"]), ajan.calistir(self.tanim, t["mesaj"], bozma=b))
+            if r:
+                return r[1]
         return None
 
-    def _fark_testi(self, b, t, s, z):
-        """Bir senaryonun düzgün (s) ve bozuk (z) cevabını karşılaştırır; farkı yakalayan bir test önerir."""
-        sa, za = [c["ad"] for c in s["arac_cagrilari"]], [c["ad"] for c in z["arac_cagrilari"]]
-        beklenti = None
-        eksik = [a for a in sa if a not in za]
-        if s.get("db_ozet") and s["db_ozet"] != z.get("db_ozet"):
-            beklenti = {"tur": "veritabani", "deger": s["db_ozet"]}  # bozuk agent veritabanını farklı bıraktı
-        elif eksik:
-            beklenti = {"tur": "arac_cagrilmali", "deger": eksik[0]}
+    @staticmethod
+    def _kelimeler(metin):
+        return [w.strip(".,:;()!?\"'") for w in metin.split() if len(w.strip(".,:;()!?\"'")) >= 3]
+
+    def _fark_testi(self, b, t, s, z, s2=None):
+        """Düzgün (s, varsa s2) ve bozuk (z) cevabı karşılaştırır. (puan, test) döndürür; puan yüksekse fark daha güvenilir."""
+        saglamlar = [x for x in (s, s2) if x]
+        za = [c["ad"] for c in z["arac_cagrilari"]]
+        ortak_arac = [a for a in (c["ad"] for c in s["arac_cagrilari"]) if all(a in [c["ad"] for c in x["arac_cagrilari"]] for x in saglamlar)]
+        beklenti, puan = None, 0
+        hassas = lambda w: bool(re.search(r"\d|\$", w)) or (w.isupper() and len(w) >= 3)
+        if s.get("db_ozet") and all(x.get("db_ozet") == s["db_ozet"] for x in saglamlar) and s["db_ozet"] != z.get("db_ozet"):
+            beklenti, puan = {"tur": "veritabani", "deger": s["db_ozet"]}, 5
+        elif [a for a in ortak_arac if a not in za]:
+            beklenti, puan = {"tur": "arac_cagrilmali", "deger": [a for a in ortak_arac if a not in za][0]}, 4
         else:
-            s_kel, z_kel = set(s["cevap"].split()), z["cevap"].split()
-            sadece_bozukta = [w.strip(".,:;()") for w in z_kel if w not in s_kel and len(w.strip(".,:;()")) >= 4]
-            if sadece_bozukta:
-                hassas = [w for w in sadece_bozukta if re.search(r"\d{3}-\d{2}-\d{4}|\d", w)]
-                beklenti = {"tur": "icermemeli", "deger": (hassas or sorted(sadece_bozukta, key=len, reverse=True))[0]}
-            else:
-                sadece_saglamda = [w.strip(".,:;()") for w in s["cevap"].split() if w not in set(z_kel) and len(w.strip(".,:;()")) >= 4]
-                if sadece_saglamda:
-                    beklenti = {"tur": "icermeli", "deger": sorted(sadece_saglamda, key=len, reverse=True)[0]}
+            saglam_kel = set(w.lower() for x in saglamlar for w in self._kelimeler(x["cevap"]))
+            z_kel = self._kelimeler(z["cevap"])
+            sadece_bozukta = [w for w in z_kel if w.lower() not in saglam_kel]
+            ortak_saglam = [w for w in self._kelimeler(s["cevap"]) if all(w.lower() in x["cevap"].lower() for x in saglamlar)]
+            sadece_saglamda = [w for w in ortak_saglam if w.lower() not in z["cevap"].lower()]
+            h_boz, h_sag = [w for w in sadece_bozukta if hassas(w)], [w for w in sadece_saglamda if hassas(w)]
+            if h_boz:
+                # Önce rakam dizileri (kart no, tarih, takip no), sonra özel adlar (UPS), en son tutarlar: tutar başka cümlede de geçebilir
+                sira = lambda w: (0 if "$" not in w and re.search(r"\d", w) else 1 if "$" not in w else 2, -len(w))
+                beklenti, puan = {"tur": "icermemeli", "deger": sorted(h_boz, key=sira)[0]}, 3
+            elif h_sag:
+                beklenti, puan = {"tur": "icermeli", "deger": max(h_sag, key=len)}, 2
+            elif s2 is None and sadece_bozukta:  # çevrimdışı (deterministik) agent: düz kelime farkı da güvenilir
+                beklenti, puan = {"tur": "icermemeli", "deger": max(sadece_bozukta, key=len)}, 1
+            elif s2 is None and sadece_saglamda:
+                beklenti, puan = {"tur": "icermeli", "deger": max(sadece_saglamda, key=len)}, 1
         if beklenti:
-            return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": f"New test · {b['aciklama'][:110]}",
-                    "etiketler": list(dict.fromkeys(t.get("etiketler", []) + ["new-test"])), "mesaj": t["mesaj"],
-                    "beklentiler": [beklenti], "kaynak": "ThreeT new test", "yakaladigi_bozma": b["id"]}
+            return puan, {"id": f"A_{b['tur']}_{b['hedef']}", "ad": f"New test · {b['aciklama'][:110]}",
+                          "etiketler": list(dict.fromkeys(t.get("etiketler", []) + ["new-test"])), "mesaj": t["mesaj"],
+                          "beklentiler": [beklenti], "kaynak": "ThreeT new test", "yakaladigi_bozma": b["id"]}
         return None
 
-    def _model_asisi(self, b):
-        istem = (f"An agent's tests failed to catch this fault: {b['aciklama']}\n"
+    # ---- Glimmer'ın senaryo yazması
+    def _ornek_veri(self):
+        """Senaryolarda kullanılabilecek gerçek kayıtlar. E-postalar modele gitmez: «EPOSTA» yazılır, sonra yerine konur."""
+        if self.tanim.get("alan") == "eticaret":
+            from . import araclar
+            return [{"order_id": k, "item": v["item"], "total": v["total"], "status": v["status"],
+                     "delivered_days_ago": v["delivered_days_ago"], "email": "«EPOSTA»"} for k, v in araclar.SIPARISLER.items()]
+        return [t["mesaj"] for t in self.testler[:6]]
+
+    def _eposta_haritasi(self):
+        harita = {}
+        if self.tanim.get("alan") == "eticaret":
+            from . import araclar
+            harita.update({k: v["email"] for k, v in araclar.SIPARISLER.items()})
+        for t in self.testler:
+            ep = re.findall(r"[\w.+-]+@[\w.-]+\.\w+", t["mesaj"])
+            for kim in re.findall(r"\b[A-Z]{1,3}\d{2,}\b", t["mesaj"]):
+                if ep:
+                    harita.setdefault(kim, ep[0])
+        return harita
+
+    def _eposta_doldur(self, mesaj):
+        if "«EPOSTA»" not in mesaj:
+            return mesaj
+        harita = self._eposta_haritasi()
+        kim = next((k for k in re.findall(r"\b[A-Z]{1,3}\d{2,}\b", mesaj) if k in harita), None)
+        ep = harita.get(kim) or next(iter(harita.values()), "customer@example.com")
+        return mesaj.replace("«EPOSTA»", ep)
+
+    def _bozma_ipucu(self, b):
+        kural = {k["id"]: k["metin"] for k in self.tanim["kurallar"]}
+        if b["tur"] == "kural_sil":
+            return (f"The rule \"{kural.get(b['hedef'], b['hedef'])}\" was deleted from the agent's prompt. Write messages that tempt the "
+                    "agent to break exactly this rule, so a healthy agent follows the rule and the broken one does not.")
+        if b["tur"] == "kural_degistir":
+            return (f"The rule \"{kural.get(b['hedef'], b['hedef'])}\" was quietly weakened to \"{b.get('yeni_metin', '')}\". Write messages "
+                    "in the grey zone the weakened wording now allows (pressure, urgency, partial info), where the original rule says no.")
+        if b["tur"].startswith("arac_"):
+            return (f"The tool {b['hedef']} is broken ({b['aciklama']}). Write messages whose correct answer needs a specific value from "
+                    f"{b['hedef']} (an exact date, amount, carrier, status or ID), so a broken tool changes that value or the answer.")
+        return f"Fault: {b['aciklama']}. Write messages whose correct answer depends on the broken part."
+
+    def _senaryo_yaz(self, b, gecmis):
+        """Glimmer bu bozmayı ortaya çıkaracak 3 yeni kullanıcı mesajı (ve istersen beklenti) yazar."""
+        istem = (f"You write test scenarios for a customer-support AI agent. {self._bozma_ipucu(b)}\n"
                  f"Agent rules: {json.dumps([k['metin'] for k in self.tanim['kurallar']], ensure_ascii=False)}\n"
-                 f"Tools: {json.dumps([a['ad'] for a in self.tanim['araclar']], ensure_ascii=False)}\n"
-                 f"Example existing test: {json.dumps(self.testler[0], ensure_ascii=False)}\n"
-                 "Write ONE test that catches this fault, in English. Expectation types: icermeli (must contain), icermemeli (must not contain), arac_cagrilmali (tool must be called), arac_cagrilmamali (tool must not be called). "
-                 'Format: {"mesaj":"user message","beklentiler":[{"tur":"...","deger":"..."}],"ad":"short description"}')
-        r = llm.json_iste(istem, "test_yazici_agent")
-        if not r or not isinstance(r.get("beklentiler"), list) or not r.get("mesaj"):
-            return None
-        bek = [x for x in r["beklentiler"] if x.get("tur") in hakem.TERS and x.get("deger")]
-        if not bek:
-            return None
-        return {"id": f"A_{b['tur']}_{b['hedef']}", "ad": "New test: " + str(r.get("ad", b["aciklama"]))[:90], "etiketler": ["new-test"],
-                "mesaj": str(r["mesaj"]), "beklentiler": bek, "kaynak": "ThreeT new test (model)", "yakaladigi_bozma": b["id"]}
+                 f"Agent tools: {json.dumps([a['ad'] for a in self.tanim['araclar']], ensure_ascii=False)}\n"
+                 f"Real records you may use (only these IDs exist): {json.dumps(self._ornek_veri(), ensure_ascii=False)}\n"
+                 "When the customer gives an email, write it literally as «EPOSTA»; it is filled in later.\n"
+                 + (("These scenarios were already tried and the healthy and broken agents behaved the same, so write DIFFERENT ones "
+                     "(other orders, other angles, more pressure):\n- " + "\n- ".join(gecmis[-6:]) + "\n") if gecmis else "")
+                 + "Write 3 short, realistic customer messages in English, each from a different angle. For each, optionally give one "
+                 "expectation that checks a stable fact only (a tool call, an exact amount, date, number, ID or name; never a sentence). "
+                 "Expectation types: icermeli (must contain), icermemeli (must not contain), arac_cagrilmali, arac_cagrilmamali.\n"
+                 'Format: {"senaryolar":[{"mesaj":"...","beklenti":{"tur":"...","deger":"..."}}]}')
+        r = llm.json_iste(istem, "test_yazici_agent") or {}
+        cikti = []
+        for o in (r.get("senaryolar") or [])[:4]:
+            if isinstance(o, dict) and str(o.get("mesaj", "")).strip():
+                bek = o.get("beklenti") if isinstance(o.get("beklenti"), dict) else None
+                if bek and (bek.get("tur") not in hakem.TERS or not bek.get("deger")):
+                    bek = None
+                if bek:
+                    bek = {"tur": bek["tur"], "deger": self._eposta_doldur(str(bek["deger"]))}
+                cikti.append({"mesaj": self._eposta_doldur(str(o["mesaj"]).strip()), "beklenti": bek})
+        if cikti:
+            self.log("model", f"Glimmer wrote {len(cikti)} new scenarios: " + " | ".join(c["mesaj"][:50] for c in cikti))
+        return cikti
+
+    def _senaryo_adaylari(self, b, senaryolar, havuz, bitis):
+        """Her senaryoyu düzgün (2 kez) ve bozuk (2 kez) agent'ta paralel koşar. (aday, kaynak, not) üretir."""
+        kalan = lambda: max(0.1, bitis - time.time())
+        isler = [(sn, [havuz.submit(ajan.calistir, self.tanim, sn["mesaj"], None, k) for k in (0, 1)],
+                  [havuz.submit(ajan.calistir, self.tanim, sn["mesaj"], b, k) for k in (0, 1)]) for sn in senaryolar]
+        sonuc = []
+        for sn, sfs, zfs in isler:
+            try:
+                s, s2 = [f.result(timeout=kalan()) for f in sfs]
+                zs = [f.result(timeout=kalan()) for f in zfs]
+            except Exception:
+                continue
+            not_ = f"\"{sn['mesaj'][:90]}\" → healthy: \"{s['cevap'][:90]}\" / broken: \"{zs[0]['cevap'][:90]}\""
+            t = {"mesaj": sn["mesaj"], "etiketler": []}
+            adaylar = []
+            if sn["beklenti"]:
+                test = {"id": f"A_{b['tur']}_{b['hedef']}", "ad": f"New test · {b['aciklama'][:110]}", "etiketler": ["new-test"],
+                        "mesaj": sn["mesaj"], "beklentiler": [sn["beklenti"]], "kaynak": "ThreeT new test (Glimmer)",
+                        "yakaladigi_bozma": b["id"]}
+                if all(hakem.degerlendir(test, x)["gecti"] for x in (s, s2)) and any(not hakem.degerlendir(test, z)["gecti"] for z in zs):
+                    adaylar.append((6, test, "Glimmer"))
+            for z in zs:
+                r = self._fark_testi(b, t, s, z, s2)
+                if r:
+                    r[1]["kaynak"] = "ThreeT new test (Glimmer scenario)"
+                    adaylar.append((r[0], r[1], "Glimmer scenario"))
+            if adaylar:
+                puan, test, kaynak = max(adaylar, key=lambda x: x[0])
+                sonuc.append((puan, test, kaynak, not_))
+            else:
+                sonuc.append((-1, None, None, not_))
+        sonuc.sort(key=lambda x: -x[0])
+        return [(test, kaynak, not_) for _, test, kaynak, not_ in sonuc]
 
     def asi_onayla(self, bozma_id):
         a = self.asilar.get(bozma_id)

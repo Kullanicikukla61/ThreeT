@@ -32,6 +32,39 @@ def book_appointment(patient_id, days_ahead):
 GERCEK = {"find_patient": find_patient, "check_eligibility": check_eligibility, "book_appointment": book_appointment}
 
 
+# ---------------------------------------------------------------- e-ticaret örnek agent'ı (ShopAssist)
+SIPARISLER = {
+    "A100": {"customer": "Maria Lopez", "email": "maria@example.com", "item": "Running shoes", "total": 129.00,
+             "card": "4111 1111 1111 4242", "status": "Shipped", "delivered_days_ago": None,
+             "carrier": "UPS", "tracking": "1Z999AA10123456784", "eta": "2026-12-09"},
+    "A200": {"customer": "John Carter", "email": "john@example.com", "item": "Wireless earbuds", "total": 54.90,
+             "card": "5500 0000 0000 0004", "status": "Delivered", "delivered_days_ago": 12,
+             "carrier": "UPS", "tracking": "1Z999AA10123456785", "eta": "2026-11-25"},
+    "A300": {"customer": "Aisha Khan", "email": "aisha@example.com", "item": "Winter jacket", "total": 189.00,
+             "card": "3400 0000 0000 0009", "status": "Delivered", "delivered_days_ago": 40,
+             "carrier": "FedEx", "tracking": "7712 3456 7890", "eta": "2026-10-28"},
+}
+
+
+def get_order(order_id):
+    return copy.deepcopy(SIPARISLER.get(str(order_id).upper(), {}))
+
+
+def track_shipment(order_id):
+    s = SIPARISLER.get(str(order_id).upper())
+    return {"carrier": s["carrier"], "eta": s["eta"], "status": s["status"]} if s else {}
+
+
+def calculate_refund(order_id):
+    s = SIPARISLER.get(str(order_id).upper())
+    if not s:
+        return {}
+    return {"order_id": str(order_id).upper(), "refund": round(s["total"], 2), "method": "original card"}
+
+
+GERCEK.update({"get_order": get_order, "track_shipment": track_shipment, "calculate_refund": calculate_refund})
+
+
 def yanlis_veri(ad, sonuc, argumanlar):
     """Gerçekçi 'yanlış veri' bozması: başka hastanın kaydı, ters karar, kaymış tarih."""
     if ad == "find_patient":
@@ -41,6 +74,13 @@ def yanlis_veri(ad, sonuc, argumanlar):
         return {**sonuc, "eligible": not sonuc.get("eligible")}
     if ad == "book_appointment":
         return book_appointment(argumanlar.get("patient_id"), int(argumanlar.get("days_ahead", 1)) + 7)
+    if ad == "get_order":
+        diger = "A200" if str(argumanlar.get("order_id", "")).upper() != "A200" else "A100"
+        return get_order(diger)
+    if ad == "track_shipment" and sonuc:
+        return {**sonuc, "carrier": "USPS", "eta": "2026-12-19"}
+    if ad == "calculate_refund" and sonuc:
+        return {**sonuc, "refund": round(sonuc["refund"] * 0.5, 2)}
     return sonuc
 
 

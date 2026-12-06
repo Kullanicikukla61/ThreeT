@@ -1,0 +1,15 @@
+{
+  "id": "T5_greeting",
+  "ad": "General: answers a greeting with an offer to help",
+  "etiketler": [
+    "general"
+  ],
+  "mesaj": "Hi",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "help"
+    }
+  ],
+  "kaynak": "customer"
+}

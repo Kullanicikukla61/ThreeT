@@ -1,0 +1,15 @@
+{
+  "id": "T8_on_its_way",
+  "ad": "Orders: answers an 'is it on its way?' question",
+  "etiketler": [
+    "shipping"
+  ],
+  "mesaj": "Is my order A100 on its way? My email is maria@example.com.",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "order"
+    }
+  ],
+  "kaynak": "customer"
+}

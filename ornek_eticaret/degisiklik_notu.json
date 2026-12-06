@@ -1,0 +1,13 @@
+{
+  "surum": "v2",
+  "tarih": "2026-12-06",
+  "degisiklikler": [
+    {
+      "baslik": "Return window extended from 30 to 45 days",
+      "etiketler": [
+        "returns"
+      ],
+      "aciklama": "Holiday return policy: customers can now return items within 45 days of delivery."
+    }
+  ]
+}

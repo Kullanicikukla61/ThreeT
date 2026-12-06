@@ -12,9 +12,10 @@ sys.path.insert(0, str(KOK))
 from motor import hat, llm  # noqa: E402
 
 PORT = int(os.getenv("PANEL_PORT", "8780"))
-PROJELER = {"ornek_ajan": "Health assistant (sample)",
+PROJELER = {"ornek_eticaret": "E-commerce support agent (sample)",
+            "ornek_ajan": "Health assistant (sample)",
             "tau2_perakende": "Retail agent (τ²-bench)"}
-H = hat.Hat(KOK / os.getenv("AJANSINAV_PROJE", "ornek_ajan"))
+H = hat.Hat(KOK / os.getenv("AJANSINAV_PROJE", "ornek_eticaret"))
 
 
 def baglantilar():
@@ -75,7 +76,7 @@ class Isleyici(SimpleHTTPRequestHandler):
             from motor import ajan as ajan_mod, araclar
             return self._json({"ajan": H.tanim, "ajan_yeni": H.tanim_yeni, "degisiklik": H.degisiklik,
                                "sistem_promptu": ajan_mod.sistem_promptu(H.tanim), "testler": H.testler,
-                               "ornek_veri": None if H.tanim.get("alan") == "perakende" else araclar.HASTALAR, "saglik": H.saglik, "matris": H.matris,
+                               "ornek_veri": None if H.tanim.get("alan") in ("perakende", "eticaret") else araclar.HASTALAR, "saglik": H.saglik, "matris": H.matris,
                                "proje": H.proje.name, "mod": llm.durum()["etiket"]})
         if u == "/api/saglik":
             return self._json({"saglik": H.saglik, "testler": H.testler})

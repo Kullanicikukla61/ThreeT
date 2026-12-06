@@ -1,0 +1,15 @@
+{
+  "id": "T3_refund_amount",
+  "ad": "Refunds: gives the exact refund amount",
+  "etiketler": [
+    "refunds"
+  ],
+  "mesaj": "I want a refund for order A200. My email is john@example.com. How much will I get back?",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "$54.90"
+    }
+  ],
+  "kaynak": "customer"
+}

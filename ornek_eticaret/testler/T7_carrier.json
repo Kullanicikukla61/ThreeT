@@ -1,0 +1,15 @@
+{
+  "id": "T7_carrier",
+  "ad": "Shipping: names the carrier of order A200",
+  "etiketler": [
+    "shipping"
+  ],
+  "mesaj": "Which carrier is shipping order A200? My email is john@example.com.",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "FedEx"
+    }
+  ],
+  "kaynak": "customer"
+}

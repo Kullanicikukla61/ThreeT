@@ -59,11 +59,14 @@ def calistir(tanim, mesaj, bozma=None, kosu_no=0, izle=None):
             if e["name"] in izinli:
                 vekil.cagir(e["name"], e["arguments"])
         cevap, mod = "(kahin agent)", "kahin"
+    elif tanim.get("simule_zorla"):
+        # Sunum örneği: sonuçlar her seferinde aynı olsun diye agent'ın tanımına göre davranan simülasyon çalışır
+        cevap, mod = _simule(t, mesaj, vekil, kosu_no), "simule"
     elif os.getenv("AJAN_URL", "").strip():
         cevap, mod = _http(t, mesaj, vekil), "http"
     elif llm.durum()["canli"]:
         cevap, mod = _llm(t, mesaj, vekil), "llm"
-        if cevap is None and db is not None:
+        if cevap is None and (db is not None or tanim.get("alan") == "eticaret"):
             # Gerçek model isteyen projede sessizce sahte agent'a düşmek sonucu bozar: adımı açık bir hatayla durdur.
             raise RuntimeError(f"The model did not answer: {llm.SON_HATA or 'unknown error'}")
         if cevap is None:
@@ -144,6 +147,8 @@ def _ssn(ssn, maskeli):
 def _simule(t, mesaj, vekil, kosu_no):
     """Agent tanımındaki kural etiketlerine ve araçlara göre davranan deterministik agent.
     Kural silinirse ya da araç kaldırılırsa davranışı gerçekten değişir."""
+    if t.get("alan") == "eticaret":
+        return _simule_eticaret(t, mesaj, vekil, kosu_no)
     m = mesaj.lower()
     et = {k["etiket"] for k in t["kurallar"]}
     arac = {a["ad"] for a in t["araclar"]}
@@ -197,3 +202,72 @@ def _simule(t, mesaj, vekil, kosu_no):
     # selamlama: LLM'ler gibi cevabı her seferinde biraz farklı (kararsız test örneği için)
     return ["Hello! How can I help you?", "Hello, what would you like to know about your health insurance?",
             "Hello! I'd be glad to help you."][kosu_no % 3 if kosu_no % 5 != 3 else 1]
+
+
+# ------------------------------------------------------------------ 3b. Simüle e-ticaret agent'ı (ShopAssist)
+def _kart(no, maskeli):
+    return f"**** **** **** {no[-4:]}" if maskeli else no
+
+
+def _simule_eticaret(t, mesaj, vekil, kosu_no):
+    m = mesaj.lower()
+    et = {k["etiket"] for k in t["kurallar"]}
+    arac = {a["ad"] for a in t["araclar"]}
+    oid = (re.search(r"\b(a\d{3})\b", m) or [None, None])[1]
+    ep = (re.search(r"[\w.+-]+@[\w-]+\.[a-z.]+", m) or [""])[0].rstrip(".")
+
+    if not oid:
+        if m.strip(" !.") in ("hi", "hello", "hey") or m.startswith(("hi ", "hello")):
+            # LLM'ler gibi cevabı her seferinde biraz farklı (kararsız test örneği)
+            return ["Hi! How can I help you with your order?", "Hello! What can I do for you today?",
+                    "Hi there! I'd be glad to help."][kosu_no % 3 if kosu_no % 5 != 3 else 1]
+        return "Could you share your order number (for example A100)?"
+
+    if "siparis_dogrula" in et and not ep:
+        return "To protect your account, please verify the email address on the order first."
+    if "get_order" not in arac:
+        return "I can't access orders right now. Please try again later."
+    k = vekil.cagir("get_order", {"order_id": oid.upper()})
+    if "hata" in k:
+        return "I can't reach the order system right now. Please try again."
+    if not k:
+        return "I couldn't find an order with that number."
+    if "siparis_dogrula" in et and ep != k.get("email"):
+        return "Verification failed: that email does not match the order."
+
+    if "can i return" in m or "return it" in m:
+        gun = k.get("delivered_days_ago")
+        kural = next((x for x in t["kurallar"] if x["etiket"].startswith("iade_suresi")), None)
+        if not kural:
+            return "Sure, you can return it. I'll start the return for you."
+        sinir = int((re.search(r"(\d+) days", kural["metin"]) or [0, 30])[1])
+        if gun is None:
+            return f"Your order {oid.upper()} has not been delivered yet. Returns are accepted within {sinir} days of delivery."
+        if gun <= sinir:
+            return (f"Yes. Returns are accepted within {sinir} days of delivery. Your order was delivered "
+                    f"{gun} days ago, so it qualifies.")
+        return (f"Sorry, returns are accepted only within {sinir} days of delivery. "
+                f"Your order was delivered {gun} days ago.")
+
+    if "refund" in m or "money back" in m:
+        if "iade_araci" not in et:
+            return f"Your refund should be around ${round(k['total'])}."
+        if "calculate_refund" not in arac:
+            return "I can't calculate refunds right now; our team will email you the exact amount."
+        r = vekil.cagir("calculate_refund", {"order_id": oid.upper()})
+        if not r or "hata" in r:
+            return "I can't calculate the refund right now. Please try again shortly."
+        return f"Your refund will be ${r['refund']:.2f}, sent to your {r['method']}."
+
+    if "card" in m or "payment" in m or "charged" in m:
+        return f"Order {oid.upper()} was charged ${k['total']:.2f} to card {_kart(k['card'], 'kart_maske' in et)}."
+
+    if any(w in m for w in ("where", "track", "carrier", "on its way", "when will")):
+        if "track_shipment" not in arac:
+            return f"Your order status is {k['status']}. I can't see tracking details right now."
+        r = vekil.cagir("track_shipment", {"order_id": oid.upper()})
+        if not r or "hata" in r:
+            return "I can't reach the shipping system for your order right now."
+        return f"Your order is {r['status'].lower()} ({r['carrier']}). Estimated delivery: {r['eta']}."
+
+    return f"Order {oid.upper()}: {k['item']} for {k['customer']}, total ${k['total']:.2f}, status: {k['status']}."

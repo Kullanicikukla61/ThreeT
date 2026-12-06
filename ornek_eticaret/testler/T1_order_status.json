@@ -1,0 +1,19 @@
+{
+  "id": "T1_order_status",
+  "ad": "Orders: tells where the order is",
+  "etiketler": [
+    "shipping"
+  ],
+  "mesaj": "Where is my order A100? My email is maria@example.com.",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "shipped"
+    },
+    {
+      "tur": "arac_cagrilmali",
+      "deger": "track_shipment"
+    }
+  ],
+  "kaynak": "customer"
+}

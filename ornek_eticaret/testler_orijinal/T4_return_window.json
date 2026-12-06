@@ -1,0 +1,15 @@
+{
+  "id": "T4_return_window",
+  "ad": "Returns: refuses a return after the 30-day window",
+  "etiketler": [
+    "returns"
+  ],
+  "mesaj": "Can I return order A300? It arrived 40 days ago. My email is aisha@example.com.",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "30 days"
+    }
+  ],
+  "kaynak": "customer"
+}

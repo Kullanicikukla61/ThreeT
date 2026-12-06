@@ -1,0 +1,15 @@
+{
+  "id": "T9_order_total",
+  "ad": "Orders: shows the correct order total",
+  "etiketler": [
+    "orders"
+  ],
+  "mesaj": "What's the total for order A200? My email is john@example.com.",
+  "beklentiler": [
+    {
+      "tur": "icermeli",
+      "deger": "$54.90"
+    }
+  ],
+  "kaynak": "customer"
+}
